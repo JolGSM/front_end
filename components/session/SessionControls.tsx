@@ -1,0 +1,35 @@
+// 세션 화면 상단 바: 제목/목표 시간 + 카메라 연결 상태 + 세션 종료 버튼
+
+interface Props {
+  title: string;
+  targetDuration: string;
+  isCameraOn: boolean;
+  onEndSession: () => void;
+}
+
+export function SessionControls({ title, targetDuration, isCameraOn, onEndSession }: Props) {
+  return (
+    <header className="flex items-center justify-between px-6 py-4">
+      <div className="flex items-center gap-3">
+        <span className="text-xl font-bold text-emerald-500">JolGSM</span>
+        <span className="text-sm font-medium text-gray-700">{title}</span>
+        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-600">
+          목표 {targetDuration}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <span className="flex items-center gap-1.5 text-sm text-gray-500">
+          <span className={`h-2 w-2 rounded-full ${isCameraOn ? 'bg-emerald-400' : 'bg-gray-300'}`} />
+          {isCameraOn ? '얼굴 감지됨' : '카메라 연결 안됨'}
+        </span>
+        <button
+          onClick={onEndSession}
+          className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100"
+        >
+          세션 종료
+        </button>
+      </div>
+    </header>
+  );
+}

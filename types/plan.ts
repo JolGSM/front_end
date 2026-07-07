@@ -1,0 +1,25 @@
+// 백엔드에서 오는 일정(Plan) 데이터의 모양을 미리 정의해두는 파일
+// 컴포넌트나 훅에서 이 타입을 가져다 쓰면 자동완성도 되고, 오타로 인한 버그도 막아줌
+
+export type Priority = '높음' | '보통' | '낮음';       // 일정 중요도
+export type PlanStatus = '완료' | '진행중' | '예정';    // 일정 진행 상태
+
+export interface Plan {
+  id: string;
+  title: string;
+  startTime: string;       // "09:00" 형태 (표시용으로 이미 변환된 값이라고 가정)
+  endTime: string;         // "10:30"
+  targetDuration: string;  // "1시간 30분"
+  priority: Priority;
+  status: PlanStatus;
+  date: string;            // "2026-07-07" (연-월-일)
+}
+
+// "일정 추가" 폼에서 입력받는 값 (날짜는 선택된 날짜를 그대로 사용)
+export interface PlanCreateInput {
+  title: string;
+  date: string;       // "2026-07-07"
+  startTime: string;  // "09:00"
+  endTime: string;    // "10:30"
+  priority: Priority;
+}

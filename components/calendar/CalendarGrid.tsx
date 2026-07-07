@@ -1,0 +1,88 @@
+// 달력 격자(월 뷰)를 그리는 컴포넌트
+// 날짜 계산 로직만 갖고 있고, 일정 데이터는 몰라도 됨 (eventDates만 받음)
+
+import { toDateString } from '@/lib/utils/date';
+
+interface CalendarGridProps {
+  year: number;
+  month: number;
+  selectedDate: string;
+  eventDates: string[];
+  onSelectDate: (date: string) => void;
+  onPrevMonth: () => void;
+  onNextMonth: () => void;
+}
+
+const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
+
+export function CalendarGrid({
+  year,
+  month,
+  selectedDate,
+  eventDates,
+  onSelectDate,
+  onPrevMonth,
+  onNextMonth,
+}: CalendarGridProps) {
+  const firstDay = new Date(year, month - 1, 1);
+  const lastDay = new Date(year, month, 0);
+  const startOffset = (firstDay.getDay() + 6) % 7; // 월요일 시작 기준 보정
+  const daysInMonth = lastDay.getDate();
+  const prevLastDay = new Date(year, month - 1, 0).getDate();
+
+  const cells: { day: number; inMonth: boolean; dateStr: string }[] = [];
+
+  for (let i = startOffset - 1; i >= 0; i--) {
+    cells.push({ day: prevLastDay - i, inMonth: false, dateStr: '' });
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push({ day: d, inMonth: true, dateStr: toDateString(year, month, d) });
+  }
+  while (cells.length % 7 !== 0) {
+    const day = cells.length - (startOffset + daysInMonth) + 1;
+    cells.push({ day, inMonth: false, dateStr: '' });
+  }
+
+  return (
+    <div className="flex-1 p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold">{year}년 {month}월</h2>
+        <div className="flex gap-1">
+          <button onClick={onPrevMonth} className="w-8 h-8 rounded-full hover:bg-gray-100">‹</button>
+          <button onClick={onNextMonth} className="w-8 h-8 rounded-full hover:bg-gray-100">›</button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-7 text-sm text-gray-400 mb-2">
+        {WEEKDAYS.map((w) => (
+          <div key={w} className="text-center py-2">{w}</div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-y-6">
+        {cells.map((cell, i) => {
+          const isSelected = cell.dateStr === selectedDate;
+          const hasEvent = cell.inMonth && eventDates.includes(cell.dateStr);
+
+          return (
+            <div key={i} className="flex flex-col items-center gap-1">
+              <button
+                disabled={!cell.inMonth}
+                onClick={() => cell.inMonth && onSelectDate(cell.dateStr)}
+                className={`w-8 h-8 rounded-full text-sm flex items-center justify-center
+                  ${!cell.inMonth ? 'text-gray-300' : 'text-gray-700'}
+                  ${isSelected ? 'bg-emerald-500 text-white font-semibold' : ''}
+                `}
+              >
+                {cell.day}
+              </button>
+              {hasEvent && !isSelected && (
+                <span className="w-1 h-1 rounded-full bg-emerald-400" />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

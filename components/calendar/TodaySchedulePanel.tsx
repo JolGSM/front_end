@@ -1,0 +1,94 @@
+// 우측 "오늘의 일정" 패널
+// 이 패널만 오늘(선택한 날짜) 일정을 fetch함 — 달력 격자와는 로딩/에러 상태가 분리되어 있음
+
+import { Plan, Priority, PlanStatus } from '@/types/plan';
+import { Loading } from '@/components/common/Loading';
+import { Empty } from '@/components/common/Empty';
+
+interface Props {
+  dateLabel: string;
+  plans: Plan[];
+  isLoading: boolean;
+  isError: boolean;
+  onAddClick: () => void;
+  onEditClick: (plan: Plan) => void;
+  onDeleteClick: (plan: Plan) => void;
+}
+
+const priorityStyle: Record<Priority, string> = {
+  높음: 'bg-red-50 text-red-500',
+  보통: 'bg-amber-50 text-amber-600',
+  낮음: 'bg-gray-100 text-gray-500',
+};
+
+const statusStyle: Record<PlanStatus, string> = {
+  완료: 'bg-emerald-50 text-emerald-600',
+  진행중: 'bg-blue-50 text-blue-600',
+  예정: 'bg-gray-100 text-gray-500',
+};
+
+export function TodaySchedulePanel({
+  dateLabel,
+  plans,
+  isLoading,
+  isError,
+  onAddClick,
+  onEditClick,
+  onDeleteClick,
+}: Props) {
+  return (
+    <aside className="w-80 border-l border-gray-100 p-6 flex flex-col h-screen bg-[#FCFCFC]">
+      <div className="mb-4">
+        <h3 className="text-lg font-bold">오늘의 일정</h3>
+        <p className="text-sm text-gray-400">{dateLabel}</p>
+      </div>
+
+      <div className="flex-1 overflow-y-auto flex flex-col gap-3">
+        {isLoading ? (
+          <Loading message="일정을 불러오는 중..." />
+        ) : isError ? (
+          <Empty message="일정을 불러오지 못했습니다." />
+        ) : plans.length === 0 ? (
+          <Empty message="등록된 일정이 없습니다." />
+        ) : (
+          plans.map((plan) => (
+            <div key={plan.id} className="border border-gray-100 rounded-xl p-4">
+              <div className="flex justify-between items-start mb-1">
+                <span className="text-sm text-gray-400">
+                  {plan.startTime} - {plan.endTime}
+                </span>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${statusStyle[plan.status]}`}>
+                  {plan.status}
+                </span>
+              </div>
+              <p className="font-semibold mb-1">{plan.title}</p>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-sm text-gray-400">
+                  <span>목표 {plan.targetDuration}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${priorityStyle[plan.priority]}`}>
+                    {plan.priority}
+                  </span>
+                </div>
+                <div className="flex gap-2 text-xs text-gray-400">
+                  <button onClick={() => onEditClick(plan)} className="hover:text-emerald-600">
+                    수정
+                  </button>
+                  <button onClick={() => onDeleteClick(plan)} className="hover:text-red-500">
+                    삭제
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <button
+        onClick={onAddClick}
+        className="mt-4 w-full py-3 rounded-xl bg-emerald-500 text-white font-medium hover:bg-emerald-600"
+      >
+        + 일정 추가
+      </button>
+    </aside>
+  );
+}
