@@ -9,17 +9,18 @@ export interface Plan {
   title: string;
   startTime: string;       // "09:00" 형태 (표시용으로 이미 변환된 값이라고 가정)
   endTime: string;         // "10:30"
-  targetDuration: string;  // "1시간 30분"
+  targetDuration: string;  // "1시간 30분" (실제 시간과 별개로 사용자가 직접 입력하는 목표 시간)
   priority: Priority;
   status: PlanStatus;
   date: string;            // "2026-07-07" (연-월-일)
 }
 
-// "일정 추가" 폼에서 입력받는 값 (날짜는 선택된 날짜를 그대로 사용)
+// "새 일정 등록" 폼에서 입력받는 값 (날짜는 선택된 날짜를 그대로 사용)
 export interface PlanCreateInput {
   title: string;
-  date: string;       // "2026-07-07"
-  startTime: string;  // "09:00"
-  endTime: string;    // "10:30"
+  date: string;            // "2026-07-07"
+  startTime: string;       // "09:00"
+  endTime: string;         // "10:30"
+  targetDuration: string;  // "1시간 30분"
   priority: Priority;
 }

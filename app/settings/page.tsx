@@ -1,0 +1,95 @@
+/*설정: 프로필/CV 감지/알림/다크모드*/
+// ⚠️ 프로필 편집, CV 감지·알림 on/off는 아직 백엔드 연동 전까지 프론트 로컬 상태로만 동작
+// 다크 모드만 예외로 실제로 동작함 (app/theme-provider.tsx)
+
+'use client';
+import { useState } from 'react';
+import { Header } from '@/components/common/Header';
+import { ProfileSection } from '@/components/settings/ProfileSection';
+import { SettingsSection } from '@/components/settings/SettingsSection';
+import { SettingToggleRow } from '@/components/settings/SettingToggleRow';
+import { ThemeSection } from '@/components/settings/ThemeSection';
+
+interface ToggleItem {
+  id: string;
+  label: string;
+  description: string;
+  enabled: boolean;
+}
+
+// ⚠️ 로그인(auth-service) 연동 전까지 쓰는 가짜 프로필 데이터
+// 실제로 만들 때는 이 상수를 지우고 로그인한 사용자 정보(이름/이메일)로 교체
+const MOCK_USER = {
+  name: '민수',
+  email: 'minsu@email.com',
+};
+
+const INITIAL_CV_SETTINGS: ToggleItem[] = [
+  { id: 'drowsy', label: '졸음 감지', description: 'EAR 임계값 이하 시 경고', enabled: true },
+  { id: 'face-away', label: '얼굴 이탈 감지', description: '카메라 프레임에서 얼굴 사라짐 감지', enabled: true },
+  { id: 'head-pose', label: '머리 방향 감지', description: '정면 기준 각도 벗어남 감지', enabled: true },
+  { id: 'voice-alert', label: '음성 알림', description: '졸음 감지 시 음성으로 알림', enabled: false },
+];
+
+const INITIAL_NOTIFICATION_SETTINGS: ToggleItem[] = [
+  { id: 'plan-reminder', label: '일정 시작 10분 전 알림', description: '', enabled: true },
+  { id: 'daily-feedback', label: '일일 종합 피드백 알림', description: '', enabled: true },
+];
+
+export default function SettingsPage() {
+  const [cvSettings, setCvSettings] = useState(INITIAL_CV_SETTINGS);
+  const [notificationSettings, setNotificationSettings] = useState(INITIAL_NOTIFICATION_SETTINGS);
+
+  const toggleItem = (
+    setter: React.Dispatch<React.SetStateAction<ToggleItem[]>>,
+    id: string,
+    enabled: boolean
+  ) => {
+    setter((prev) => prev.map((item) => (item.id === id ? { ...item, enabled } : item)));
+  };
+
+  return (
+    <div className="flex">
+      <Header />
+
+      <main className="flex-1 p-8">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="mb-6 text-xl font-bold text-gray-900 dark:text-gray-100">설정</h2>
+
+          <div className="flex flex-col gap-6">
+            <ProfileSection name={MOCK_USER.name} email={MOCK_USER.email} />
+
+            <SettingsSection title="CV 감지 설정">
+              <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-700">
+                {cvSettings.map((item) => (
+                  <SettingToggleRow
+                    key={item.id}
+                    label={item.label}
+                    description={item.description}
+                    checked={item.enabled}
+                    onChange={(enabled) => toggleItem(setCvSettings, item.id, enabled)}
+                  />
+                ))}
+              </div>
+            </SettingsSection>
+
+            <SettingsSection title="알림">
+              <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-700">
+                {notificationSettings.map((item) => (
+                  <SettingToggleRow
+                    key={item.id}
+                    label={item.label}
+                    checked={item.enabled}
+                    onChange={(enabled) => toggleItem(setNotificationSettings, item.id, enabled)}
+                  />
+                ))}
+              </div>
+            </SettingsSection>
+
+            <ThemeSection />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

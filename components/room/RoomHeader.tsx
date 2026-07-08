@@ -1,0 +1,33 @@
+// 스터디룸 상단 바: 방 제목/참여 인원 + 화면 공유·나가기 버튼
+
+interface Props {
+  roomTitle: string;
+  participantCount: number;
+  onLeave: () => void;
+}
+
+export function RoomHeader({ roomTitle, participantCount, onLeave }: Props) {
+  return (
+    <header className="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
+      <div>
+        <h2 className="text-lg font-bold dark:text-gray-100">{roomTitle}</h2>
+        <p className="text-sm text-gray-400">{participantCount}명 참여 중</p>
+      </div>
+
+      <div className="flex gap-2">
+        <button
+          onClick={() => console.log('화면 공유')}
+          className="rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+        >
+          화면 공유
+        </button>
+        <button
+          onClick={onLeave}
+          className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+        >
+          나가기
+        </button>
+      </div>
+    </header>
+  );
+}

@@ -74,7 +74,7 @@ export function CameraMonitor({ videoRef, isCameraOn, error }: Props) {
         ref={boxRef}
         style={boxStyle}
         onPointerDown={handleDragStart}
-        className={`fixed cursor-move touch-none select-none rounded-2xl bg-gray-50 p-2 ${isCollapsed ? 'hidden' : ''}`}
+        className={`fixed cursor-move touch-none select-none rounded-2xl bg-gray-50 p-2 dark:bg-gray-800 ${isCollapsed ? 'hidden' : ''}`}
       >
         <button
           onClick={() => setIsCollapsed(true)}
@@ -83,7 +83,7 @@ export function CameraMonitor({ videoRef, isCameraOn, error }: Props) {
           className="absolute -right-2 -top-2 h-5 w-5 cursor-pointer rounded bg-gray-800 hover:bg-gray-700"
         />
 
-        <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gray-200">
+        <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-700">
           <video
             ref={videoRef}
             autoPlay

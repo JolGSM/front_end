@@ -16,15 +16,15 @@ interface Props {
 }
 
 const priorityStyle: Record<Priority, string> = {
-  높음: 'bg-red-50 text-red-500',
-  보통: 'bg-amber-50 text-amber-600',
-  낮음: 'bg-gray-100 text-gray-500',
+  높음: 'bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400',
+  보통: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400',
+  낮음: 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
 };
 
 const statusStyle: Record<PlanStatus, string> = {
-  완료: 'bg-emerald-50 text-emerald-600',
-  진행중: 'bg-blue-50 text-blue-600',
-  예정: 'bg-gray-100 text-gray-500',
+  완료: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400',
+  진행중: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400',
+  예정: 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
 };
 
 export function TodaySchedulePanel({
@@ -37,9 +37,9 @@ export function TodaySchedulePanel({
   onDeleteClick,
 }: Props) {
   return (
-    <aside className="w-80 border-l border-gray-100 p-6 flex flex-col h-screen bg-[#FCFCFC]">
+    <aside className="w-80 border-l border-gray-100 p-6 flex flex-col h-screen bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
       <div className="mb-4">
-        <h3 className="text-lg font-bold">오늘의 일정</h3>
+        <h3 className="text-lg font-bold dark:text-gray-100">오늘의 일정</h3>
         <p className="text-sm text-gray-400">{dateLabel}</p>
       </div>
 
@@ -52,7 +52,7 @@ export function TodaySchedulePanel({
           <Empty message="등록된 일정이 없습니다." />
         ) : (
           plans.map((plan) => (
-            <div key={plan.id} className="border border-gray-100 rounded-xl p-4">
+            <div key={plan.id} className="border border-gray-100 rounded-xl p-4 dark:border-gray-800">
               <div className="flex justify-between items-start mb-1">
                 <span className="text-sm text-gray-400">
                   {plan.startTime} - {plan.endTime}
@@ -61,7 +61,7 @@ export function TodaySchedulePanel({
                   {plan.status}
                 </span>
               </div>
-              <p className="font-semibold mb-1">{plan.title}</p>
+              <p className="font-semibold mb-1 dark:text-gray-100">{plan.title}</p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm text-gray-400">
                   <span>목표 {plan.targetDuration}</span>

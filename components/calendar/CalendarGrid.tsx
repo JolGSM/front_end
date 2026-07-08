@@ -44,12 +44,12 @@ export function CalendarGrid({
   }
 
   return (
-    <div className="flex-1 p-6">
+    <div className="mx-auto w-full max-w-2xl flex-1 p-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold">{year}년 {month}월</h2>
+        <h2 className="text-2xl font-bold dark:text-gray-100">{year}년 {month}월</h2>
         <div className="flex gap-1">
-          <button onClick={onPrevMonth} className="w-8 h-8 rounded-full hover:bg-gray-100">‹</button>
-          <button onClick={onNextMonth} className="w-8 h-8 rounded-full hover:bg-gray-100">›</button>
+          <button onClick={onPrevMonth} className="w-8 h-8 rounded-full hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">‹</button>
+          <button onClick={onNextMonth} className="w-8 h-8 rounded-full hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">›</button>
         </div>
       </div>
 
@@ -70,7 +70,7 @@ export function CalendarGrid({
                 disabled={!cell.inMonth}
                 onClick={() => cell.inMonth && onSelectDate(cell.dateStr)}
                 className={`w-8 h-8 rounded-full text-sm flex items-center justify-center
-                  ${!cell.inMonth ? 'text-gray-300' : 'text-gray-700'}
+                  ${!cell.inMonth ? 'text-gray-300 dark:text-gray-700' : 'text-gray-700 dark:text-gray-300'}
                   ${isSelected ? 'bg-emerald-500 text-white font-semibold' : ''}
                 `}
               >

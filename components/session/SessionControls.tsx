@@ -12,20 +12,20 @@ export function SessionControls({ title, targetDuration, isCameraOn, onEndSessio
     <header className="flex items-center justify-between px-6 py-4">
       <div className="flex items-center gap-3">
         <span className="text-xl font-bold text-emerald-500">JolGSM</span>
-        <span className="text-sm font-medium text-gray-700">{title}</span>
-        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-600">
+        <span className="text-sm font-medium text-gray-700 dark:text-gray-200">{title}</span>
+        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-600 dark:border-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400">
           목표 {targetDuration}
         </span>
       </div>
 
       <div className="flex items-center gap-3">
         <span className="flex items-center gap-1.5 text-sm text-gray-500">
-          <span className={`h-2 w-2 rounded-full ${isCameraOn ? 'bg-emerald-400' : 'bg-gray-300'}`} />
+          <span className={`h-2 w-2 rounded-full ${isCameraOn ? 'bg-emerald-400' : 'bg-gray-300 dark:bg-gray-600'}`} />
           {isCameraOn ? '얼굴 감지됨' : '카메라 연결 안됨'}
         </span>
         <button
           onClick={onEndSession}
-          className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100"
+          className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
         >
           세션 종료
         </button>
