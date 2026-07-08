@@ -25,7 +25,7 @@ export default function SessionPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-white dark:bg-gray-950">
       <SessionControls
         title={SESSION_TITLE}
         targetDuration="1시간 30분"

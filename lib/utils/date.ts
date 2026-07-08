@@ -26,9 +26,9 @@ export function formatDuration(startTime: string, endTime: string): string {
   return `${mins}분`;
 }
 
-// "2026-07-07" + "09:00" → "2026-07-07T09:00:00+09:00" (백엔드 ISO 8601 규칙, KST 고정)
+// "2026-07-07" + "09:00" → "2026-07-07T09:00:00" (백엔드가 받는 형식: YYYY-MM-DDTHH:MM:SS, 타임존 오프셋 없음)
 export function toIsoDateTime(date: string, time: string): string {
-  return `${date}T${time}:00+09:00`;
+  return `${date}T${time}:00`;
 }
 
 // "1:00" + "오후" → "13:00" (24시간 형식, HH:MM)

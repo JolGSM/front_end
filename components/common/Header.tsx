@@ -18,7 +18,7 @@ export function Header() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-60 h-screen border-r border-gray-100 flex flex-col justify-between py-6 px-4 bg-[#FCFCFC]">
+    <aside className="w-60 h-screen border-r border-gray-100 flex flex-col justify-between py-6 px-4 bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
       <div>
         <h1 className="text-xl font-bold text-emerald-500 px-2 mb-8">JolGSM</h1>
         <nav className="flex flex-col gap-1">
@@ -30,8 +30,8 @@ export function Header() {
                 href={item.href}
                 className={`px-3 py-2 rounded-lg text-sm ${
                   isActive
-                    ? 'bg-emerald-50 text-emerald-600 font-medium'
-                    : 'text-gray-600 hover:bg-gray-50'
+                    ? 'bg-emerald-50 text-emerald-600 font-medium dark:bg-emerald-500/10'
+                    : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800'
                 }`}
               >
                 {item.label}
@@ -40,7 +40,14 @@ export function Header() {
           })}
         </nav>
       </div>
-      <Link href="/settings" className="px-3 py-2 text-sm text-gray-500">
+      <Link
+        href="/settings"
+        className={`px-3 py-2 rounded-lg text-sm ${
+          pathname === '/settings'
+            ? 'bg-emerald-50 text-emerald-600 font-medium dark:bg-emerald-500/10'
+            : 'text-gray-500 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800'
+        }`}
+      >
         설정
       </Link>
     </aside>

@@ -46,7 +46,13 @@ export default function CalendarPage() {
   };
   const closeForm = () => setIsFormOpen(false);
 
-  const handleSubmit = (input: { title: string; startTime: string; endTime: string; priority: Priority }) => {
+  const handleSubmit = (input: {
+    title: string;
+    startTime: string;
+    endTime: string;
+    targetDuration: string;
+    priority: Priority;
+  }) => {
     if (editingPlan) {
       updatePlan.mutate(
         { id: editingPlan.id, input: { ...input, date: selectedDate } },
