@@ -1,12 +1,20 @@
-// 스터디룸 상단 바: 방 제목/참여 인원 + 화면 공유·나가기 버튼
+// 스터디룸 상단 바: 방 제목/참여 인원 + 전체화면·화면 공유·나가기 버튼
 
 interface Props {
   roomTitle: string;
   participantCount: number;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
   onLeave: () => void;
 }
 
-export function RoomHeader({ roomTitle, participantCount, onLeave }: Props) {
+export function RoomHeader({
+  roomTitle,
+  participantCount,
+  isFullscreen,
+  onToggleFullscreen,
+  onLeave,
+}: Props) {
   return (
     <header className="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
       <div>
@@ -15,6 +23,12 @@ export function RoomHeader({ roomTitle, participantCount, onLeave }: Props) {
       </div>
 
       <div className="flex gap-2">
+        <button
+          onClick={onToggleFullscreen}
+          className="rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+        >
+          {isFullscreen ? '창 화면' : '전체 화면'}
+        </button>
         <button
           onClick={() => console.log('화면 공유')}
           className="rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"

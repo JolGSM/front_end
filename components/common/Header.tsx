@@ -4,6 +4,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Logo } from './Logo';
 
 const menuItems = [
   { label: '대시보드', href: '/dashboard' },
@@ -12,6 +13,8 @@ const menuItems = [
   { label: '통계', href: '/stats' },
   { label: '스터디룸', href: '/study-room' },
   { label: '피드백', href: '/feedback' },
+  { label: '친구', href: '/friends' },
+  { label: '프로필', href: '/profile' },
 ];
 
 export function Header() {
@@ -20,7 +23,7 @@ export function Header() {
   return (
     <aside className="w-60 h-screen border-r border-gray-100 flex flex-col justify-between py-6 px-4 bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
       <div>
-        <h1 className="text-xl font-bold text-emerald-500 px-2 mb-8">JolGSM</h1>
+        <h1 className="px-2 mb-8"><Logo /></h1>
         <nav className="flex flex-col gap-1">
           {menuItems.map((item) => {
             const isActive = pathname === item.href;

@@ -5,6 +5,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Logo } from '@/components/common/Logo';
 
 interface Props {
   title: string;
@@ -37,7 +38,7 @@ export function SessionSummary({ title, totalTimeLabel }: Props) {
     <div className="min-h-screen bg-white p-8 dark:bg-gray-950">
       <header className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xl font-bold text-emerald-500">JolGSM</span>
+          <Logo />
           <span className="text-gray-300 dark:text-gray-700">|</span>
           <span className="text-sm text-gray-500">세션 완료</span>
         </div>

@@ -1,0 +1,40 @@
+// 좌측 패널(전체화면 여부에 따라 Header ↔ VoiceChannelSidebar)과 우측 채팅은 여기서 그림
+// 이 레이아웃은 roomId만 바뀌는 이동(다른 채널 클릭)에서는 다시 마운트되지 않으므로
+// 전체화면 상태·카메라 연결이 방을 옮겨도 유지됨. page.tsx는 가운데 콘텐츠(제목+카메라 그리드)만 담당
+
+'use client';
+import { Header } from '@/components/common/Header';
+import { VoiceChannelSidebar } from '@/components/room/VoiceChannelSidebar';
+import { ChatPanel } from '@/components/room/ChatPanel';
+import { RoomProvider, useRoom } from './room-context';
+
+function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
+  const { roomId, roomTitle, self, participants, messages, sendMessage, isFocusMode } = useRoom();
+
+  return (
+    <div className="flex">
+      {isFocusMode ? (
+        <VoiceChannelSidebar
+          roomId={roomId}
+          roomTitle={roomTitle}
+          participants={participants}
+          selfNickname={self.nickname}
+        />
+      ) : (
+        <Header />
+      )}
+
+      {children}
+
+      <ChatPanel messages={messages} selfUserId={self.id} onSendMessage={sendMessage} />
+    </div>
+  );
+}
+
+export default function StudyRoomLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <RoomProvider>
+      <StudyRoomLayoutContent>{children}</StudyRoomLayoutContent>
+    </RoomProvider>
+  );
+}
