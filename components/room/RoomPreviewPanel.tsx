@@ -17,52 +17,54 @@ const STATUS_DOT_STYLE: Record<RoomPreview['status'], string> = {
 export function RoomPreviewPanel({ preview, onBack, onJoin }: Props) {
   return (
     <div className="flex flex-1 flex-col p-8">
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold dark:text-gray-100">{preview.name}</h1>
-          <p className="mt-1 text-sm text-gray-400">{preview.description}</p>
-        </div>
-        <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-          <span className={`h-2 w-2 rounded-full ${STATUS_DOT_STYLE[preview.status]}`} />
-          {preview.status} · {preview.previewParticipants.length}명 참여
-        </span>
-      </div>
-
-      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {preview.previewParticipants.map((p) => (
-          <div
-            key={p.id}
-            className={`flex flex-col items-center gap-2 rounded-2xl bg-gray-50 py-6 dark:bg-gray-800/60 ${
-              p.id === 'self' ? 'ring-2 ring-emerald-400' : ''
-            }`}
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-300 font-medium text-gray-600 dark:bg-gray-600 dark:text-gray-200">
-              {p.nickname.slice(0, 1)}
-            </span>
-            <span className="text-sm text-gray-700 dark:text-gray-300">{p.nickname}</span>
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
+        <div className="mb-6 flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold dark:text-gray-100">{preview.name}</h1>
+            <p className="mt-1 text-sm text-gray-400">{preview.description}</p>
           </div>
-        ))}
-      </div>
+          <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+            <span className={`h-2 w-2 rounded-full ${STATUS_DOT_STYLE[preview.status]}`} />
+            {preview.status} · {preview.previewParticipants.length}명 참여
+          </span>
+        </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <InfoCard label="입장 방식" value={preview.entryMethod} />
-        <InfoCard label="카메라" value={preview.cameraRequirement} />
-        <InfoCard label="최대 인원" value={`${preview.maxParticipants}명`} />
-      </div>
+        <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {preview.previewParticipants.map((p) => (
+            <div
+              key={p.id}
+              className={`flex flex-col items-center gap-2 rounded-2xl bg-gray-50 py-6 dark:bg-gray-800/60 ${
+                p.id === 'self' ? 'ring-2 ring-emerald-400' : ''
+              }`}
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-300 font-medium text-gray-600 dark:bg-gray-600 dark:text-gray-200">
+                {p.nickname.slice(0, 1)}
+              </span>
+              <span className="text-sm text-gray-700 dark:text-gray-300">{p.nickname}</span>
+            </div>
+          ))}
+        </div>
 
-      <div className="mt-auto flex gap-2 pt-8">
-        <button
-          onClick={onBack}
-          className="flex-1 rounded-xl bg-gray-100 py-3 text-sm font-medium text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-        >
-          뒤로
-        </button>
-        <button
-          onClick={onJoin}
-          className="flex-1 rounded-xl bg-emerald-500 py-3 text-sm font-medium text-white hover:bg-emerald-600"
-        >
-          🎤 룸 입장하기
-        </button>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <InfoCard label="입장 방식" value={preview.entryMethod} />
+          <InfoCard label="카메라" value={preview.cameraRequirement} />
+          <InfoCard label="최대 인원" value={`${preview.maxParticipants}명`} />
+        </div>
+
+        <div className="mt-auto flex gap-2 pt-8">
+          <button
+            onClick={onBack}
+            className="flex-1 rounded-xl bg-gray-100 py-3 text-sm font-medium text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+          >
+            뒤로
+          </button>
+          <button
+            onClick={onJoin}
+            className="flex-1 rounded-xl bg-emerald-500 py-3 text-sm font-medium text-white hover:bg-emerald-600"
+          >
+            🎤 룸 입장하기
+          </button>
+        </div>
       </div>
     </div>
   );

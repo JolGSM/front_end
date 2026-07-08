@@ -1,5 +1,4 @@
 // 스터디룸 로비 좌측 패널 — 룸 검색 + 참여 중인 룸 / 공개 룸 목록
-// ⚠️ 룸 생성(+)은 room-service 연동 전까지 스텁
 
 'use client';
 import { useState } from 'react';
@@ -9,9 +8,10 @@ interface Props {
   rooms: RoomSummary[];
   selectedRoomId: string | null;
   onSelectRoom: (roomId: string) => void;
+  onCreateRoom: () => void;
 }
 
-export function RoomSidebar({ rooms, selectedRoomId, onSelectRoom }: Props) {
+export function RoomSidebar({ rooms, selectedRoomId, onSelectRoom, onCreateRoom }: Props) {
   const [query, setQuery] = useState('');
 
   const filtered = rooms.filter(
@@ -25,7 +25,7 @@ export function RoomSidebar({ rooms, selectedRoomId, onSelectRoom }: Props) {
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-bold dark:text-gray-100">스터디룸</h2>
         <button
-          onClick={() => console.log('룸 만들기')}
+          onClick={onCreateRoom}
           aria-label="룸 만들기"
           className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white hover:bg-emerald-600"
         >

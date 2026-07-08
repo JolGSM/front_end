@@ -1,5 +1,7 @@
 // 세션 화면 상단 바: 제목/목표 시간 + 카메라 연결 상태 + 세션 종료 버튼
 
+import { Logo } from '@/components/common/Logo';
+
 interface Props {
   title: string;
   targetDuration: string;
@@ -11,7 +13,7 @@ export function SessionControls({ title, targetDuration, isCameraOn, onEndSessio
   return (
     <header className="flex items-center justify-between px-6 py-4">
       <div className="flex items-center gap-3">
-        <span className="text-xl font-bold text-emerald-500">JolGSM</span>
+        <Logo />
         <span className="text-sm font-medium text-gray-700 dark:text-gray-200">{title}</span>
         <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-600 dark:border-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400">
           목표 {targetDuration}

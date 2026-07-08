@@ -21,6 +21,18 @@ export interface RoomPreview {
   previewParticipants: { id: string; nickname: string }[];
 }
 
+// "스터디룸 만들기" 폼에서 입력받는 값
+export interface RoomCreateInput {
+  name: string;
+  description: string;
+  visibility: '공개' | '비공개';
+  maxParticipants: string; // "8명" (표시용 자유 입력)
+  password: string; // visibility가 '비공개'일 때만 의미 있음
+  invitedFriends: string[];
+  cameraRequired: boolean;
+  focusStatusShared: boolean;
+}
+
 export interface Participant {
   id: string;
   nickname: string;
