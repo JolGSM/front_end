@@ -10,6 +10,7 @@ import { ProfileSection } from '@/components/settings/ProfileSection';
 import { SettingsSection } from '@/components/settings/SettingsSection';
 import { SettingToggleRow } from '@/components/settings/SettingToggleRow';
 import { ThemeSection } from '@/components/settings/ThemeSection';
+import { WebBlockSection } from '@/components/settings/WebBlockSection';
 import { logout } from '@/lib/api/auth';
 import { fetchMyProfile } from '@/lib/api/users';
 
@@ -23,8 +24,7 @@ interface ToggleItem {
 const INITIAL_CV_SETTINGS: ToggleItem[] = [
   { id: 'drowsy', label: '졸음 감지', description: 'EAR 임계값 이하 시 경고', enabled: true },
   { id: 'face-away', label: '얼굴 이탈 감지', description: '카메라 프레임에서 얼굴 사라짐 감지', enabled: true },
-  { id: 'head-pose', label: '머리 방향 감지', description: '정면 기준 각도 벗어남 감지', enabled: true },
-  { id: 'voice-alert', label: '음성 알림', description: '졸음 감지 시 음성으로 알림', enabled: false },
+  { id: 'head-pose', label: '머리 방향 감지', description: '정면 기준 각도 벗어남 감지', enabled: true }
 ];
 
 const INITIAL_NOTIFICATION_SETTINGS: ToggleItem[] = [
@@ -72,6 +72,8 @@ export default function SettingsPage() {
 
           <div className="flex flex-col gap-6">
             <ProfileSection name={user.name} email={user.email} />
+
+            <WebBlockSection />
 
             <SettingsSection title="CV 감지 설정">
               <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-700">

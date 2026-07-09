@@ -3,10 +3,14 @@
 // 참가자 옆 점은 상태(집중/자리비움) 데이터가 없어서 "룸에 연결되어 있음"만 나타내는 단색 점임
 
 'use client';
-import Link from 'next/link';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/common/Logo';
-import { Participant } from '@/types/room';
-import { MOCK_ROOMS } from '@/lib/mock/rooms.mock';
+import { Participant, RoomSummary } from '@/types/room';
+import { MOCK_ROOMS, MOCK_ROOM_PASSWORDS } from '@/lib/mock/rooms.mock';
+import { joinRoom } from '@/lib/api/rooms';
+import { ApiError } from '@/types/api';
+import { RoomPasswordModal } from './RoomPasswordModal';
 
 interface Props {
   roomId: string;
@@ -16,7 +20,31 @@ interface Props {
 }
 
 export function VoiceChannelSidebar({ roomId, roomTitle, participants, selfNickname }: Props) {
+  const router = useRouter();
+  const [passwordModalRoom, setPasswordModalRoom] = useState<RoomSummary | null>(null);
   const otherRooms = MOCK_ROOMS.filter((room) => room.id !== roomId);
+
+  const handleChannelClick = (room: RoomSummary) => {
+    if (room.isPrivate) {
+      setPasswordModalRoom(room);
+      return;
+    }
+    router.push(`/study-room/${room.id}?focus=1`);
+  };
+
+  const handlePasswordSubmit = async (password: string): Promise<boolean> => {
+    const target = passwordModalRoom;
+    if (!target) return false;
+    try {
+      await joinRoom(target.id, password);
+    } catch (err) {
+      if (err instanceof ApiError) return false; // 백엔드가 명시적으로 거절 — 비밀번호 오류
+      // ⚠️ 백엔드 미연결 시 목업 비밀번호로라도 입장 흐름을 이어가기 위한 폴백
+      if (MOCK_ROOM_PASSWORDS[target.id] !== password) return false;
+    }
+    router.push(`/study-room/${target.id}?focus=1`);
+    return true;
+  };
 
   return (
     <aside className="flex h-screen w-60 flex-col justify-between border-r border-gray-100 bg-[#FCFCFC] px-4 py-6 dark:border-gray-800 dark:bg-gray-900">
@@ -45,14 +73,15 @@ export function VoiceChannelSidebar({ roomId, roomTitle, participants, selfNickn
             <p className="mb-2 px-2 text-xs font-medium text-gray-400">다른 채널</p>
             <div className="flex flex-col gap-1">
               {otherRooms.map((room) => (
-                <Link
+                <button
                   key={room.id}
-                  href={`/study-room/${room.id}?focus=1`}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800"
+                  type="button"
+                  onClick={() => handleChannelClick(room)}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  <span aria-hidden>🎙️</span>
+                  <span aria-hidden>{room.isPrivate ? '🔒' : '🎙️'}</span>
                   {room.name}
-                </Link>
+                </button>
               ))}
             </div>
           </>
@@ -75,6 +104,14 @@ export function VoiceChannelSidebar({ roomId, roomTitle, participants, selfNickn
           ⚙️
         </button>
       </div>
+
+      {passwordModalRoom && (
+        <RoomPasswordModal
+          roomName={passwordModalRoom.name}
+          onClose={() => setPasswordModalRoom(null)}
+          onSubmit={handlePasswordSubmit}
+        />
+      )}
     </aside>
   );
 }

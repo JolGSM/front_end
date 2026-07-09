@@ -10,10 +10,12 @@ import { Header } from '@/components/common/Header';
 import { RoomSidebar } from '@/components/room/RoomSidebar';
 import { RoomPreviewPanel } from '@/components/room/RoomPreviewPanel';
 import { CreateRoomModal } from '@/components/room/CreateRoomModal';
-import { MOCK_ROOM_PREVIEWS, MOCK_ROOMS } from '@/lib/mock/rooms.mock';
+import { RoomPasswordModal } from '@/components/room/RoomPasswordModal';
+import { MOCK_ROOM_PASSWORDS, MOCK_ROOM_PREVIEWS, MOCK_ROOMS } from '@/lib/mock/rooms.mock';
 import { RoomCreateInput, RoomPreview, RoomSummary } from '@/types/room';
-import { createRoom, fetchRoom, fetchRooms } from '@/lib/api/rooms';
+import { createRoom, fetchRoom, fetchRooms, joinRoom } from '@/lib/api/rooms';
 import { fetchFriends } from '@/lib/api/friends';
+import { ApiError } from '@/types/api';
 
 export default function StudyRoomLobbyPage() {
   const router = useRouter();
@@ -22,6 +24,7 @@ export default function StudyRoomLobbyPage() {
   const [selectedRoomId, setSelectedRoomId] = useState(MOCK_ROOMS[0].id);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [friendNicknames, setFriendNicknames] = useState<string[]>([]);
+  const [passwordModalPreview, setPasswordModalPreview] = useState<RoomPreview | null>(null);
 
   useEffect(() => {
     fetchRooms()
@@ -49,7 +52,14 @@ export default function StudyRoomLobbyPage() {
     try {
       const created = await createRoom(input);
       setRooms((prev) => [
-        { id: created.id, name: created.name, category: input.visibility, participantCount: 1, isJoined: true },
+        {
+          id: created.id,
+          name: created.name,
+          category: input.visibility,
+          participantCount: 1,
+          isJoined: true,
+          isPrivate: input.visibility === '비공개',
+        },
         ...prev,
       ]);
       setRoomPreviews((prev) => ({ ...prev, [created.id]: created }));
@@ -63,6 +73,7 @@ export default function StudyRoomLobbyPage() {
         category: input.visibility === '비공개' ? '비공개' : '공개',
         participantCount: 1,
         isJoined: true,
+        isPrivate: input.visibility === '비공개',
       };
       const newPreview: RoomPreview = {
         id,
@@ -84,6 +95,28 @@ export default function StudyRoomLobbyPage() {
     setIsCreateModalOpen(false);
   };
 
+  const handleJoinRoom = (target: RoomPreview) => {
+    if (target.entryMethod === '비밀번호 필요') {
+      setPasswordModalPreview(target);
+      return;
+    }
+    router.push(`/study-room/${target.id}`);
+  };
+
+  const handlePasswordSubmit = async (password: string): Promise<boolean> => {
+    const target = passwordModalPreview;
+    if (!target) return false;
+    try {
+      await joinRoom(target.id, password);
+    } catch (err) {
+      if (err instanceof ApiError) return false; // 백엔드가 명시적으로 거절 — 비밀번호 오류
+      // ⚠️ 백엔드 미연결 시 목업 비밀번호로라도 입장 흐름을 이어가기 위한 폴백
+      if (MOCK_ROOM_PASSWORDS[target.id] !== password) return false;
+    }
+    router.push(`/study-room/${target.id}`);
+    return true;
+  };
+
   return (
     <div className="flex">
       <Header />
@@ -99,7 +132,7 @@ export default function StudyRoomLobbyPage() {
         <RoomPreviewPanel
           preview={preview}
           onBack={() => router.push('/dashboard')}
-          onJoin={() => router.push(`/study-room/${preview.id}`)}
+          onJoin={() => handleJoinRoom(preview)}
         />
       )}
 
@@ -108,6 +141,14 @@ export default function StudyRoomLobbyPage() {
           friendPool={friendNicknames}
           onClose={() => setIsCreateModalOpen(false)}
           onCreate={handleCreateRoom}
+        />
+      )}
+
+      {passwordModalPreview && (
+        <RoomPasswordModal
+          roomName={passwordModalPreview.name}
+          onClose={() => setPasswordModalPreview(null)}
+          onSubmit={handlePasswordSubmit}
         />
       )}
     </div>

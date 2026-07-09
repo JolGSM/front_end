@@ -1,9 +1,6 @@
 // 스터디룸 입장 시 카메라 화면이 뜨기 전에 보여주는 카메라 권한 안내 화면
 // "카메라 허용하기"를 눌러야 그때 브라우저의 실제 카메라 권한 프롬프트가 뜸 (useCameraDetection의 enabled가 그때 true가 됨)
 
-'use client';
-import { useEffect, useRef } from 'react';
-
 interface Props {
   onAllow: () => void;
   onSkip: () => void;
@@ -15,52 +12,7 @@ const CHECKLIST = [
   '권한 거부 시 세션 시작이 제한됩니다',
 ];
 
-// 마우스가 원에 가까울수록 진하게 + 살짝 커지게 + 그림자(글로우)도 진하게, 멀수록 반대로 —
-// 고정 색상(emerald-500)의 투명도/크기/그림자만 거리에 따라 바꾸는 방식이라 배경이 흰색이든 다크모드든 자연스러움
-const MAX_DISTANCE = 360;
-const MIN_ALPHA = 0.1;
-const MAX_ALPHA = 0.45;
-const MIN_SCALE = 1;
-const MAX_SCALE = 1.15;
-const MIN_SHADOW_BLUR = 10;
-const MAX_SHADOW_BLUR = 48;
-const MIN_SHADOW_ALPHA = 0.12;
-const MAX_SHADOW_ALPHA = 0.4;
-
-function styleForProximity(proximity: number) {
-  const alpha = MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * proximity;
-  const scale = MIN_SCALE + (MAX_SCALE - MIN_SCALE) * proximity;
-  const shadowBlur = MIN_SHADOW_BLUR + (MAX_SHADOW_BLUR - MIN_SHADOW_BLUR) * proximity;
-  const shadowAlpha = MIN_SHADOW_ALPHA + (MAX_SHADOW_ALPHA - MIN_SHADOW_ALPHA) * proximity;
-
-  return {
-    backgroundColor: `rgba(16, 185, 129, ${alpha.toFixed(3)})`,
-    transform: `scale(${scale.toFixed(3)})`,
-    boxShadow: `0 0 ${shadowBlur.toFixed(1)}px rgba(16, 185, 129, ${shadowAlpha.toFixed(3)})`,
-  };
-}
-
 export function CameraPermissionGate({ onAllow, onSkip }: Props) {
-  const circleRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleMouseMove(e: MouseEvent) {
-      const circle = circleRef.current;
-      if (!circle) return;
-
-      const rect = circle.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY);
-      const proximity = Math.max(0, Math.min(1, 1 - distance / MAX_DISTANCE));
-
-      Object.assign(circle.style, styleForProximity(proximity));
-    }
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
   return (
     <div className="flex min-h-screen flex-1 flex-col items-center justify-center bg-white px-4 dark:bg-gray-950">
       <div className="flex items-center gap-2">
@@ -69,11 +21,8 @@ export function CameraPermissionGate({ onAllow, onSkip }: Props) {
         <span className="h-1.5 w-6 rounded-full bg-emerald-400" />
       </div>
 
-      <div
-        ref={circleRef}
-        style={styleForProximity(0)}
-        className="mt-8 flex h-24 w-24 items-center justify-center rounded-full transition-[background-color,box-shadow,transform] duration-150 ease-out"
-      >
+      {/* 크기/투명도/그림자가 마우스와 상관없이 저절로 커졌다 작아졌다를 반복 — app/globals.css의 camera-gate-pulse */}
+      <div className="camera-gate-pulse mt-8 flex h-24 w-24 items-center justify-center rounded-full">
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-900 dark:bg-gray-100" />
       </div>
 

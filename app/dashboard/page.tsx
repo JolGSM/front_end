@@ -56,28 +56,30 @@ export default function DashboardPage() {
       <Header />
 
       <main className="flex-1 p-8">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold dark:text-gray-100">안녕하세요, {MOCK_USER_NAME}님</h2>
-            <p className="text-sm text-gray-400">{MOCK_DATE_LABEL}</p>
-          </div>
-          <button
-            onClick={() => router.push('/session')}
-            className="rounded-full bg-emerald-500 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-600"
-          >
-            세션 시작
-          </button>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <SessionStatsCard stats={MOCK_STATS} />
-
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
-            <ExecutionRateChart points={MOCK_WEEKLY_POINTS} />
-            <TodayScheduleStatusCard items={MOCK_TODAY_SCHEDULE} />
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold dark:text-gray-100">안녕하세요, {MOCK_USER_NAME}님</h2>
+              <p className="text-sm text-gray-400">{MOCK_DATE_LABEL}</p>
+            </div>
+            <button
+              onClick={() => router.push('/session')}
+              className="rounded-full bg-emerald-500 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-600"
+            >
+              세션 시작
+            </button>
           </div>
 
-          <AiFeedbackCard message={MOCK_AI_INSIGHT} />
+          <div className="flex flex-col gap-6">
+            <SessionStatsCard stats={MOCK_STATS} />
+
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
+              <ExecutionRateChart points={MOCK_WEEKLY_POINTS} />
+              <TodayScheduleStatusCard items={MOCK_TODAY_SCHEDULE} />
+            </div>
+
+            <AiFeedbackCard message={MOCK_AI_INSIGHT} />
+          </div>
         </div>
       </main>
     </div>

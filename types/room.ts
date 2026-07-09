@@ -7,6 +7,7 @@ export interface RoomSummary {
   category: string; // "영어 · 매일 오전"
   participantCount: number;
   isJoined: boolean; // "참여 중인 룸"인지 "공개 룸"인지
+  isPrivate: boolean; // 다른 방에서 이 방으로 바로 이동할 때 비밀번호를 물어야 하는지
 }
 
 // 로비 우측 미리보기 패널에 필요한 상세 정보
