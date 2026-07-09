@@ -9,13 +9,20 @@ import { CalendarGrid } from '@/components/calendar/CalendarGrid';
 import { TodaySchedulePanel } from '@/components/calendar/TodaySchedulePanel';
 import { PlanForm } from '@/components/calendar/PlanForm';
 import { usePlansByDate, useCreatePlan, useUpdatePlan, useDeletePlan } from '@/hooks/usePlans';
-import { formatDateLabel } from '@/lib/utils/date';
+import { formatDateLabel, toDateString } from '@/lib/utils/date';
 import { Plan, Priority } from '@/types/plan';
 
+// 오늘 날짜로 초기 선택 — 하드코딩하면 시간이 지나도 캘린더가 그날짜에 멈춰있음
+function getToday() {
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1, dateStr: toDateString(now.getFullYear(), now.getMonth() + 1, now.getDate()) };
+}
+
 export default function CalendarPage() {
-  const [year, setYear] = useState(2026);
-  const [month, setMonth] = useState(7);
-  const [selectedDate, setSelectedDate] = useState('2026-07-07');
+  const today = getToday();
+  const [year, setYear] = useState(today.year);
+  const [month, setMonth] = useState(today.month);
+  const [selectedDate, setSelectedDate] = useState(today.dateStr);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
 

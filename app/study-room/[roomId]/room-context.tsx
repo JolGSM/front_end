@@ -3,15 +3,16 @@
 // (다른 채널로 이동할 때 실제로 그런 일이 있었음) URL만 보고 항상 같은 값을 읽을 수 있어서 더 확실함
 
 'use client';
-import { createContext, RefObject, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCameraDetection } from '@/hooks/useCameraDetection';
+import { useCameraDetection, VideoRefCallback } from '@/hooks/useCameraDetection';
 import { useRoomSocket } from '@/hooks/useRoomSocket';
 import { ChatMessage, Participant } from '@/types/room';
 import { MOCK_ROOMS } from '@/lib/mock/rooms.mock';
+import { fetchMyProfile } from '@/lib/api/users';
+import { fetchRoom, fetchRoomMessages, joinRoom } from '@/lib/api/rooms';
 
-// ⚠️ 로그인 연동 전까지 닉네임은 비워둠 — 인증 붙으면 로그인한 사용자 닉네임으로 교체
-const SELF: Participant = { id: 'self', nickname: '', isSelf: true };
+type CameraPermissionState = 'pending' | 'granted' | 'skipped';
 
 interface RoomContextValue {
   roomId: string;
@@ -20,10 +21,13 @@ interface RoomContextValue {
   participants: Participant[];
   messages: ChatMessage[];
   sendMessage: (message: string) => void;
-  videoRef: RefObject<HTMLVideoElement | null>;
+  videoRef: VideoRefCallback;
   isCameraOn: boolean;
   isFocusMode: boolean;
   toggleFocusMode: () => void;
+  cameraPermission: CameraPermissionState;
+  allowCamera: () => void;
+  skipCamera: () => void;
 }
 
 const RoomContext = createContext<RoomContextValue | null>(null);
@@ -35,10 +39,35 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
   const isFocusMode = searchParams.get('focus') === '1';
 
-  const { videoRef, isCameraOn } = useCameraDetection();
-  const { participants, messages, sendMessage } = useRoomSocket({ roomId, self: SELF });
+  // 커스텀 권한 안내 화면에서 "카메라 허용하기"를 눌러야만 실제 getUserMedia를 호출함
+  const [cameraPermission, setCameraPermission] = useState<CameraPermissionState>('pending');
+  const { videoRef, isCameraOn } = useCameraDetection(cameraPermission === 'granted');
 
-  const roomTitle = MOCK_ROOMS.find((room) => room.id === roomId)?.name ?? '스터디룸';
+  // ⚠️ 로그인 연동 전까지는 익명 self로 시작 — /users/me 응답이 오면 실제 id/닉네임으로 교체
+  const [self, setSelf] = useState<Participant>({ id: 'self', nickname: '', isSelf: true });
+  const [roomTitle, setRoomTitle] = useState(MOCK_ROOMS.find((room) => room.id === roomId)?.name ?? '스터디룸');
+  const [history, setHistory] = useState<ChatMessage[]>([]);
+
+  useEffect(() => {
+    fetchMyProfile()
+      .then((profile) => setSelf({ id: profile.id, nickname: profile.name, isSelf: true }))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    // 문서 7절: 입장 토큰 발급은 화상 연결용 — 현재 화면엔 실제 SFU 연동이 없어 결과(join_token)는 아직 안 씀
+    joinRoom(roomId).catch(() => {});
+    fetchRoom(roomId)
+      .then((preview) => setRoomTitle(preview.name))
+      .catch(() => {});
+    fetchRoomMessages(roomId)
+      .then(setHistory)
+      .catch(() => {});
+  }, [roomId]);
+
+  const { participants: livePeers, messages: liveMessages, sendMessage } = useRoomSocket({ roomId, self });
+  const participants = [self, ...livePeers.filter((p) => !p.isSelf)];
+  const messages = [...history, ...liveMessages];
 
   const toggleFocusMode = () => {
     router.push(isFocusMode ? pathname : `${pathname}?focus=1`);
@@ -47,7 +76,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   const value: RoomContextValue = {
     roomId,
     roomTitle,
-    self: SELF,
+    self,
     participants,
     messages,
     sendMessage,
@@ -55,6 +84,9 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     isCameraOn,
     isFocusMode,
     toggleFocusMode,
+    cameraPermission,
+    allowCamera: () => setCameraPermission('granted'),
+    skipCamera: () => setCameraPermission('skipped'),
   };
 
   return <RoomContext.Provider value={value}>{children}</RoomContext.Provider>;

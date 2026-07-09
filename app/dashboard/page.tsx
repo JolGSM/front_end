@@ -1,8 +1,11 @@
 /*대시보드*/
 // 대시보드 페이지: 컴포넌트 조립만 담당
-// ⚠️ 상단 요약/차트/일정/AI 인사이트는 아직 session-service, AI-LLM 연동 전까지 쓰는 정적 목업
+// ⚠️ 상단 요약/차트/일정/AI 인사이트는 정적 목업 — GET /dashboard/execution-rate, /dashboard/activity-stats,
+// /dashboard/pattern, /dashboard/weekly-report는 URL만 문서에 있고 응답 필드명이 없어서 연동을 보류함.
+// "세션 시작" 버튼만 실제로 /session 페이지(세션 시작 API 연동됨)로 이동함
 
 'use client';
+import { useRouter } from 'next/navigation';
 import { Header } from '@/components/common/Header';
 import { SessionStatsCard } from '@/components/dashboard/SessionStatsCard';
 import { ExecutionRateChart } from '@/components/dashboard/ExecutionRateChart';
@@ -46,6 +49,8 @@ const MOCK_AI_INSIGHT =
   '오전 세션 집중률이 92%로 매우 높습니다. 어려운 과목은 오전에 배치하고, 오후에는 복습 위주로 진행하는 것을 추천합니다.';
 
 export default function DashboardPage() {
+  const router = useRouter();
+
   return (
     <div className="flex">
       <Header />
@@ -56,7 +61,10 @@ export default function DashboardPage() {
             <h2 className="text-xl font-bold dark:text-gray-100">안녕하세요, {MOCK_USER_NAME}님</h2>
             <p className="text-sm text-gray-400">{MOCK_DATE_LABEL}</p>
           </div>
-          <button className="rounded-full bg-emerald-500 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-600">
+          <button
+            onClick={() => router.push('/session')}
+            className="rounded-full bg-emerald-500 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-600"
+          >
             세션 시작
           </button>
         </div>

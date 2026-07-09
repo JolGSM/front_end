@@ -15,6 +15,7 @@ const menuItems = [
   { label: '피드백', href: '/feedback' },
   { label: '친구', href: '/friends' },
   { label: '프로필', href: '/profile' },
+  { label: '성취', href: '/achievements' }
 ];
 
 export function Header() {

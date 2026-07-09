@@ -1,11 +1,13 @@
 /*피드백: AI 사전/세션/일일 피드백 히스토리*/
-// ⚠️ 목록은 AI-LLM 연동(5.1~5.4 사전/세션/일일 피드백, 히스토리) 전까지 쓰는 정적 목업
+// AI-LLM 히스토리(/ai/llm/feedback)에 실제로 연동됨 (⚠️ 응답 필드명은 문서에 없어 추정치)
+// 호출 실패 시(백엔드 미연결 등) 화면이 비지 않도록 정적 목업으로 조용히 대체함
 
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Header } from '@/components/common/Header';
 import { FeedbackCard } from '@/components/feedback/FeedbackCard';
 import { Feedback, FeedbackType } from '@/types/feedback';
+import { fetchFeedbackHistory } from '@/lib/api/feedback';
 
 const FILTERS: Array<{ label: string; type: FeedbackType | '전체' }> = [
   { label: '전체', type: '전체' },
@@ -49,9 +51,13 @@ const MOCK_FEEDBACKS: Feedback[] = [
 
 export default function FeedbackPage() {
   const [activeFilter, setActiveFilter] = useState<FeedbackType | '전체'>('전체');
+  const [feedbacks, setFeedbacks] = useState<Feedback[]>(MOCK_FEEDBACKS);
 
-  const feedbacks =
-    activeFilter === '전체' ? MOCK_FEEDBACKS : MOCK_FEEDBACKS.filter((f) => f.type === activeFilter);
+  useEffect(() => {
+    fetchFeedbackHistory(activeFilter === '전체' ? undefined : activeFilter)
+      .then(setFeedbacks)
+      .catch(() => setFeedbacks(activeFilter === '전체' ? MOCK_FEEDBACKS : MOCK_FEEDBACKS.filter((f) => f.type === activeFilter)));
+  }, [activeFilter]);
 
   return (
     <div className="flex">

@@ -1,13 +1,13 @@
 // 참가자 카메라 그리드
 // 인원이 늘어날수록 열 개수를 늘려서 타일이 자동으로 작아지고 더 많은 인원을 담을 수 있게 함
 
-import { RefObject } from 'react';
 import { Participant } from '@/types/room';
+import { VideoRefCallback } from '@/hooks/useCameraDetection';
 import { ParticipantTile } from './ParticipantTile';
 
 interface Props {
   participants: Participant[];
-  selfVideoRef: RefObject<HTMLVideoElement | null>;
+  selfVideoRef: VideoRefCallback;
   isCameraOn: boolean;
 }
 
