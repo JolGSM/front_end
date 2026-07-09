@@ -15,3 +15,11 @@ export interface SessionStats {
   distractedCount: number;
   awayCount: number;
 }
+
+// 세션 시작(POST /sessions) 응답 — 문서에 필드명이 명시돼 있지 않아 캘린더(snake_case) 관례로 추정
+export interface SessionResponse {
+  id: string;
+  title: string;
+  target_duration?: string;
+  status?: string;
+}

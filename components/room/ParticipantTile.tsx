@@ -2,12 +2,12 @@
 // 본인(isSelf)만 실제 webcam 영상을 보여주고, 다른 참가자는 아직 화상 연동 전이라 자리표시자만 보여줌
 // ⚠️ 다른 참가자의 실시간 영상은 WebRTC/화상 API(room-service의 video_client.py) 연동이 필요한 백엔드 작업 영역
 
-import { RefObject } from 'react';
 import { Participant } from '@/types/room';
+import { VideoRefCallback } from '@/hooks/useCameraDetection';
 
 interface Props {
   participant: Participant;
-  videoRef?: RefObject<HTMLVideoElement | null>;
+  videoRef?: VideoRefCallback;
   isCameraOn?: boolean;
 }
 

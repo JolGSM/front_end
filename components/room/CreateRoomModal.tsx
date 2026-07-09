@@ -7,16 +7,14 @@ import { SettingToggleRow } from '@/components/settings/SettingToggleRow';
 import { RoomCreateInput } from '@/types/room';
 
 interface Props {
+  friendPool: string[];
   onClose: () => void;
   onCreate: (input: RoomCreateInput) => void;
 }
 
 const VISIBILITIES: Array<'공개' | '비공개'> = ['공개', '비공개'];
 
-// ⚠️ 실제로 만들 때는 친구 목록 API로 교체 (지금은 앱 전반에서 쓰던 목업 이름들 재사용)
-const FRIEND_POOL = ['지원', '현우', '서연', '하은', '준영', '유진', '수진', '재현'];
-
-export function CreateRoomModal({ onClose, onCreate }: Props) {
+export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [visibility, setVisibility] = useState<'공개' | '비공개'>('비공개');
@@ -31,7 +29,7 @@ export function CreateRoomModal({ onClose, onCreate }: Props) {
   const canSubmit = !!name.trim() && (!isPrivate || !!password.trim());
 
   const friendSuggestions = friendQuery.trim()
-    ? FRIEND_POOL.filter((f) => !invitedFriends.includes(f) && f.includes(friendQuery.trim()))
+    ? friendPool.filter((f) => !invitedFriends.includes(f) && f.includes(friendQuery.trim()))
     : [];
 
   const handleAddFriend = (nickname: string) => {

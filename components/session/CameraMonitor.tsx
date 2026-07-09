@@ -1,10 +1,11 @@
 // 화면에 떠 있는 웹캠 자기 미리보기 — 드래그로 위치 이동, 모서리로 크기 조절 가능
 // 카메라 연결 자체는 useCameraDetection이 담당하고, 이 컴포넌트는 결과만 그려줌
 
-import { PointerEvent as ReactPointerEvent, RefObject, useRef, useState } from 'react';
+import { PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
+import { VideoRefCallback } from '@/hooks/useCameraDetection';
 
 interface Props {
-  videoRef: RefObject<HTMLVideoElement | null>;
+  videoRef: VideoRefCallback;
   isCameraOn: boolean;
   error: string | null;
 }

@@ -1,56 +1,60 @@
 /*프로필: 내 정보, 통계, 뱃지, 친구 목록*/
-// ⚠️ 값은 auth-service/dashboard-service 연동 전까지 쓰는 정적 목업
+// 내 프로필(/users/me)·연속 학습일(/streaks)·친구 목록(/friends)은 실제로 연동됨
+// ⚠️ 통계(주간 실행률/누적 시간 등)와 뱃지는 dashboard-service 응답 스키마가 문서에 없어 계속 정적 목업
 
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Header } from '@/components/common/Header';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfileEditModal } from '@/components/profile/ProfileEditModal';
 import { ProfileStatsRow } from '@/components/profile/ProfileStatsRow';
 import { BadgeShowcase } from '@/components/profile/BadgeShowcase';
 import { FriendsList } from '@/components/profile/FriendsList';
-import { Badge, Friend, ProfileEditInput, ProfileStats } from '@/types/profile';
+import { Friend, ProfileEditInput, ProfileStats } from '@/types/profile';
+import { fetchMyProfile, fetchStreakDays, Profile, updateMyProfile } from '@/lib/api/users';
+import { fetchFriends } from '@/lib/api/friends';
+import { MOCK_BADGES as MOCK_ACHIEVEMENT_BADGES } from '@/lib/mock/achievements.mock';
 
-// ⚠️ 로그인 연동 전까지 쓰는 가짜 프로필 데이터 — 실제로 만들 때는 이 상수를 지우고
-// 로그인한 사용자 정보(auth-service)와 통계(dashboard-service)로 교체
-const INITIAL_USER = {
-  name: '민수',
-  email: 'minsu@email.com',
-  bio: '2026 수능 목표 D-150',
-  visibility: '전체 공개' as const,
-  streakDays: 12,
+// ⚠️ 로그인 연동 전까지 화면이 비어 보이지 않도록 쓰는 초기값 — /users/me 응답이 오면 바로 교체됨
+const FALLBACK_USER: Profile = {
+  id: '',
+  name: '',
+  email: '',
+  bio: '',
+  visibility: '전체 공개',
 };
 
+// 성취 페이지에서 달성한(earned) 뱃지가 여기 "대표 뱃지"에도 그대로 들어옴 — 데이터 출처를 achievements.mock.ts로 통일
+const EARNED_BADGES = MOCK_ACHIEVEMENT_BADGES.filter((b) => b.earned);
+
+// ⚠️ dashboard-service 응답 스키마 미확정 — 실제 값으로 교체 예정
 const MOCK_STATS: ProfileStats = {
   weeklyExecutionRate: 82,
   totalStudyHours: 142,
-  badgeCount: 5,
+  badgeCount: EARNED_BADGES.length,
   friendCount: 8,
 };
 
-const MOCK_BADGES: Badge[] = [
-  { id: 'streak-7', emoji: '🔥', label: '7일 연속' },
-  { id: 'early-bird', emoji: '🌅', label: '얼리버드' },
-  { id: 'perfect-day', emoji: '🎯', label: '완벽한 하루' },
-];
-
-// 실제 친구 수(MOCK_STATS.friendCount)는 8명이지만, 카드에는 일부만 보여주고 "전체보기"로 나머지 확인
-const MOCK_FRIENDS: Friend[] = [
-  { id: '1', nickname: '지원', status: 'online' },
-  { id: '2', nickname: '현우', status: 'idle' },
-  { id: '3', nickname: '서연', status: 'online' },
-  { id: '4', nickname: '하은', status: 'offline' },
-  { id: '5', nickname: '준영', status: 'offline' },
-  { id: '6', nickname: '유진', status: 'online' },
-];
-
 export default function ProfilePage() {
-  const [user, setUser] = useState(INITIAL_USER);
+  const [user, setUser] = useState<Profile>(FALLBACK_USER);
+  const [streakDays, setStreakDays] = useState(0);
+  const [friends, setFriends] = useState<Friend[]>([]);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  const handleSaveProfile = (input: ProfileEditInput) => {
-    setUser((prev) => ({ ...prev, name: input.nickname, bio: input.bio, visibility: input.visibility }));
+  useEffect(() => {
+    fetchMyProfile().then(setUser).catch(() => {});
+    fetchStreakDays().then(setStreakDays).catch(() => {});
+    fetchFriends().then(setFriends).catch(() => {});
+  }, []);
+
+  const handleSaveProfile = async (input: ProfileEditInput) => {
     setIsEditModalOpen(false);
+    try {
+      const updated = await updateMyProfile(input);
+      setUser(updated);
+    } catch {
+      setUser((prev) => ({ ...prev, name: input.nickname, bio: input.bio, visibility: input.visibility }));
+    }
   };
 
   return (
@@ -63,17 +67,17 @@ export default function ProfilePage() {
             name={user.name}
             email={user.email}
             bio={user.bio}
-            streakDays={user.streakDays}
+            streakDays={streakDays}
             onEditClick={() => setIsEditModalOpen(true)}
           />
 
-          <ProfileStatsRow stats={MOCK_STATS} />
+          <ProfileStatsRow stats={{ ...MOCK_STATS, friendCount: friends.length }} />
 
-          <BadgeShowcase badges={MOCK_BADGES} />
+          <BadgeShowcase badges={EARNED_BADGES} />
 
           <FriendsList
-            friends={MOCK_FRIENDS}
-            totalCount={MOCK_STATS.friendCount}
+            friends={friends.slice(0, 6)}
+            totalCount={friends.length}
             onViewAll={() => console.log('친구 전체보기')}
           />
         </div>

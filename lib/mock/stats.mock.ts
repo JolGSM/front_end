@@ -1,5 +1,6 @@
 // 통계 페이지용 임의 목업 데이터
-// ⚠️ 백엔드(dashboard-service/execution-service) 연동 전까지 쓰는 고정값 — 실제 응답으로 교체 예정
+// ⚠️ GET /dashboard/activity-stats, /dashboard/pattern, /executions는 URL/쿼리파라미터만 문서에 있고
+// 응답 필드명이 없어서 연동을 보류함 — 백엔드가 응답 스키마를 확정해주면 lib/api/*.ts로 옮기면 됨
 
 import { ActivityStat, TimeBucketFrequency, TrendPoint, WeekdayExecutionRate } from '@/types/stats';
 

@@ -1,6 +1,6 @@
 // 세션 종료 후 요약 화면
-// ⚠️ totalTimeLabel(총 세션 시간)만 실제 값이고, 나머지 통계·AI 피드백은
-// session-service 상세조회 / AI-LLM 세션 피드백 연동 전까지 쓰는 정적 목업
+// ⚠️ totalTimeLabel(총 세션 시간)만 실제 값이고, 나머지 통계·AI 피드백은 정적 목업.
+// GET /ai/cv/sessions/{id}/summary, /ai/llm/feedback/session/{id}는 URL만 문서에 있고 응답 필드명이 없어서 연동을 보류함
 
 'use client';
 import Link from 'next/link';

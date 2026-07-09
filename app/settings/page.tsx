@@ -1,14 +1,17 @@
 /*설정: 프로필/CV 감지/알림/다크모드*/
-// ⚠️ 프로필 편집, CV 감지·알림 on/off는 아직 백엔드 연동 전까지 프론트 로컬 상태로만 동작
+// 프로필(이름/이메일)은 /users/me로 실제 연동됨. CV 감지·알림 on/off는 백엔드에 저장하는 API가 문서에 없어 로컬 상태로만 동작
 // 다크 모드만 예외로 실제로 동작함 (app/theme-provider.tsx)
 
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Header } from '@/components/common/Header';
 import { ProfileSection } from '@/components/settings/ProfileSection';
 import { SettingsSection } from '@/components/settings/SettingsSection';
 import { SettingToggleRow } from '@/components/settings/SettingToggleRow';
 import { ThemeSection } from '@/components/settings/ThemeSection';
+import { logout } from '@/lib/api/auth';
+import { fetchMyProfile } from '@/lib/api/users';
 
 interface ToggleItem {
   id: string;
@@ -16,13 +19,6 @@ interface ToggleItem {
   description: string;
   enabled: boolean;
 }
-
-// ⚠️ 로그인(auth-service) 연동 전까지 쓰는 가짜 프로필 데이터
-// 실제로 만들 때는 이 상수를 지우고 로그인한 사용자 정보(이름/이메일)로 교체
-const MOCK_USER = {
-  name: '민수',
-  email: 'minsu@email.com',
-};
 
 const INITIAL_CV_SETTINGS: ToggleItem[] = [
   { id: 'drowsy', label: '졸음 감지', description: 'EAR 임계값 이하 시 경고', enabled: true },
@@ -37,8 +33,26 @@ const INITIAL_NOTIFICATION_SETTINGS: ToggleItem[] = [
 ];
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [cvSettings, setCvSettings] = useState(INITIAL_CV_SETTINGS);
   const [notificationSettings, setNotificationSettings] = useState(INITIAL_NOTIFICATION_SETTINGS);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [user, setUser] = useState({ name: '', email: '' });
+
+  useEffect(() => {
+    fetchMyProfile()
+      .then((profile) => setUser({ name: profile.name, email: profile.email }))
+      .catch(() => {});
+  }, []);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      router.replace('/login');
+    }
+  };
 
   const toggleItem = (
     setter: React.Dispatch<React.SetStateAction<ToggleItem[]>>,
@@ -57,7 +71,7 @@ export default function SettingsPage() {
           <h2 className="mb-6 text-xl font-bold text-gray-900 dark:text-gray-100">설정</h2>
 
           <div className="flex flex-col gap-6">
-            <ProfileSection name={MOCK_USER.name} email={MOCK_USER.email} />
+            <ProfileSection name={user.name} email={user.email} />
 
             <SettingsSection title="CV 감지 설정">
               <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-700">
@@ -87,6 +101,14 @@ export default function SettingsPage() {
             </SettingsSection>
 
             <ThemeSection />
+
+            <button
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="rounded-2xl border border-red-100 bg-red-50 py-3 text-sm font-medium text-red-500 hover:bg-red-100 disabled:opacity-50 dark:border-red-900/50 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+            >
+              {isLoggingOut ? '로그아웃 중...' : '로그아웃'}
+            </button>
           </div>
         </div>
       </main>

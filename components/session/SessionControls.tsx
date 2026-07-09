@@ -7,9 +7,10 @@ interface Props {
   targetDuration: string;
   isCameraOn: boolean;
   onEndSession: () => void;
+  isEnding?: boolean;
 }
 
-export function SessionControls({ title, targetDuration, isCameraOn, onEndSession }: Props) {
+export function SessionControls({ title, targetDuration, isCameraOn, onEndSession, isEnding }: Props) {
   return (
     <header className="flex items-center justify-between px-6 py-4">
       <div className="flex items-center gap-3">
@@ -27,9 +28,10 @@ export function SessionControls({ title, targetDuration, isCameraOn, onEndSessio
         </span>
         <button
           onClick={onEndSession}
-          className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+          disabled={isEnding}
+          className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100 disabled:opacity-50 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
         >
-          세션 종료
+          {isEnding ? '종료 중...' : '세션 종료'}
         </button>
       </div>
     </header>
