@@ -37,6 +37,7 @@ function toRoomSummary(res: RoomResponse): RoomSummary {
     category: res.visibility === 'private' ? '비공개' : '공개',
     participantCount: res.participant_count,
     isJoined: false,
+    isPrivate: res.visibility === 'private',
   };
 }
 

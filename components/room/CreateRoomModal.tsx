@@ -4,6 +4,7 @@
 'use client';
 import { FormEvent, KeyboardEvent, useState } from 'react';
 import { SettingToggleRow } from '@/components/settings/SettingToggleRow';
+import { EyeIcon } from '@/components/common/EyeIcon';
 import { RoomCreateInput } from '@/types/room';
 
 interface Props {
@@ -20,6 +21,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
   const [visibility, setVisibility] = useState<'공개' | '비공개'>('비공개');
   const [maxParticipants, setMaxParticipants] = useState('8명');
   const [password, setPassword] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [invitedFriends, setInvitedFriends] = useState<string[]>([]);
   const [friendQuery, setFriendQuery] = useState('');
   const [cameraRequired, setCameraRequired] = useState(true);
@@ -146,14 +148,24 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
           {isPrivate && (
             <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-500/10">
               <p className="mb-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">🔒 입장 비밀번호</p>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="비밀번호 입력"
-                required={isPrivate}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-              />
+              <div className="relative">
+                <input
+                  type={isPasswordVisible ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="비밀번호 입력"
+                  required={isPrivate}
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-10 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsPasswordVisible((prev) => !prev)}
+                  aria-label={isPasswordVisible ? '비밀번호 숨기기' : '비밀번호 보이기'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+                >
+                  <EyeIcon isVisible={isPasswordVisible} className="h-5 w-5" />
+                </button>
+              </div>
               <p className="mt-2 text-xs text-emerald-700/70 dark:text-emerald-400/70">
                 비밀번호는 해시로 암호화되어 저장되며, 원문은 서버에 저장되지 않습니다
               </p>

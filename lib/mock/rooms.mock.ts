@@ -4,14 +4,20 @@
 import { RoomPreview, RoomSummary } from '@/types/room';
 
 export const MOCK_ROOMS: RoomSummary[] = [
-  { id: 'd150-study', name: '수능 D-150 스터디', category: '수능 · 종일', participantCount: 4, isJoined: true },
-  { id: 'toeic-900', name: '토익 900 목표방', category: '영어 · 매일 오전', participantCount: 3, isJoined: false },
-  { id: 'exam-prep', name: '공시 준비 스터디', category: '공무원시험 · 종일', participantCount: 6, isJoined: false },
-  { id: 'cert-cram', name: '자격증 벼락치기', category: '자격증 · 저녁', participantCount: 2, isJoined: false },
-  { id: 'coding-test', name: '코딩테스트 스터디', category: 'IT · 심야', participantCount: 5, isJoined: false },
-  { id: 'quiet-room', name: '조용한 독서실', category: '자유 · 종일', participantCount: 8, isJoined: false },
-  { id: 'miracle-morning', name: '미라클 모닝반', category: '자유 · 새벽', participantCount: 4, isJoined: false },
+  { id: 'd150-study', name: '수능 D-150 스터디', category: '수능 · 종일', participantCount: 4, isJoined: true, isPrivate: false },
+  { id: 'toeic-900', name: '토익 900 목표방', category: '영어 · 매일 오전', participantCount: 3, isJoined: false, isPrivate: false },
+  { id: 'exam-prep', name: '공시 준비 스터디', category: '공무원시험 · 종일', participantCount: 6, isJoined: false, isPrivate: false },
+  { id: 'cert-cram', name: '자격증 벼락치기', category: '자격증 · 저녁', participantCount: 2, isJoined: false, isPrivate: false },
+  { id: 'coding-test', name: '코딩테스트 스터디', category: 'IT · 심야', participantCount: 5, isJoined: false, isPrivate: false },
+  { id: 'quiet-room', name: '조용한 독서실', category: '자유 · 종일', participantCount: 8, isJoined: false, isPrivate: false },
+  { id: 'miracle-morning', name: '미라클 모닝반', category: '자유 · 새벽', participantCount: 4, isJoined: false, isPrivate: false },
+  { id: 'secret-room', name: '비밀 스터디룸', category: '비공개 · 초대제', participantCount: 2, isJoined: false, isPrivate: true },
 ];
+
+// ⚠️ 목업 전용 — 백엔드 미연결 시 비공개 방 입장 데모를 위한 평문 비밀번호 (실서비스에서는 joinRoom API가 검증)
+export const MOCK_ROOM_PASSWORDS: Record<string, string> = {
+  'secret-room': '1234',
+};
 
 export const MOCK_ROOM_PREVIEWS: Record<string, RoomPreview> = {
   'd150-study': {
@@ -121,6 +127,19 @@ export const MOCK_ROOM_PREVIEWS: Record<string, RoomPreview> = {
       { id: 'u30', nickname: '서현' },
       { id: 'u31', nickname: '준영' },
       { id: 'u32', nickname: '하윤' },
+    ],
+  },
+  'secret-room': {
+    id: 'secret-room',
+    name: '비밀 스터디룸',
+    description: '초대받은 사람만 비밀번호로 들어오는 조용한 방',
+    status: '진행 중',
+    entryMethod: '비밀번호 필요',
+    cameraRequirement: '선택',
+    maxParticipants: 6,
+    previewParticipants: [
+      { id: 'u33', nickname: '해나' },
+      { id: 'u34', nickname: '도경' },
     ],
   },
 };

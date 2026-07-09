@@ -65,7 +65,7 @@ export default function FriendsPage() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="닉네임으로 검색"
+            placeholder="친구이름으로 검색"
             className="mb-6 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
 
@@ -73,7 +73,7 @@ export default function FriendsPage() {
             <p className="mb-2 text-sm font-medium text-gray-600 dark:text-gray-300">검색 결과</p>
             <div className="flex flex-col gap-2">
               {query.trim() === '' ? (
-                <p className="text-sm text-gray-400">닉네임을 입력해 친구를 찾아보세요.</p>
+                <p className="text-sm text-gray-400">친구 이름을 입력해 친구를 찾아보세요.</p>
               ) : searchResults.length === 0 ? (
                 <p className="text-sm text-gray-400">검색 결과가 없습니다.</p>
               ) : (

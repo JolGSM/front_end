@@ -2,3 +2,22 @@
 
 /* 설정 페이지의 다크 모드 토글이 .dark 클래스를 <html>에 붙였다 뗐다 하는 방식으로 동작 */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* 카메라 권한 안내 화면 가운데 원 — 마우스와 상관없이 저절로 커졌다 작아졌다를 반복 */
+@keyframes camera-gate-pulse {
+  0%,
+  100% {
+    background-color: rgba(16, 185, 129, 0.1);
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.12);
+  }
+  50% {
+    background-color: rgba(16, 185, 129, 0.45);
+    transform: scale(1.15);
+    box-shadow: 0 0 48px rgba(16, 185, 129, 0.4);
+  }
+}
+
+.camera-gate-pulse {
+  animation: camera-gate-pulse 2.4s ease-in-out infinite;
+}
