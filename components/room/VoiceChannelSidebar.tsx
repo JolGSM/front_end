@@ -6,25 +6,33 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/common/Logo';
-import { Participant, RoomSummary } from '@/types/room';
+import { MAX_ROOM_PARTICIPANTS, Participant, RoomSummary } from '@/types/room';
 import { MOCK_ROOMS, MOCK_ROOM_PASSWORDS } from '@/lib/mock/rooms.mock';
 import { joinRoom } from '@/lib/api/rooms';
 import { ApiError } from '@/types/api';
 import { RoomPasswordModal } from './RoomPasswordModal';
+import { RoomIconDisplay } from './RoomIconDisplay';
 
 interface Props {
   roomId: string;
   roomTitle: string;
+  roomIcon: string;
   participants: Participant[];
   selfNickname: string;
 }
 
-export function VoiceChannelSidebar({ roomId, roomTitle, participants, selfNickname }: Props) {
+export function VoiceChannelSidebar({ roomId, roomTitle, roomIcon, participants, selfNickname }: Props) {
   const router = useRouter();
   const [passwordModalRoom, setPasswordModalRoom] = useState<RoomSummary | null>(null);
+  const [fullRoomWarning, setFullRoomWarning] = useState<string | null>(null);
   const otherRooms = MOCK_ROOMS.filter((room) => room.id !== roomId);
 
   const handleChannelClick = (room: RoomSummary) => {
+    if (room.participantCount >= MAX_ROOM_PARTICIPANTS) {
+      setFullRoomWarning(`"${room.name}"은(는) 정원(${MAX_ROOM_PARTICIPANTS}명)이 가득 찼습니다`);
+      return;
+    }
+    setFullRoomWarning(null);
     if (room.isPrivate) {
       setPasswordModalRoom(room);
       return;
@@ -56,7 +64,9 @@ export function VoiceChannelSidebar({ roomId, roomTitle, participants, selfNickn
 
         <p className="mb-2 px-2 text-xs font-medium text-gray-400">음성 채널</p>
         <div className="mb-1 flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
-          <span aria-hidden>🎙️</span>
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md" aria-hidden>
+            <RoomIconDisplay icon={roomIcon} />
+          </span>
           {roomTitle}
         </div>
         <div className="mb-4 flex flex-col gap-0.5 pl-6">
@@ -72,18 +82,29 @@ export function VoiceChannelSidebar({ roomId, roomTitle, participants, selfNickn
           <>
             <p className="mb-2 px-2 text-xs font-medium text-gray-400">다른 채널</p>
             <div className="flex flex-col gap-1">
-              {otherRooms.map((room) => (
-                <button
-                  key={room.id}
-                  type="button"
-                  onClick={() => handleChannelClick(room)}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800"
-                >
-                  <span aria-hidden>{room.isPrivate ? '🔒' : '🎙️'}</span>
-                  {room.name}
-                </button>
-              ))}
+              {otherRooms.map((room) => {
+                const isFull = room.participantCount >= MAX_ROOM_PARTICIPANTS;
+                return (
+                  <button
+                    key={room.id}
+                    type="button"
+                    onClick={() => handleChannelClick(room)}
+                    className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
+                      isFull
+                        ? 'text-gray-400 hover:bg-gray-50 dark:text-gray-500 dark:hover:bg-gray-800/60'
+                        : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800'
+                    }`}
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md" aria-hidden>
+                      <RoomIconDisplay icon={room.icon} />
+                    </span>
+                    <span className="flex-1 truncate">{room.name}</span>
+                    {isFull && <span className="shrink-0 text-[10px] text-red-400">가득 참</span>}
+                  </button>
+                );
+              })}
             </div>
+            {fullRoomWarning && <p className="mt-2 px-2 text-xs text-red-500">{fullRoomWarning}</p>}
           </>
         )}
       </div>

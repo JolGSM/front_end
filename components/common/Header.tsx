@@ -10,12 +10,12 @@ const menuItems = [
   { label: '대시보드', href: '/dashboard' },
   { label: '캘린더', href: '/calendar' },
   { label: '학습 세션', href: '/session' },
-  { label: '통계', href: '/stats' },
   { label: '스터디룸', href: '/study-room' },
   { label: '피드백', href: '/feedback' },
-  { label: '친구', href: '/friends' },
+  { label: '통계', href: '/stats' },
   { label: '프로필', href: '/profile' },
-  { label: '성취', href: '/achievements' }
+  { label: '성취', href: '/achievements' },
+  { label: '친구', href: '/friends' }
 ];
 
 export function Header() {

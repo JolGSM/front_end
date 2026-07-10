@@ -3,6 +3,7 @@
 'use client';
 import { useState } from 'react';
 import { RoomSummary } from '@/types/room';
+import { RoomIconDisplay } from './RoomIconDisplay';
 
 interface Props {
   rooms: RoomSummary[];
@@ -95,7 +96,9 @@ function RoomRow({ room, isSelected, onClick }: RoomRowProps) {
       }`}
     >
       <span className="flex items-center gap-2">
-        <span aria-hidden>👥</span>
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md" aria-hidden>
+          <RoomIconDisplay icon={room.icon} />
+        </span>
         <span>
           <span className="block font-medium">{room.name}</span>
           <span className="block text-xs text-gray-400">{room.category}</span>
