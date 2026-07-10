@@ -5,7 +5,8 @@
 import { FormEvent, KeyboardEvent, useState } from 'react';
 import { SettingToggleRow } from '@/components/settings/SettingToggleRow';
 import { EyeIcon } from '@/components/common/EyeIcon';
-import { RoomCreateInput } from '@/types/room';
+import { RoomIconPicker } from '@/components/room/RoomIconPicker';
+import { MAX_ROOM_PARTICIPANTS, RoomCreateInput } from '@/types/room';
 
 interface Props {
   friendPool: string[];
@@ -17,9 +18,10 @@ const VISIBILITIES: Array<'공개' | '비공개'> = ['공개', '비공개'];
 
 export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
   const [name, setName] = useState('');
+  const [icon, setIcon] = useState('🎙️');
   const [description, setDescription] = useState('');
   const [visibility, setVisibility] = useState<'공개' | '비공개'>('비공개');
-  const [maxParticipants, setMaxParticipants] = useState('8명');
+  const [maxParticipants, setMaxParticipants] = useState(`${MAX_ROOM_PARTICIPANTS}명`);
   const [password, setPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [invitedFriends, setInvitedFriends] = useState<string[]>([]);
@@ -28,7 +30,9 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
   const [focusStatusShared, setFocusStatusShared] = useState(true);
 
   const isPrivate = visibility === '비공개';
-  const canSubmit = !!name.trim() && (!isPrivate || !!password.trim());
+  const maxParticipantsNumber = Number.parseInt(maxParticipants, 10);
+  const isOverCapacity = !Number.isNaN(maxParticipantsNumber) && maxParticipantsNumber > MAX_ROOM_PARTICIPANTS;
+  const canSubmit = !!name.trim() && (!isPrivate || !!password.trim()) && !isOverCapacity;
 
   const friendSuggestions = friendQuery.trim()
     ? friendPool.filter((f) => !invitedFriends.includes(f) && f.includes(friendQuery.trim()))
@@ -54,6 +58,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
     if (!canSubmit) return;
     onCreate({
       name: name.trim(),
+      icon,
       description: description.trim(),
       visibility,
       maxParticipants: maxParticipants.trim() || '8명',
@@ -84,9 +89,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex gap-3">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 text-xl dark:border-gray-700 dark:bg-gray-800">
-              🎙️
-            </div>
+            <RoomIconPicker icon={icon} onChange={setIcon} />
             <div className="flex-1">
               <label className="mb-1 block text-sm text-gray-500">룸 이름</label>
               <input
@@ -138,9 +141,16 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
                 type="text"
                 value={maxParticipants}
                 onChange={(e) => setMaxParticipants(e.target.value)}
-                placeholder="예: 8명"
-                className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                placeholder={`예: ${MAX_ROOM_PARTICIPANTS}명`}
+                className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none dark:bg-gray-800 dark:text-gray-100 ${
+                  isOverCapacity
+                    ? 'border-red-300 focus:border-red-400 dark:border-red-800'
+                    : 'border-gray-200 focus:border-emerald-400 dark:border-gray-700'
+                }`}
               />
+              {isOverCapacity && (
+                <p className="mt-1 text-xs text-red-500">최대 {MAX_ROOM_PARTICIPANTS}명까지만 만들 수 있어요</p>
+              )}
             </div>
           </div>
 

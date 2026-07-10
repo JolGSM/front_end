@@ -8,7 +8,7 @@ import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigat
 import { useCameraDetection, VideoRefCallback } from '@/hooks/useCameraDetection';
 import { useRoomSocket } from '@/hooks/useRoomSocket';
 import { ChatMessage, Participant } from '@/types/room';
-import { MOCK_ROOMS } from '@/lib/mock/rooms.mock';
+import { getRoomIconOverride, MOCK_ROOMS } from '@/lib/mock/rooms.mock';
 import { fetchMyProfile } from '@/lib/api/users';
 import { fetchRoom, fetchRoomMessages, joinRoom } from '@/lib/api/rooms';
 
@@ -17,6 +17,7 @@ type CameraPermissionState = 'pending' | 'granted' | 'skipped';
 interface RoomContextValue {
   roomId: string;
   roomTitle: string;
+  roomIcon: string;
   self: Participant;
   participants: Participant[];
   messages: ChatMessage[];
@@ -46,6 +47,10 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   // ⚠️ 로그인 연동 전까지는 익명 self로 시작 — /users/me 응답이 오면 실제 id/닉네임으로 교체
   const [self, setSelf] = useState<Participant>({ id: 'self', nickname: '', isSelf: true });
   const [roomTitle, setRoomTitle] = useState(MOCK_ROOMS.find((room) => room.id === roomId)?.name ?? '스터디룸');
+  // icon은 백엔드에 저장되는 필드가 아니라서, 방 생성 시 로컬에 남겨둔 override를 최우선으로 씀
+  const [roomIcon, setRoomIcon] = useState(
+    getRoomIconOverride(roomId) ?? MOCK_ROOMS.find((room) => room.id === roomId)?.icon ?? '🎙️'
+  );
   const [history, setHistory] = useState<ChatMessage[]>([]);
 
   useEffect(() => {
@@ -58,7 +63,10 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     // 문서 7절: 입장 토큰 발급은 화상 연결용 — 현재 화면엔 실제 SFU 연동이 없어 결과(join_token)는 아직 안 씀
     joinRoom(roomId).catch(() => {});
     fetchRoom(roomId)
-      .then((preview) => setRoomTitle(preview.name))
+      .then((preview) => {
+        setRoomTitle(preview.name);
+        setRoomIcon(getRoomIconOverride(roomId) ?? preview.icon);
+      })
       .catch(() => {});
     fetchRoomMessages(roomId)
       .then(setHistory)
@@ -76,6 +84,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   const value: RoomContextValue = {
     roomId,
     roomTitle,
+    roomIcon,
     self,
     participants,
     messages,

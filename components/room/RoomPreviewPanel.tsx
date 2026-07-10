@@ -1,7 +1,8 @@
 // 스터디룸 로비 우측 미리보기 패널 — 선택한 룸 정보 + 입장하기
 // 실제 카메라/채팅은 여기서 안 띄우고, "룸 입장하기"를 눌러야 실제 룸 화면(/study-room/[roomId])으로 이동
 
-import { RoomPreview } from '@/types/room';
+import { MAX_ROOM_PARTICIPANTS, RoomPreview } from '@/types/room';
+import { RoomIconDisplay } from './RoomIconDisplay';
 
 interface Props {
   preview: RoomPreview;
@@ -15,13 +16,20 @@ const STATUS_DOT_STYLE: Record<RoomPreview['status'], string> = {
 };
 
 export function RoomPreviewPanel({ preview, onBack, onJoin }: Props) {
+  const isFull = preview.previewParticipants.length >= MAX_ROOM_PARTICIPANTS;
+
   return (
     <div className="flex flex-1 flex-col p-8">
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
         <div className="mb-6 flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold dark:text-gray-100">{preview.name}</h1>
-            <p className="mt-1 text-sm text-gray-400">{preview.description}</p>
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl text-2xl" aria-hidden>
+              <RoomIconDisplay icon={preview.icon} />
+            </span>
+            <div>
+              <h1 className="text-2xl font-bold dark:text-gray-100">{preview.name}</h1>
+              <p className="mt-1 text-sm text-gray-400">{preview.description}</p>
+            </div>
           </div>
           <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
             <span className={`h-2 w-2 rounded-full ${STATUS_DOT_STYLE[preview.status]}`} />
@@ -51,19 +59,27 @@ export function RoomPreviewPanel({ preview, onBack, onJoin }: Props) {
           <InfoCard label="최대 인원" value={`${preview.maxParticipants}명`} />
         </div>
 
-        <div className="mt-auto flex gap-2 pt-8">
-          <button
-            onClick={onBack}
-            className="flex-1 rounded-xl bg-gray-100 py-3 text-sm font-medium text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-          >
-            뒤로
-          </button>
-          <button
-            onClick={onJoin}
-            className="flex-1 rounded-xl bg-emerald-500 py-3 text-sm font-medium text-white hover:bg-emerald-600"
-          >
-            🎤 룸 입장하기
-          </button>
+        <div className="mt-auto pt-8">
+          {isFull && (
+            <p className="mb-2 text-xs text-red-500">
+              최대 인원({MAX_ROOM_PARTICIPANTS}명)이 가득 차 입장할 수 없습니다
+            </p>
+          )}
+          <div className="flex gap-2">
+            <button
+              onClick={onBack}
+              className="flex-1 rounded-xl bg-gray-100 py-3 text-sm font-medium text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            >
+              뒤로
+            </button>
+            <button
+              onClick={onJoin}
+              disabled={isFull}
+              className="flex-1 rounded-xl bg-emerald-500 py-3 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-gray-800 dark:disabled:text-gray-500"
+            >
+              🎤 룸 입장하기
+            </button>
+          </div>
         </div>
       </div>
     </div>

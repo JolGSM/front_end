@@ -10,8 +10,19 @@ import { CameraPermissionGate } from '@/components/room/CameraPermissionGate';
 import { RoomProvider, useRoom } from './room-context';
 
 function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
-  const { roomId, roomTitle, self, participants, messages, sendMessage, isFocusMode, cameraPermission, allowCamera, skipCamera } =
-    useRoom();
+  const {
+    roomId,
+    roomTitle,
+    roomIcon,
+    self,
+    participants,
+    messages,
+    sendMessage,
+    isFocusMode,
+    cameraPermission,
+    allowCamera,
+    skipCamera,
+  } = useRoom();
 
   // 카메라 권한을 아직 결정하지 않았으면 사이드바/채팅 없이 안내 화면만 전체 화면으로 보여줌
   if (cameraPermission === 'pending') {
@@ -24,6 +35,7 @@ function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
         <VoiceChannelSidebar
           roomId={roomId}
           roomTitle={roomTitle}
+          roomIcon={roomIcon}
           participants={participants}
           selfNickname={self.nickname}
         />

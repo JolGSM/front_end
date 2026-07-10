@@ -11,7 +11,7 @@ import { RoomSidebar } from '@/components/room/RoomSidebar';
 import { RoomPreviewPanel } from '@/components/room/RoomPreviewPanel';
 import { CreateRoomModal } from '@/components/room/CreateRoomModal';
 import { RoomPasswordModal } from '@/components/room/RoomPasswordModal';
-import { MOCK_ROOM_PASSWORDS, MOCK_ROOM_PREVIEWS, MOCK_ROOMS } from '@/lib/mock/rooms.mock';
+import { MOCK_ROOM_PASSWORDS, MOCK_ROOM_PREVIEWS, MOCK_ROOMS, setRoomIconOverride } from '@/lib/mock/rooms.mock';
 import { RoomCreateInput, RoomPreview, RoomSummary } from '@/types/room';
 import { createRoom, fetchRoom, fetchRooms, joinRoom } from '@/lib/api/rooms';
 import { fetchFriends } from '@/lib/api/friends';
@@ -51,10 +51,12 @@ export default function StudyRoomLobbyPage() {
   const handleCreateRoom = async (input: RoomCreateInput) => {
     try {
       const created = await createRoom(input);
+      // ⚠️ icon은 백엔드에 저장되는 필드가 아니라 응답(created.icon)이 항상 기본값이라, 방금 입력한 input.icon으로 덮어씀
       setRooms((prev) => [
         {
           id: created.id,
           name: created.name,
+          icon: input.icon,
           category: input.visibility,
           participantCount: 1,
           isJoined: true,
@@ -62,14 +64,17 @@ export default function StudyRoomLobbyPage() {
         },
         ...prev,
       ]);
-      setRoomPreviews((prev) => ({ ...prev, [created.id]: created }));
+      setRoomPreviews((prev) => ({ ...prev, [created.id]: { ...created, icon: input.icon } }));
+      setRoomIconOverride(created.id, input.icon);
       setSelectedRoomId(created.id);
     } catch {
       // ⚠️ 백엔드 미연결 시 로컬 목업으로라도 생성 흐름을 이어가기 위한 폴백
       const id = `room-${Date.now()}`;
+      setRoomIconOverride(id, input.icon);
       const newRoom: RoomSummary = {
         id,
         name: input.name,
+        icon: input.icon,
         category: input.visibility === '비공개' ? '비공개' : '공개',
         participantCount: 1,
         isJoined: true,
@@ -78,6 +83,7 @@ export default function StudyRoomLobbyPage() {
       const newPreview: RoomPreview = {
         id,
         name: input.name,
+        icon: input.icon,
         description: input.description || '함께 공부할 사람들을 위한 스터디룸',
         status: '진행 중',
         entryMethod: input.visibility === '비공개' ? '비밀번호 필요' : '누구나 입장 가능',
