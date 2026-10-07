@@ -1,0 +1,103 @@
+
+> jolgsm@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.10 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.2:3000
+✓ Ready in 3.1s
+
+ GET /calendar 200 in 613ms (next.js: 459ms, application-code: 155ms)
+ GET /calendar 200 in 33ms (next.js: 5ms, application-code: 28ms)
+ GET /calendar 200 in 47ms (next.js: 10ms, application-code: 37ms)
+ GET /calendar/events?date=2026-10-07 404 in 110ms (next.js: 63ms, application-code: 47ms)
+ GET /calendar/events?date=2026-10-07 404 in 44ms (next.js: 14ms, application-code: 30ms)
+ GET /calendar/events?date=2026-10-07 404 in 46ms (next.js: 6ms, application-code: 40ms)
+ GET /calendar/events?date=2026-10-07 404 in 30ms (next.js: 8ms, application-code: 22ms)
+ GET /calendar/events?date=2026-10-07 404 in 62ms (next.js: 17ms, application-code: 45ms)
+ GET /calendar/events?date=2026-10-07 404 in 64ms (next.js: 12ms, application-code: 52ms)
+ GET /calendar/events?date=2026-10-07 404 in 57ms (next.js: 15ms, application-code: 41ms)
+ GET /calendar/events?date=2026-10-07 404 in 55ms (next.js: 14ms, application-code: 41ms)
+ GET /calendar/events?date=2026-10-07 404 in 51ms (next.js: 15ms, application-code: 36ms)
+ GET /calendar/events?date=2026-10-07 404 in 50ms (next.js: 7ms, application-code: 43ms)
+ GET /calendar/events?date=2026-10-07 404 in 40ms (next.js: 10ms, application-code: 30ms)
+✓ Compiled in 169ms
+ GET /calendar 200 in 105ms (next.js: 61ms, application-code: 44ms)
+✓ Compiled in 56ms
+ GET /calendar 200 in 148ms (next.js: 52ms, application-code: 96ms)
+ GET /calendar/events?date=2026-10-07 404 in 73ms (next.js: 14ms, application-code: 59ms)
+ GET /calendar 200 in 62ms (next.js: 5ms, application-code: 57ms)
+ GET /calendar/events?date=2026-10-07 404 in 50ms (next.js: 14ms, application-code: 36ms)
+ GET /calendar 200 in 75ms (next.js: 11ms, application-code: 64ms)
+ GET /calendar/events?date=2026-10-07 404 in 101ms (next.js: 13ms, application-code: 88ms)
+ GET /calendar 200 in 61ms (next.js: 9ms, application-code: 52ms)
+ GET /calendar/events?date=2026-10-07 404 in 117ms (next.js: 14ms, application-code: 102ms)
+ GET /calendar 200 in 66ms (next.js: 9ms, application-code: 58ms)
+ GET /calendar/events?date=2026-10-07 404 in 52ms (next.js: 14ms, application-code: 38ms)
+ GET /calendar 200 in 54ms (next.js: 9ms, application-code: 45ms)
+ GET /calendar/events?date=2026-10-07 404 in 50ms (next.js: 15ms, application-code: 35ms)
+ GET /calendar 200 in 55ms (next.js: 9ms, application-code: 46ms)
+ GET /calendar/events?date=2026-10-07 404 in 41ms (next.js: 12ms, application-code: 29ms)
+ GET /calendar 200 in 49ms (next.js: 9ms, application-code: 40ms)
+ GET /calendar/events?date=2026-10-07 404 in 49ms (next.js: 13ms, application-code: 36ms)
+ GET /calendar 200 in 73ms (next.js: 11ms, application-code: 62ms)
+ GET /calendar/events?date=2026-10-07 404 in 58ms (next.js: 17ms, application-code: 40ms)
+ GET /calendar 200 in 59ms (next.js: 9ms, application-code: 50ms)
+ GET /calendar/events?date=2026-10-07 404 in 50ms (next.js: 15ms, application-code: 35ms)
+ GET /calendar/events?date=2026-10-07 404 in 33ms (next.js: 10ms, application-code: 24ms)
+ GET /calendar/events?date=2026-10-07 404 in 31ms (next.js: 9ms, application-code: 23ms)
+ GET /calendar/events?date=2026-10-07 404 in 38ms (next.js: 14ms, application-code: 24ms)
+ GET /calendar/events?date=2026-10-07 404 in 59ms (next.js: 15ms, application-code: 45ms)
+ GET /calendar/events?date=2026-10-07 404 in 39ms (next.js: 12ms, application-code: 27ms)
+ GET /calendar/events?date=2026-10-07 404 in 32ms (next.js: 9ms, application-code: 23ms)
+ GET /calendar/events?date=2026-10-07 404 in 41ms (next.js: 8ms, application-code: 32ms)
+✓ Compiled in 79ms
+ GET /calendar 200 in 101ms (next.js: 65ms, application-code: 36ms)
+[browser] The final argument passed to useEffect changed size between renders. The order and size of this array must remain constant.
+
+Previous: [1232, 0.75]
+Incoming: [1232] 
+    at ScaleToFit (components/common/ScaleToFit.tsx:27:12)
+    at Set.forEach (<anonymous>)
+  25 |   const [viewportHeight, setViewportHeight] = useState(900);
+  26 |
+> 27 |   useEffect(() => {
+     |            ^
+  28 |     function update() {
+  29 |       setScale(Math.min(1, window.innerWidth / width));
+  30 |       setViewportHeight(window.innerHeight); (components/common/ScaleToFit.tsx:27:12)
+ GET /calendar/events?date=2026-10-07 404 in 95ms (next.js: 22ms, application-code: 73ms)
+ GET /calendar/events?date=2026-10-07 404 in 39ms (next.js: 8ms, application-code: 31ms)
+ GET /calendar 200 in 61ms (next.js: 4ms, application-code: 56ms)
+ GET /calendar/events?date=2026-10-07 404 in 41ms (next.js: 11ms, application-code: 30ms)
+ GET /calendar/events?date=2026-10-07 404 in 41ms (next.js: 7ms, application-code: 34ms)
+ GET /calendar/events?date=2026-10-07 404 in 46ms (next.js: 9ms, application-code: 37ms)
+ GET /calendar/events?date=2026-10-07 404 in 31ms (next.js: 8ms, application-code: 23ms)
+ GET /calendar/events?date=2026-10-07 404 in 31ms (next.js: 7ms, application-code: 24ms)
+ GET /calendar/events?date=2026-10-07 404 in 32ms (next.js: 7ms, application-code: 25ms)
+ GET /calendar/events?date=2026-10-07 404 in 46ms (next.js: 14ms, application-code: 32ms)
+ GET /calendar/events?date=2026-10-07 404 in 39ms (next.js: 10ms, application-code: 29ms)
+✓ Compiled in 51ms
+ GET /calendar 200 in 133ms (next.js: 77ms, application-code: 56ms)
+[browser] The final argument passed to useEffect changed size between renders. The order and size of this array must remain constant.
+
+Previous: [1232]
+Incoming: [1232, 0.75] 
+    at ScaleToFit (components/common/ScaleToFit.tsx:31:12)
+    at Set.forEach (<anonymous>)
+  29 |   const [viewportHeight, setViewportHeight] = useState(900);
+  30 |
+> 31 |   useEffect(() => {
+     |            ^
+  32 |     function update() {
+  33 |       setScale(Math.min(1, Math.max(minScale, window.innerWidth / width)));
+  34 |       setViewportHeight(window.innerHeight); (components/common/ScaleToFit.tsx:31:12)
+ GET /calendar/events?date=2026-10-07 404 in 104ms (next.js: 25ms, application-code: 79ms)
+ GET /calendar 200 in 66ms (next.js: 5ms, application-code: 61ms)
+ GET /calendar/events?date=2026-10-07 404 in 40ms (next.js: 11ms, application-code: 29ms)
+ GET /calendar/events?date=2026-10-07 404 in 39ms (next.js: 10ms, application-code: 29ms)
+ GET /calendar/events?date=2026-10-07 404 in 38ms (next.js: 9ms, application-code: 30ms)
+ GET /calendar/events?date=2026-10-07 404 in 32ms (next.js: 7ms, application-code: 25ms)
+ GET /calendar/events?date=2026-10-07 404 in 29ms (next.js: 8ms, application-code: 20ms)
+✓ Compiled in 63ms
+ GET /calendar 200 in 102ms (next.js: 68ms, application-code: 34ms)

@@ -44,7 +44,7 @@ export function CalendarGrid({
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl flex-1 p-6">
+    <div className="mx-auto w-full max-w-2xl min-w-0 flex-1 p-6">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold dark:text-gray-100">{year}년 {month}월</h2>
         <div className="flex gap-1">
@@ -53,13 +53,13 @@ export function CalendarGrid({
         </div>
       </div>
 
-      <div className="grid grid-cols-7 text-sm text-gray-400 mb-2">
+      <div className="grid grid-cols-7 gap-x-1 text-sm text-gray-400 mb-2">
         {WEEKDAYS.map((w) => (
           <div key={w} className="text-center py-2">{w}</div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-y-6">
+      <div className="grid grid-cols-7 gap-x-1 gap-y-6">
         {cells.map((cell, i) => {
           const isSelected = cell.dateStr === selectedDate;
           const hasEvent = cell.inMonth && eventDates.includes(cell.dateStr);
@@ -69,7 +69,7 @@ export function CalendarGrid({
               <button
                 disabled={!cell.inMonth}
                 onClick={() => cell.inMonth && onSelectDate(cell.dateStr)}
-                className={`w-8 h-8 rounded-full text-sm flex items-center justify-center
+                className={`w-8 h-8 shrink-0 rounded-full text-sm flex items-center justify-center
                   ${!cell.inMonth ? 'text-gray-300 dark:text-gray-700' : 'text-gray-700 dark:text-gray-300'}
                   ${isSelected ? 'bg-emerald-500 text-white font-semibold' : ''}
                 `}
