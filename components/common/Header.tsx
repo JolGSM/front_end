@@ -22,7 +22,7 @@ export function Header() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-60 h-screen border-r border-gray-100 flex flex-col justify-between py-6 px-4 bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
+    <aside className="w-60 shrink-0 h-screen border-r border-gray-100 flex flex-col justify-between py-6 px-4 bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
       <div>
         <h1 className="px-2 mb-8"><Logo /></h1>
         <nav className="flex flex-col gap-1">

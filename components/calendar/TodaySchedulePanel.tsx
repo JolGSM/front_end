@@ -37,7 +37,7 @@ export function TodaySchedulePanel({
   onDeleteClick,
 }: Props) {
   return (
-    <aside className="w-80 border-l border-gray-100 p-6 flex flex-col h-screen bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
+    <aside className="w-80 shrink-0 border-l border-gray-100 p-6 flex flex-col h-screen bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
       <div className="mb-4">
         <h3 className="text-lg font-bold dark:text-gray-100">오늘의 일정</h3>
         <p className="text-sm text-gray-400">{dateLabel}</p>

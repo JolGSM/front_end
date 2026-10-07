@@ -5,6 +5,7 @@
 'use client';
 import { useState } from 'react';
 import { Header } from '@/components/common/Header';
+import { ScaleToFit } from '@/components/common/ScaleToFit';
 import { CalendarGrid } from '@/components/calendar/CalendarGrid';
 import { TodaySchedulePanel } from '@/components/calendar/TodaySchedulePanel';
 import { PlanForm } from '@/components/calendar/PlanForm';
@@ -77,27 +78,31 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="flex">
-      <Header />
+    <>
+      <ScaleToFit width={1232}>
+        <div className="flex h-full">
+          <Header />
 
-      <CalendarGrid
-        year={year}
-        month={month}
-        selectedDate={selectedDate}
-        eventDates={eventDates}
-        onSelectDate={setSelectedDate}
-        onPrevMonth={handlePrevMonth}
-        onNextMonth={handleNextMonth}
-      />
-      <TodaySchedulePanel
-        dateLabel={formatDateLabel(selectedDate)}
-        plans={plans}
-        isLoading={isLoading}
-        isError={isError}
-        onAddClick={openCreateForm}
-        onEditClick={openEditForm}
-        onDeleteClick={handleDelete}
-      />
+          <CalendarGrid
+            year={year}
+            month={month}
+            selectedDate={selectedDate}
+            eventDates={eventDates}
+            onSelectDate={setSelectedDate}
+            onPrevMonth={handlePrevMonth}
+            onNextMonth={handleNextMonth}
+          />
+          <TodaySchedulePanel
+            dateLabel={formatDateLabel(selectedDate)}
+            plans={plans}
+            isLoading={isLoading}
+            isError={isError}
+            onAddClick={openCreateForm}
+            onEditClick={openEditForm}
+            onDeleteClick={handleDelete}
+          />
+        </div>
+      </ScaleToFit>
 
       {isFormOpen && (
         <PlanForm
@@ -108,6 +113,6 @@ export default function CalendarPage() {
           onClose={closeForm}
         />
       )}
-    </div>
+    </>
   );
 }
