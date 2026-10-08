@@ -21,7 +21,7 @@ export function ChatPanel({ messages, selfUserId, onSendMessage }: Props) {
   };
 
   return (
-    <aside className="flex h-screen w-80 flex-col border-l border-gray-100 p-4 dark:border-gray-800">
+    <aside className="flex h-screen w-80 shrink-0 flex-col border-l border-gray-100 p-4 dark:border-gray-800">
       <h3 className="mb-3 text-sm font-bold text-gray-700 dark:text-gray-200">채팅</h3>
 
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto">

@@ -5,7 +5,6 @@
 'use client';
 import { useState } from 'react';
 import { Header } from '@/components/common/Header';
-import { ScaleToFit } from '@/components/common/ScaleToFit';
 import { CalendarGrid } from '@/components/calendar/CalendarGrid';
 import { TodaySchedulePanel } from '@/components/calendar/TodaySchedulePanel';
 import { PlanForm } from '@/components/calendar/PlanForm';
@@ -79,8 +78,8 @@ export default function CalendarPage() {
 
   return (
     <>
-      <ScaleToFit width={1232}>
-        <div className="flex h-full">
+      <div className="overflow-x-auto">
+        <div className="flex min-w-[77rem]">
           <Header />
 
           <CalendarGrid
@@ -102,7 +101,7 @@ export default function CalendarPage() {
             onDeleteClick={handleDelete}
           />
         </div>
-      </ScaleToFit>
+      </div>
 
       {isFormOpen && (
         <PlanForm

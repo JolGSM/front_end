@@ -22,7 +22,7 @@ export function RoomSidebar({ rooms, selectedRoomId, onSelectRoom, onCreateRoom 
   const publicRooms = filtered.filter((room) => !room.isJoined);
 
   return (
-    <aside className="flex h-screen w-72 flex-col border-r border-gray-100 p-4 dark:border-gray-800">
+    <aside className="flex h-screen w-72 shrink-0 flex-col border-r border-gray-100 p-4 dark:border-gray-800">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-bold dark:text-gray-100">스터디룸</h2>
         <button

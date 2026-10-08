@@ -30,22 +30,24 @@ function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex">
-      {isFocusMode ? (
-        <VoiceChannelSidebar
-          roomId={roomId}
-          roomTitle={roomTitle}
-          roomIcon={roomIcon}
-          participants={participants}
-          selfNickname={self.nickname}
-        />
-      ) : (
-        <Header />
-      )}
+    <div className="h-screen overflow-x-auto overflow-y-hidden">
+      <div className="flex h-full min-w-[58rem]">
+        {isFocusMode ? (
+          <VoiceChannelSidebar
+            roomId={roomId}
+            roomTitle={roomTitle}
+            roomIcon={roomIcon}
+            participants={participants}
+            selfNickname={self.nickname}
+          />
+        ) : (
+          <Header />
+        )}
 
-      {children}
+        {children}
 
-      <ChatPanel messages={messages} selfUserId={self.id} onSendMessage={sendMessage} />
+        <ChatPanel messages={messages} selfUserId={self.id} onSendMessage={sendMessage} />
+      </div>
     </div>
   );
 }

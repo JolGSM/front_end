@@ -55,7 +55,7 @@ export function VoiceChannelSidebar({ roomId, roomTitle, roomIcon, participants,
   };
 
   return (
-    <aside className="flex h-screen w-60 flex-col justify-between border-r border-gray-100 bg-[#FCFCFC] px-4 py-6 dark:border-gray-800 dark:bg-gray-900">
+    <aside className="flex h-screen w-60 shrink-0 flex-col justify-between border-r border-gray-100 bg-[#FCFCFC] px-4 py-6 dark:border-gray-800 dark:bg-gray-900">
       <div>
         <h1 className="mb-8 flex items-center gap-1.5 px-2">
           <Logo />

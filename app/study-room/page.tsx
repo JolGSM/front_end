@@ -124,23 +124,27 @@ export default function StudyRoomLobbyPage() {
   };
 
   return (
-    <div className="flex">
-      <Header />
+    <>
+      <div className="overflow-x-auto">
+        <div className="flex min-w-[55rem]">
+          <Header />
 
-      <RoomSidebar
-        rooms={rooms}
-        selectedRoomId={selectedRoomId}
-        onSelectRoom={setSelectedRoomId}
-        onCreateRoom={() => setIsCreateModalOpen(true)}
-      />
+          <RoomSidebar
+            rooms={rooms}
+            selectedRoomId={selectedRoomId}
+            onSelectRoom={setSelectedRoomId}
+            onCreateRoom={() => setIsCreateModalOpen(true)}
+          />
 
-      {preview && (
-        <RoomPreviewPanel
-          preview={preview}
-          onBack={() => router.push('/dashboard')}
-          onJoin={() => handleJoinRoom(preview)}
-        />
-      )}
+          {preview && (
+            <RoomPreviewPanel
+              preview={preview}
+              onBack={() => router.push('/dashboard')}
+              onJoin={() => handleJoinRoom(preview)}
+            />
+          )}
+        </div>
+      </div>
 
       {isCreateModalOpen && (
         <CreateRoomModal
@@ -157,6 +161,6 @@ export default function StudyRoomLobbyPage() {
           onSubmit={handlePasswordSubmit}
         />
       )}
-    </div>
+    </>
   );
 }

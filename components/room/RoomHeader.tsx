@@ -16,28 +16,28 @@ export function RoomHeader({
   onLeave,
 }: Props) {
   return (
-    <header className="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
-      <div>
+    <header className="flex min-w-[23rem] flex-wrap items-center gap-3 border-b border-gray-100 px-6 py-4 dark:border-gray-800">
+      <div className="min-w-[8rem] flex-1">
         <h2 className="text-lg font-bold dark:text-gray-100">{roomTitle}</h2>
         <p className="text-sm text-gray-400">{participantCount}명 참여 중</p>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex shrink-0 gap-2">
         <button
           onClick={onToggleFullscreen}
-          className="rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+          className="whitespace-nowrap rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
         >
           {isFullscreen ? '창 화면' : '전체 화면'}
         </button>
         <button
           onClick={() => console.log('화면 공유')}
-          className="rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+          className="whitespace-nowrap rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
         >
           화면 공유
         </button>
         <button
           onClick={onLeave}
-          className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+          className="whitespace-nowrap rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
         >
           나가기
         </button>
