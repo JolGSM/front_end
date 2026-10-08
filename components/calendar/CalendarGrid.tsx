@@ -69,7 +69,7 @@ export function CalendarGrid({
               <button
                 disabled={!cell.inMonth}
                 onClick={() => cell.inMonth && onSelectDate(cell.dateStr)}
-                className={`w-8 h-8 shrink-0 rounded-full text-sm flex items-center justify-center
+                className={`w-full max-w-8 aspect-square rounded-full text-sm flex items-center justify-center
                   ${!cell.inMonth ? 'text-gray-300 dark:text-gray-700' : 'text-gray-700 dark:text-gray-300'}
                   ${isSelected ? 'bg-emerald-500 text-white font-semibold' : ''}
                 `}

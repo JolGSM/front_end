@@ -19,14 +19,14 @@ export function RoomPreviewPanel({ preview, onBack, onJoin }: Props) {
   const isFull = preview.previewParticipants.length >= MAX_ROOM_PARTICIPANTS;
 
   return (
-    <div className="flex flex-1 flex-col p-8">
+    <div className="flex min-w-[22rem] flex-1 flex-col p-8">
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-[14rem] items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl text-2xl" aria-hidden>
               <RoomIconDisplay icon={preview.icon} />
             </span>
-            <div>
+            <div className="min-w-[14rem]">
               <h1 className="text-2xl font-bold dark:text-gray-100">{preview.name}</h1>
               <p className="mt-1 text-sm text-gray-400">{preview.description}</p>
             </div>
