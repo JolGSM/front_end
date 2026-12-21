@@ -5,12 +5,13 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { RoomHeader } from '@/components/room/RoomHeader';
+import { ScreenShareView } from '@/components/room/ScreenShareView';
 import { ParticipantGrid } from '@/components/room/ParticipantGrid';
 import { useRoom } from './room-context';
 
 export default function StudyRoomPage() {
   const router = useRouter();
-  const { roomTitle, participants, videoRef, remoteStreams, isCameraOn, isFocusMode, toggleFocusMode } = useRoom();
+  const { roomTitle, participants, videoRef, remoteStreams, screenShares, isScreenSharing, toggleScreenShare, isCameraOn, isFocusMode, toggleFocusMode } = useRoom();
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
@@ -19,8 +20,11 @@ export default function StudyRoomPage() {
         participantCount={participants.length}
         isFullscreen={isFocusMode}
         onToggleFullscreen={toggleFocusMode}
+        isScreenSharing={isScreenSharing}
+        onToggleScreenShare={toggleScreenShare}
         onLeave={() => router.push('/study-room')}
       />
+      <ScreenShareView shares={screenShares} participants={participants} />
       <ParticipantGrid participants={participants} selfVideoRef={videoRef} isCameraOn={isCameraOn} remoteStreams={remoteStreams} />
     </div>
   );
