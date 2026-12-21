@@ -1,5 +1,5 @@
 // 주간 실행률 추이 막대 그래프
-// ⚠️ points는 아직 session-service 연동 전까지 쓰는 정적 목업 (dashboard/page.tsx 참고)
+// points는 주간 리포트(GET /dashboard/weekly-report)의 요일별 실행률 (dashboard/page.tsx 참고)
 // 별도 차트 라이브러리 없이 CSS 막대로 표현
 
 import { WeeklyExecutionPoint } from '@/types/dashboard';
