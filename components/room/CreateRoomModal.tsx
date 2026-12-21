@@ -81,7 +81,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            className="-m-2 flex h-11 w-11 items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
           >
             ✕
           </button>
@@ -92,7 +92,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
             <RoomIconPicker icon={icon} onChange={setIcon} />
             <div className="flex-1">
               <label className="mb-1 block text-sm text-gray-500">룸 이름</label>
-              <input
+              <input aria-label="룸 이름"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -106,7 +106,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
 
           <div>
             <label className="mb-1 block text-sm text-gray-500">한 줄 소개</label>
-            <input
+            <input aria-label="한 줄 소개"
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -137,7 +137,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
             </div>
             <div className="flex-1">
               <label className="mb-1 block text-sm text-gray-500">최대 인원</label>
-              <input
+              <input aria-label="최대 인원"
                 type="text"
                 value={maxParticipants}
                 onChange={(e) => setMaxParticipants(e.target.value)}
@@ -164,6 +164,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="비밀번호 입력"
+                  aria-label="방 입장 비밀번호"
                   required={isPrivate}
                   className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-10 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
@@ -208,6 +209,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
                   onChange={(e) => setFriendQuery(e.target.value)}
                   onKeyDown={handleFriendKeyDown}
                   placeholder="+ 친구 검색해서 추가..."
+                  aria-label="초대할 친구 검색"
                   className="min-w-[8rem] flex-1 bg-transparent text-sm focus:outline-none dark:text-gray-100"
                 />
               </div>

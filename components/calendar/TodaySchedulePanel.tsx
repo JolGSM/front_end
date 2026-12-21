@@ -2,7 +2,7 @@
 // 이 패널만 오늘(선택한 날짜) 일정을 fetch함 — 달력 격자와는 로딩/에러 상태가 분리되어 있음
 
 import { Plan, Priority, PlanStatus } from '@/types/plan';
-import { Loading } from '@/components/common/Loading';
+import { SkeletonList } from '@/components/common/Skeleton';
 import { Empty } from '@/components/common/Empty';
 import { useNow } from '@/hooks/useNow';
 import { getPlanStatus } from '@/lib/utils/plan-status';
@@ -45,15 +45,15 @@ export function TodaySchedulePanel({
   const now = useNow();
 
   return (
-    <aside className="w-80 shrink-0 border-l border-gray-100 p-6 flex flex-col h-screen bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
+    <aside className="flex w-full flex-col border-t border-gray-100 bg-[#FCFCFC] p-4 sm:p-6 lg:sticky lg:top-0 lg:h-screen lg:w-80 lg:shrink-0 lg:border-t-0 lg:border-l dark:border-gray-800 dark:bg-gray-900">
       <div className="mb-4">
         <h3 className="text-lg font-bold dark:text-gray-100">오늘의 일정</h3>
         <p className="text-sm text-gray-400">{dateLabel}</p>
       </div>
 
-      <div className="flex-1 overflow-y-auto flex flex-col gap-3">
+      <div className="flex flex-col gap-3 lg:flex-1 lg:overflow-y-auto">
         {isLoading ? (
-          <Loading message="일정을 불러오는 중..." />
+          <SkeletonList rows={3} rowClassName="h-24 rounded-xl" />
         ) : isError ? (
           <Empty message="일정을 불러오지 못했습니다." />
         ) : plans.length === 0 ? (
@@ -80,10 +80,10 @@ export function TodaySchedulePanel({
                   </span>
                 </div>
                 <div className="flex gap-2 text-xs text-gray-400">
-                  <button onClick={() => onEditClick(plan)} className="hover:text-emerald-600">
+                  <button onClick={() => onEditClick(plan)} aria-label={`${plan.title} 수정`} className="min-h-11 px-2 hover:text-emerald-600">
                     수정
                   </button>
-                  <button onClick={() => onDeleteClick(plan)} className="hover:text-red-500">
+                  <button onClick={() => onDeleteClick(plan)} aria-label={`${plan.title} 삭제`} className="min-h-11 px-2 hover:text-red-500">
                     삭제
                   </button>
                 </div>

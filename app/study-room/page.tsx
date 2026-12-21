@@ -34,6 +34,8 @@ export default function StudyRoomLobbyPage() {
   const [invites, setInvites] = useState<RoomInvite[]>([]);
   const [passwordModalRoom, setPasswordModalRoom] = useState<RoomSummary | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const [isNarrowDetail, setIsNarrowDetail] = useState(false);
+  const [isRoomsLoading, setIsRoomsLoading] = useState(true);
 
   useEffect(() => {
     fetchRooms()
@@ -41,7 +43,8 @@ export default function StudyRoomLobbyPage() {
         setRooms(list);
         if (list.length > 0) setSelectedRoomId(list[0].id);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setIsRoomsLoading(false));
     fetchFriends().then(setFriends).catch(() => {});
     fetchRoomInvites().then(setInvites).catch(() => {});
   }, []);
@@ -96,54 +99,66 @@ export default function StudyRoomLobbyPage() {
     void enterRoom(room);
   };
 
+  const invitesBlock = invites.length > 0 && (
+    <div className="mx-4 mt-4 flex flex-col gap-2 lg:mx-8 lg:mt-6">
+      {invites.map((invite) => (
+        <div
+          key={invite.id}
+          className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm dark:bg-emerald-500/10"
+        >
+          <span className="text-emerald-800 dark:text-emerald-300">
+            <b>{invite.inviterNickname}</b>님이 <b>{invite.roomName}</b>에 초대했습니다
+          </span>
+          {/* 유효한 초대가 있으면 비공개 방도 비밀번호 없이 입장 가능 (room_service.join_room) */}
+          <button
+            onClick={() => void enterRoom({ id: invite.roomId })}
+            className="min-h-11 shrink-0 rounded-full bg-emerald-500 px-4 text-xs font-medium text-white hover:bg-emerald-600"
+          >
+            입장
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+
+  // lg(1024px) 미만: 목록 → (방 선택) → 상세 한 화면씩 / 이상: 목록과 상세를 나란히
+  const handleSelectRoom = (roomId: string) => {
+    setSelectedRoomId(roomId);
+    setIsNarrowDetail(true);
+  };
+  const handleBack = () => {
+    if (window.matchMedia('(min-width: 1024px)').matches) router.push('/dashboard');
+    else setIsNarrowDetail(false);
+  };
+
   return (
     <>
-      <div className="overflow-x-auto">
-        <div className="flex min-w-[55rem]">
-          <Header />
+      <div className="flex flex-col md:flex-row">
+        <Header />
 
+        <div className={`${isNarrowDetail ? 'hidden' : 'flex'} min-w-0 flex-col lg:flex`}>
+          <div className="lg:hidden">{invitesBlock}</div>
           <RoomSidebar
             rooms={rooms}
+            isLoading={isRoomsLoading}
             selectedRoomId={selectedRoomId}
-            onSelectRoom={setSelectedRoomId}
+            onSelectRoom={handleSelectRoom}
             onCreateRoom={() => setIsCreateModalOpen(true)}
           />
+        </div>
 
-          <div className="flex min-w-[22rem] flex-1 flex-col">
-            {invites.length > 0 && (
-              <div className="mx-8 mt-6 flex flex-col gap-2">
-                {invites.map((invite) => (
-                  <div
-                    key={invite.id}
-                    className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3 text-sm dark:bg-emerald-500/10"
-                  >
-                    <span className="text-emerald-800 dark:text-emerald-300">
-                      <b>{invite.inviterNickname}</b>님이 <b>{invite.roomName}</b>에 초대했습니다
-                    </span>
-                    {/* 유효한 초대가 있으면 비공개 방도 비밀번호 없이 입장 가능 (room_service.join_room) */}
-                    <button
-                      onClick={() => void enterRoom({ id: invite.roomId })}
-                      className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600"
-                    >
-                      입장
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+        <div className={`${isNarrowDetail ? 'flex' : 'hidden'} min-w-0 flex-1 flex-col lg:flex`}>
+          <div className="hidden lg:block">{invitesBlock}</div>
 
-            {joinError && <p className="mx-8 mt-4 text-sm text-red-500">{joinError}</p>}
+          {joinError && <p className="mx-4 mt-4 text-sm text-red-500 lg:mx-8">{joinError}</p>}
 
-            {preview && selectedRoom ? (
-              <RoomPreviewPanel
-                preview={preview}
-                onBack={() => router.push('/dashboard')}
-                onJoin={() => handleJoinRoom(selectedRoom)}
-              />
-            ) : (
+          {preview && selectedRoom ? (
+            <RoomPreviewPanel preview={preview} onBack={handleBack} onJoin={() => handleJoinRoom(selectedRoom)} />
+          ) : (
+            !isRoomsLoading && (
               <p className="m-8 text-sm text-gray-400">열려 있는 스터디룸이 없습니다. 새 룸을 만들어보세요.</p>
-            )}
-          </div>
+            )
+          )}
         </div>
       </div>
 

@@ -13,17 +13,17 @@ export default function StatsPage() {
   const [pageIndex, setPageIndex] = useState(0);
 
   return (
-    <div className="flex">
+    <div className="flex flex-col md:flex-row">
       <Header />
 
-      <div className="flex-1 p-6">
+      <div className="min-w-0 flex-1 p-4 sm:p-6">
         <div className="mx-auto max-w-4xl">
           <div className="mb-6 flex items-center gap-2">
             <button
               onClick={() => setPageIndex((i) => Math.max(0, i - 1))}
               disabled={pageIndex === 0}
               aria-label="이전 화면"
-              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
+              className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
             >
               ‹
             </button>
@@ -32,7 +32,7 @@ export default function StatsPage() {
               onClick={() => setPageIndex((i) => Math.min(PAGES.length - 1, i + 1))}
               disabled={pageIndex === PAGES.length - 1}
               aria-label="다음 화면"
-              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
+              className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
             >
               ›
             </button>

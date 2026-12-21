@@ -19,7 +19,7 @@ export function RoomPreviewPanel({ preview, onBack, onJoin }: Props) {
   const isFull = preview.participantCount >= MAX_ROOM_PARTICIPANTS;
 
   return (
-    <div className="flex min-w-[22rem] flex-1 flex-col p-8">
+    <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-6 lg:p-8">
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-[14rem] items-center gap-3">

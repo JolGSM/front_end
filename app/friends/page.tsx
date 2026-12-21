@@ -55,10 +55,10 @@ export default function FriendsPage() {
   };
 
   return (
-    <div className="flex">
+    <div className="flex flex-col md:flex-row">
       <Header />
 
-      <main className="flex-1 p-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-3xl">
           <h2 className="mb-4 text-xl font-bold dark:text-gray-100">친구 찾기</h2>
 
@@ -67,7 +67,8 @@ export default function FriendsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="친구이름으로 검색"
-            className="mb-6 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            aria-label="친구 이름으로 검색"
+            className="mb-6 min-h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
 
           <div className="mb-6">

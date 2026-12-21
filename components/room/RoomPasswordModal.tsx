@@ -44,7 +44,7 @@ export function RoomPasswordModal({ roomName, onClose, onSubmit }: Props) {
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            className="-m-2 flex h-11 w-11 items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
           >
             ✕
           </button>
@@ -61,6 +61,7 @@ export function RoomPasswordModal({ roomName, onClose, onSubmit }: Props) {
                   if (error) setError('');
                 }}
                 placeholder="비밀번호 입력"
+                aria-label="방 비밀번호"
                 autoFocus
                 required
                 className={`w-full rounded-xl border px-3 py-2 pr-10 text-sm focus:outline-none dark:bg-gray-800 dark:text-gray-100 ${

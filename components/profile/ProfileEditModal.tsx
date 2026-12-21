@@ -42,7 +42,7 @@ export function ProfileEditModal({
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            className="-m-2 flex h-11 w-11 items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
           >
             ✕
           </button>
@@ -68,7 +68,7 @@ export function ProfileEditModal({
 
           <div>
             <label className="mb-1 block text-sm text-gray-500">닉네임</label>
-            <input
+            <input aria-label="닉네임"
               type="text"
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
@@ -81,7 +81,7 @@ export function ProfileEditModal({
 
           <div>
             <label className="mb-1 block text-sm text-gray-500">한 줄 소개</label>
-            <input
+            <input aria-label="한 줄 소개"
               type="text"
               value={bio}
               onChange={(e) => setBio(e.target.value)}

@@ -13,7 +13,7 @@ export default function StudyRoomPage() {
   const { roomTitle, participants, videoRef, isCameraOn, isFocusMode, toggleFocusMode } = useRoom();
 
   return (
-    <div className="flex min-w-[23rem] flex-1 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
       <RoomHeader
         roomTitle={roomTitle}
         participantCount={participants.length}

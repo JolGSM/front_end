@@ -20,7 +20,7 @@ export function AiFeedbackCard({ message, onGenerate, isGenerating = false, erro
           <button
             onClick={onGenerate}
             disabled={isGenerating}
-            className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-60"
+            className="min-h-11 rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-60"
           >
             {isGenerating ? 'AI가 분석 중...' : '오늘 종합 피드백 받기'}
           </button>

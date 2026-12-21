@@ -24,13 +24,13 @@ export function FriendRequestCard({ request, onAccept, onReject }: Props) {
       <div className="flex gap-2">
         <button
           onClick={onReject}
-          className="rounded-full bg-gray-100 px-4 py-1.5 text-sm font-medium text-gray-500 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+          className="min-h-11 rounded-full bg-gray-100 px-4 py-1.5 text-sm font-medium text-gray-500 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
         >
           거절
         </button>
         <button
           onClick={onAccept}
-          className="rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-600"
+          className="min-h-11 rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-600"
         >
           수락
         </button>

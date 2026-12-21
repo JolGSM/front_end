@@ -21,7 +21,7 @@ export function FriendsList({ friends, totalCount, onViewAll }: Props) {
         <p className="text-sm font-medium text-gray-600 dark:text-gray-300">친구 ({totalCount})</p>
         <button
           onClick={onViewAll}
-          className="text-sm text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+          className="-my-3 min-h-11 px-2 text-sm text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
         >
           전체보기
         </button>

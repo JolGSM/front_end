@@ -38,14 +38,14 @@ function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="relative h-screen overflow-x-auto overflow-y-hidden">
+    <div className="relative flex h-[100dvh] flex-col overflow-hidden md:flex-row">
       {socketErrorMessage && (
         <p className="absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-red-50 px-4 py-1.5 text-xs text-red-600 shadow dark:bg-red-500/10 dark:text-red-400">
           {socketErrorMessage}
         </p>
       )}
-      <div className="flex h-full min-w-[58rem]">
-        {isFocusMode ? (
+      {isFocusMode ? (
+        <div className="hidden md:flex">
           <VoiceChannelSidebar
             roomId={roomId}
             roomTitle={roomTitle}
@@ -53,12 +53,14 @@ function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
             participants={participants}
             selfNickname={self.nickname}
           />
-        ) : (
-          <Header />
-        )}
+        </div>
+      ) : (
+        <Header />
+      )}
 
+      {/* lg(1024px) 미만: 카메라 위 / 채팅 아래, 이상: 나란히 */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
         {children}
-
         <ChatPanel messages={messages} selfUserId={self.id} onSendMessage={sendMessage} />
       </div>
     </div>

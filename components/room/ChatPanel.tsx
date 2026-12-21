@@ -21,7 +21,7 @@ export function ChatPanel({ messages, selfUserId, onSendMessage }: Props) {
   };
 
   return (
-    <aside className="flex h-screen w-80 shrink-0 flex-col border-l border-gray-100 p-4 dark:border-gray-800">
+    <aside className="flex h-[40dvh] w-full shrink-0 flex-col border-t border-gray-100 p-4 lg:h-auto lg:w-80 lg:border-t-0 lg:border-l dark:border-gray-800">
       <h3 className="mb-3 text-sm font-bold text-gray-700 dark:text-gray-200">채팅</h3>
 
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto">
@@ -48,11 +48,12 @@ export function ChatPanel({ messages, selfUserId, onSendMessage }: Props) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="메시지 입력..."
-          className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          aria-label="채팅 메시지 입력"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         />
         <button
           type="submit"
-          className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600"
+          className="min-h-11 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600"
         >
           전송
         </button>

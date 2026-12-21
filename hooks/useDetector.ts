@@ -13,8 +13,7 @@ import {
   stopDetector,
   updateDetectorToken,
 } from '@/lib/api/detector';
-import { fetchSession } from '@/lib/api/sessions';
-import { getAccessToken } from '@/lib/auth/token-storage';
+import { getRealtimeToken } from '@/lib/api/auth';
 
 const FRAME_INTERVAL_MS = 250;
 const TOKEN_REFRESH_MS = 60_000;
@@ -38,8 +37,6 @@ export function useDetector({ videoElementRef, sessionId, enabled }: Options) {
 
   useEffect(() => {
     if (!available || !enabled || !sessionId) return;
-    const token = getAccessToken();
-    if (!token) return;
 
     let cancelled = false;
     const canvas = document.createElement('canvas');
@@ -73,14 +70,17 @@ export function useDetector({ videoElementRef, sessionId, enabled }: Options) {
       }
     };
 
-    // 액세스 토큰(30분 만료)이 세션 도중 끊기지 않도록: 백엔드를 한 번 호출해 필요하면 재발급시킨 뒤 새 토큰을 헬퍼에 전달
+    // 액세스 토큰(30분 만료)이 세션 도중 끊기지 않도록: Next 서버에서 (필요하면 재발급된) 토큰을 받아 헬퍼에 전달
     const tokenTimer = setInterval(async () => {
-      await fetchSession(sessionId).catch(() => {});
-      const fresh = getAccessToken();
+      const fresh = await getRealtimeToken();
       if (fresh) await updateDetectorToken(fresh).catch(() => {});
     }, TOKEN_REFRESH_MS);
 
-    startDetector(sessionId, token)
+    getRealtimeToken()
+      .then((token) => {
+        if (!token) throw new Error('로그인이 필요합니다');
+        return startDetector(sessionId, token);
+      })
       .then((initial) => {
         if (cancelled) return;
         runningRef.current = true;

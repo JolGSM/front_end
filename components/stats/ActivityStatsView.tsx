@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ActivityStats, fetchActivityStats } from '@/lib/api/dashboard';
 import { CvSummary, fetchUserCvSummary } from '@/lib/api/cv';
 import { fetchMyProfile } from '@/lib/api/users';
+import { Skeleton } from '@/components/common/Skeleton';
 
 function formatDuration(seconds: number): string {
   const h = Math.floor(seconds / 3600);
@@ -31,7 +32,14 @@ export function ActivityStatsView() {
   }, []);
 
   if (isError) return <p className="text-sm text-gray-400">통계를 불러오지 못했습니다</p>;
-  if (!stats) return <p className="text-sm text-gray-400">불러오는 중...</p>;
+  if (!stats)
+    return (
+      <div role="status" aria-label="통계 불러오는 중" className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} className="h-24 rounded-2xl" />
+        ))}
+      </div>
+    );
   if (stats.sessionCount === 0) return <p className="text-sm text-gray-400">아직 활동 기록이 없습니다</p>;
 
   const cards = [

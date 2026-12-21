@@ -22,6 +22,7 @@ import { WeeklyExecutionPoint } from '@/types/dashboard';
 import { Plan } from '@/types/plan';
 import { useNow } from '@/hooks/useNow';
 import { getPlanStatus } from '@/lib/utils/plan-status';
+import { Skeleton } from '@/components/common/Skeleton';
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -67,18 +68,19 @@ export default function DashboardPage() {
     }
   };
 
+  // 처음 불러오는 동안엔 0%·빈 목록 대신 회색 자리표시자
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
-    fetchMyProfile()
-      .then((profile) => {
+    void Promise.allSettled([
+      fetchMyProfile().then((profile) => {
         setUserName(profile.name);
         return fetchUserCvSummary(profile.id).then(setCvSummary);
-      })
-      .catch(() => {});
-    fetchPlansByDate(today)
-      .then(setTodayPlans)
-      .catch(() => {});
-    fetchExecution(today).then(setExecution).catch(() => {});
-    fetchWeeklyReport().then(setWeeklyReport).catch(() => {});
+      }),
+      fetchPlansByDate(today).then(setTodayPlans),
+      fetchExecution(today).then(setExecution),
+      fetchWeeklyReport().then(setWeeklyReport),
+    ]).then(() => setIsLoading(false));
     fetchFeedbackHistory('일일', 1, 1)
       .then((res) => setAiInsight(res.feedbacks[0]?.message ?? ''))
       .catch(() => {});
@@ -105,10 +107,10 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="flex">
+    <div className="flex flex-col md:flex-row">
       <Header />
 
-      <main className="flex-1 p-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-6xl">
           <div className="mb-6 flex items-center justify-between">
             <div>
@@ -117,19 +119,34 @@ export default function DashboardPage() {
             </div>
             <button
               onClick={() => router.push('/session')}
-              className="rounded-full bg-emerald-500 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-600"
+              className="min-h-11 shrink-0 rounded-full bg-emerald-500 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-600"
             >
               세션 시작
             </button>
           </div>
 
           <div className="flex flex-col gap-6">
-            <SessionStatsCard stats={stats} />
-
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
-              <ExecutionRateChart points={toWeeklyPoints(weeklyReport)} />
-              <TodayScheduleStatusCard items={todaySchedule} />
-            </div>
+            {isLoading ? (
+              <div role="status" aria-label="대시보드 불러오는 중" className="flex flex-col gap-6">
+                <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+                  {Array.from({ length: 4 }, (_, i) => (
+                    <Skeleton key={i} className="h-28 rounded-2xl" />
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
+                  <Skeleton className="h-64 rounded-2xl" />
+                  <Skeleton className="h-64 rounded-2xl" />
+                </div>
+              </div>
+            ) : (
+              <>
+                <SessionStatsCard stats={stats} />
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
+                  <ExecutionRateChart points={toWeeklyPoints(weeklyReport)} />
+                  <TodayScheduleStatusCard items={todaySchedule} />
+                </div>
+              </>
+            )}
 
             <AiFeedbackCard
               message={aiInsight || '아직 AI 인사이트가 없습니다.'}

@@ -21,18 +21,26 @@ function applyTheme(theme: Theme) {
 // localStorage를 외부 저장소로 보고 구독 — 같은 탭의 변경은 커스텀 이벤트, 다른 탭의 변경은 storage 이벤트로 알림
 const THEME_EVENT = 'jolgsm-theme-change';
 
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
 function subscribe(onChange: () => void) {
+  const media = window.matchMedia(DARK_QUERY);
   window.addEventListener(THEME_EVENT, onChange);
   window.addEventListener('storage', onChange);
+  media.addEventListener('change', onChange); // 기기 다크 모드를 켜고 끄면 바로 반영
   return () => {
     window.removeEventListener(THEME_EVENT, onChange);
     window.removeEventListener('storage', onChange);
+    media.removeEventListener('change', onChange);
   };
 }
 
+// 설정에서 고른 값이 있으면 그 값, 없으면 기기 설정
 function readTheme(): Theme {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light';
   } catch {
     return 'light';
   }

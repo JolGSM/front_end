@@ -25,7 +25,7 @@ export function ParticipantGrid({ participants, selfVideoRef, isCameraOn }: Prop
 
   return (
     <div
-      className="grid flex-1 auto-rows-fr gap-4 p-6"
+      className="grid flex-1 auto-rows-fr gap-3 p-3 sm:gap-4 sm:p-6"
       style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
     >
       {participants.map((participant) => (
