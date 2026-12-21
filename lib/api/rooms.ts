@@ -87,7 +87,7 @@ export async function createRoom(input: RoomCreateInput): Promise<RoomSummary> {
 
 // 입장 토큰 발급 — 공개 방/초대받은 방은 password 없이, 비공개 방은 password
 // 403 ROOM_INVALID_PASSWORD, 400 ROOM_PASSWORD_REQUIRED, 409 ROOM_FULL, 404 ROOM_NOT_FOUND 가능
-// join_token은 화상(Daily.co) 토큰이라 백엔드에 VIDEO_API_KEY가 없으면 503 ROOM_VIDEO_UNAVAILABLE이 옴 —
+// join_token은 화상(LiveKit) 토큰이라 백엔드에 LIVEKIT_* 설정이 없으면 503 ROOM_VIDEO_UNAVAILABLE이 옴 —
 // 이 에러는 비밀번호/정원 검사를 모두 통과한 뒤에만 나므로(room_service.join_room) 입장 허용으로 보고 토큰 없이(null) 진행
 export interface JoinInfo {
   token: string;

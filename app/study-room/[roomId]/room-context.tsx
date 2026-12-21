@@ -6,7 +6,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCameraDetection, VideoRefCallback } from '@/hooks/useCameraDetection';
-import { ScreenShare, useDailyCall } from '@/hooks/useDailyCall';
+import { ScreenShare, useVideoCall } from '@/hooks/useVideoCall';
 import { RoomSocketError, useRoomSocket } from '@/hooks/useRoomSocket';
 import { ChatMessage, Participant } from '@/types/room';
 import { getRoomIconOverride } from '@/lib/utils/room-icon';
@@ -67,7 +67,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // WebSocket 연결 전 입장 토큰 발급 — 로비에서 이미 받았을 수 있지만 URL로 바로 들어온 경우를 위해 한 번 더 요청
-    // (비공개 방은 로비에서 비밀번호로 받으므로 여기서의 실패는 무시). 받은 토큰/방 URL로 화상 통화(Daily)에 접속함
+    // (비공개 방은 로비에서 비밀번호로 받으므로 여기서의 실패는 무시). 받은 토큰/방 URL로 화상 통화(LiveKit)에 접속함
     joinRoom(roomId)
       .then(setJoinInfo)
       .catch(() => {});
@@ -83,7 +83,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   }, [roomId]);
 
   // 카메라 허용/건너뛰기를 고른 뒤에 접속 — 그 전에 들어가면 내 영상 없이 입장해버림
-  const { remoteStreams, screenShares, isScreenSharing, toggleScreenShare } = useDailyCall({
+  const { remoteStreams, screenShares, isScreenSharing, toggleScreenShare } = useVideoCall({
     roomUrl: joinInfo?.roomUrl ?? null,
     token: joinInfo?.token ?? null,
     enabled: cameraPermission !== 'pending',

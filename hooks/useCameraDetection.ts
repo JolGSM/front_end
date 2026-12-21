@@ -16,7 +16,7 @@ export function useCameraDetection(enabled = true) {
   const streamRef = useRef<MediaStream | null>(null);
   const videoElRef = useRef<HTMLVideoElement | null>(null);
   const [isCameraOn, setIsCameraOn] = useState(false);
-  const [stream, setStream] = useState<MediaStream | null>(null); // 화상 통화(Daily)로 같은 카메라 트랙을 넘겨 쓰기 위함
+  const [stream, setStream] = useState<MediaStream | null>(null); // 화상 통화(LiveKit)로 같은 카메라 트랙을 넘겨 쓰기 위함
   const [error, setError] = useState<string | null>(null);
 
   const videoRef = useCallback<VideoRefCallback>((node) => {

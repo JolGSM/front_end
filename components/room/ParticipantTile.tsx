@@ -10,7 +10,7 @@ interface Props {
   participant: Participant;
   videoRef?: VideoRefCallback;
   isCameraOn?: boolean;
-  remoteStream?: MediaStream; // 다른 참가자의 영상+음성 (Daily)
+  remoteStream?: MediaStream; // 다른 참가자의 영상+음성 (LiveKit)
 }
 
 export function ParticipantTile({ participant, videoRef, isCameraOn, remoteStream }: Props) {
