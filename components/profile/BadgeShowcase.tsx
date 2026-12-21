@@ -10,6 +10,7 @@ export function BadgeShowcase({ badges }: Props) {
   return (
     <div className="mb-4 rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
       <p className="mb-3 text-sm font-medium text-gray-600 dark:text-gray-300">대표 뱃지</p>
+      {badges.length === 0 && <p className="text-sm text-gray-400">아직 획득한 뱃지가 없습니다</p>}
       <div className="flex gap-6">
         {badges.map((badge) => (
           <div key={badge.id} className="flex flex-col items-center gap-1">

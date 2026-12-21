@@ -56,5 +56,6 @@ export function useCameraDetection(enabled = true) {
     };
   }, [enabled]);
 
-  return { videoRef, isCameraOn, error };
+  // videoElementRef: 현재 <video> 엘리먼트 — 감지 훅(useDetector)이 프레임을 캡처할 때 씀
+  return { videoRef, videoElementRef: videoElRef, isCameraOn, error };
 }

@@ -2,7 +2,7 @@
 // <html>에 .dark 클래스를 토글하는 방식 (globals.css의 @custom-variant dark 참고), localStorage에 저장
 
 'use client';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -18,23 +18,40 @@ function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark');
 }
 
+// localStorage를 외부 저장소로 보고 구독 — 같은 탭의 변경은 커스텀 이벤트, 다른 탭의 변경은 storage 이벤트로 알림
+const THEME_EVENT = 'jolgsm-theme-change';
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(THEME_EVENT, onChange);
+  window.addEventListener('storage', onChange);
+  return () => {
+    window.removeEventListener(THEME_EVENT, onChange);
+    window.removeEventListener('storage', onChange);
+  };
+}
+
+function readTheme(): Theme {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('light');
+  // 서버 렌더링 때는 항상 light, 브라우저에서는 저장된 값
+  const theme = useSyncExternalStore(subscribe, readTheme, () => 'light' as Theme);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    const initial: Theme = stored === 'dark' ? 'dark' : 'light';
-    setTheme(initial);
-    applyTheme(initial);
-  }, []);
+    applyTheme(theme);
+  }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const next: Theme = prev === 'dark' ? 'light' : 'dark';
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    try {
       localStorage.setItem(STORAGE_KEY, next);
-      applyTheme(next);
-      return next;
-    });
+    } catch {}
+    window.dispatchEvent(new Event(THEME_EVENT));
   };
 
   return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;

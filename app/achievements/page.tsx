@@ -1,20 +1,51 @@
 /*성취: 연속 학습 스트릭 + 획득한 뱃지 목록*/
-// 뱃지는 이모지로 표시 — earned=false인 것들은 아직 못 딴 뱃지라 흐리게 보여줌
-// 연속 학습일(streakDays)만 GET /streaks로 실제 연동됨, 나머지(최고 기록/요일별 완료/뱃지 목록)는 정적 목업
+// 백엔드 연동: GET /streaks(현재/최고 기록), /badges(미달성 포함), /dashboard/weekly-report(요일별 학습 여부)
+// 뱃지는 이모지로 표시 — 응답에 아이콘이 없어 이름 키워드로 고르고, 미달성 뱃지는 흐리게 보여줌
 
 'use client';
 import { useEffect, useState } from 'react';
 import { Header } from '@/components/common/Header';
 import { StreakHeroCard } from '@/components/achievements/StreakHeroCard';
 import { BadgeGrid } from '@/components/achievements/BadgeGrid';
-import { MOCK_BADGES, MOCK_LONGEST_STREAK, MOCK_WEEKLY_STREAK } from '@/lib/mock/achievements.mock';
-import { fetchStreakDays } from '@/lib/api/users';
+import { badgeEmoji, fetchBadges, fetchStreak, fetchWeeklyReport, Streak } from '@/lib/api/dashboard';
+import { AchievementBadge, WeekdayStreakDay } from '@/types/achievement';
+
+const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
 export default function AchievementsPage() {
-  const [streakDays, setStreakDays] = useState(12);
+  const [streak, setStreak] = useState<Streak>({ currentStreak: 0, longestStreak: 0, lastSessionDate: null });
+  const [badges, setBadges] = useState<AchievementBadge[]>([]);
+  const [weeklyStreak, setWeeklyStreak] = useState<WeekdayStreakDay[]>(
+    WEEKDAYS.map((day) => ({ day, completed: false }))
+  );
 
   useEffect(() => {
-    fetchStreakDays().then(setStreakDays).catch(() => {});
+    fetchStreak().then(setStreak).catch(() => {});
+    fetchBadges()
+      .then((list) =>
+        setBadges(
+          list.map((b) => ({
+            id: b.id,
+            emoji: badgeEmoji(b.name),
+            label: b.name,
+            description: b.description,
+            earned: b.achieved,
+          }))
+        )
+      )
+      .catch(() => {});
+    fetchWeeklyReport()
+      .then((report) =>
+        setWeeklyStreak(
+          WEEKDAYS.map((day, i) => ({
+            day,
+            completed: report.dailySummary.some(
+              (d) => (new Date(`${d.date}T00:00:00`).getDay() + 6) % 7 === i && d.studySeconds > 0
+            ),
+          }))
+        )
+      )
+      .catch(() => {});
   }, []);
 
   return (
@@ -27,14 +58,18 @@ export default function AchievementsPage() {
 
           <div className="mb-8">
             <StreakHeroCard
-              streakDays={streakDays}
-              longestStreak={MOCK_LONGEST_STREAK}
-              weeklyStreak={MOCK_WEEKLY_STREAK}
+              streakDays={streak.currentStreak}
+              longestStreak={streak.longestStreak}
+              weeklyStreak={weeklyStreak}
             />
           </div>
 
-          <p className="mb-3 text-sm font-medium text-gray-600 dark:text-gray-300">획득한 뱃지</p>
-          <BadgeGrid badges={MOCK_BADGES} />
+          <p className="mb-3 text-sm font-medium text-gray-600 dark:text-gray-300">뱃지</p>
+          {badges.length === 0 ? (
+            <p className="text-sm text-gray-400">아직 뱃지 정보가 없습니다</p>
+          ) : (
+            <BadgeGrid badges={badges} />
+          )}
         </div>
       </main>
     </div>

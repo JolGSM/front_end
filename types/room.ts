@@ -12,6 +12,16 @@ export interface RoomSummary {
   participantCount: number;
   isJoined: boolean; // "참여 중인 룸"인지 "공개 룸"인지
   isPrivate: boolean; // 다른 방에서 이 방으로 바로 이동할 때 비밀번호를 물어야 하는지
+  previewParticipants?: { id: string; nickname: string }[]; // 목록 응답의 participants_preview (최대 5명)
+}
+
+// 받은 방 초대 (GET /rooms/invites)
+export interface RoomInvite {
+  id: string;
+  roomId: string;
+  roomName: string;
+  inviterNickname: string;
+  expiresAt: string;
 }
 
 // 로비 우측 미리보기 패널에 필요한 상세 정보
@@ -24,6 +34,7 @@ export interface RoomPreview {
   entryMethod: string; // "누구나 입장 가능"
   cameraRequirement: string; // "필수 켜짐"
   maxParticipants: number;
+  participantCount: number;
   previewParticipants: { id: string; nickname: string }[];
 }
 

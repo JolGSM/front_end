@@ -17,7 +17,7 @@ export function FriendSearchResultCard({ result, isRequested, onRequest }: Props
         </span>
         <div>
           <p className="font-semibold dark:text-gray-100">{result.nickname}</p>
-          <p className="text-sm text-gray-400">{result.email}</p>
+          {result.isFriend && <p className="text-sm text-gray-400">이미 친구</p>}
         </div>
       </div>
 
@@ -26,7 +26,7 @@ export function FriendSearchResultCard({ result, isRequested, onRequest }: Props
         disabled={isRequested}
         className="rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-default disabled:bg-gray-200 disabled:text-gray-500 dark:disabled:bg-gray-700 dark:disabled:text-gray-400"
       >
-        {isRequested ? '요청됨' : '친구 요청'}
+        {result.isFriend ? '친구' : isRequested ? '요청됨' : '친구 요청'}
       </button>
     </div>
   );

@@ -54,3 +54,8 @@ export function formatElapsedTime(totalSeconds: number): string {
   const s = totalSeconds % 60;
   return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
 }
+// 오늘 날짜를 "YYYY-MM-DD" 형태로 반환
+export function getTodayDateString(): string {
+  const now = new Date();
+  return toDateString(now.getFullYear(), now.getMonth() + 1, now.getDate());
+}

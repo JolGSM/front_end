@@ -4,6 +4,7 @@
 import { Plan, Priority, PlanStatus } from '@/types/plan';
 import { Loading } from '@/components/common/Loading';
 import { Empty } from '@/components/common/Empty';
+import { ReactNode } from 'react';
 
 interface Props {
   dateLabel: string;
@@ -13,6 +14,7 @@ interface Props {
   onAddClick: () => void;
   onEditClick: (plan: Plan) => void;
   onDeleteClick: (plan: Plan) => void;
+  footer?: ReactNode; // 일정 목록 아래, 추가 버튼 위에 넣을 내용 (AI 일정 피드백 카드)
 }
 
 const priorityStyle: Record<Priority, string> = {
@@ -35,6 +37,7 @@ export function TodaySchedulePanel({
   onAddClick,
   onEditClick,
   onDeleteClick,
+  footer,
 }: Props) {
   return (
     <aside className="w-80 shrink-0 border-l border-gray-100 p-6 flex flex-col h-screen bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
@@ -82,6 +85,8 @@ export function TodaySchedulePanel({
           ))
         )}
       </div>
+
+      {footer}
 
       <button
         onClick={onAddClick}

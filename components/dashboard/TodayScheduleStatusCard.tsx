@@ -1,5 +1,4 @@
 // 오늘 일정 현황 리스트 (완료/진행중/예정 상태 표시)
-// ⚠️ items는 아직 session-service 연동 전까지 쓰는 정적 목업 (dashboard/page.tsx 참고)
 
 import { PlanStatus } from '@/types/plan';
 import { TodayScheduleItem } from '@/types/dashboard';
@@ -25,6 +24,7 @@ export function TodayScheduleStatusCard({ items }: Props) {
     <div className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
       <h3 className="mb-4 font-bold dark:text-gray-100">오늘 일정 현황</h3>
 
+      {items.length === 0 && <p className="text-sm text-gray-400">오늘 일정이 없습니다</p>}
       <ul className="flex flex-col gap-3">
         {items.map((item) => (
           <li key={item.id} className="flex items-center justify-between text-sm">

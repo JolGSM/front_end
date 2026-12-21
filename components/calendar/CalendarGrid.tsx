@@ -13,7 +13,7 @@ interface CalendarGridProps {
   onNextMonth: () => void;
 }
 
-const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 export function CalendarGrid({
   year,
@@ -26,7 +26,7 @@ export function CalendarGrid({
 }: CalendarGridProps) {
   const firstDay = new Date(year, month - 1, 1);
   const lastDay = new Date(year, month, 0);
-  const startOffset = (firstDay.getDay() + 6) % 7; // 월요일 시작 기준 보정
+  const startOffset = firstDay.getDay(); // 일요일 시작 기준 (getDay()는 0=일 ~ 6=토)
   const daysInMonth = lastDay.getDate();
   const prevLastDay = new Date(year, month - 1, 0).getDate();
 

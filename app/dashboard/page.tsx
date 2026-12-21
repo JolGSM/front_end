@@ -1,55 +1,102 @@
 /*대시보드*/
 // 대시보드 페이지: 컴포넌트 조립만 담당
-// ⚠️ 상단 요약/차트/일정/AI 인사이트는 정적 목업 — GET /dashboard/execution-rate, /dashboard/activity-stats,
-// /dashboard/pattern, /dashboard/weekly-report는 URL만 문서에 있고 응답 필드명이 없어서 연동을 보류함.
-// "세션 시작" 버튼만 실제로 /session 페이지(세션 시작 API 연동됨)로 이동함
+// 백엔드 연동: /users/me, /calendar/events, /executions(오늘 실행률), /dashboard/weekly-report(주간 실행률/차트/오늘 공부 시간),
+// /ai/cv/users/{id}/summary(집중률 계산), /ai/llm/feedback?type=daily(최근 하루 종합 피드백 1건)
+// ⚠️ 하루 종합 피드백 생성(POST /ai/llm/feedback/daily)은 LLM을 매번 호출하므로 대시보드 진입 시 자동 호출하지 않음
 
 'use client';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/common/Header';
 import { SessionStatsCard } from '@/components/dashboard/SessionStatsCard';
 import { ExecutionRateChart } from '@/components/dashboard/ExecutionRateChart';
 import { TodayScheduleStatusCard } from '@/components/dashboard/TodayScheduleStatusCard';
 import { AiFeedbackCard } from '@/components/dashboard/AiFeedbackCard';
+import { fetchMyProfile } from '@/lib/api/users';
+import { fetchPlansByDate } from '@/lib/api/plans';
+import { Execution, fetchExecution, fetchWeeklyReport, WeeklyReport } from '@/lib/api/dashboard';
+import { CvSummary, fetchUserCvSummary } from '@/lib/api/cv';
+import { aiErrorMessage, contentToMessage, fetchFeedbackHistory, requestDailyFeedback } from '@/lib/api/feedback';
+import { formatDateLabel, getTodayDateString } from '@/lib/utils/date';
+import { TodayScheduleItem, WeeklyExecutionPoint } from '@/types/dashboard';
 
-const MOCK_USER_NAME = '민수';
-const MOCK_DATE_LABEL = '2026년 7월 7일 화요일';
+const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
-const MOCK_STATS = {
-  todayExecutionRate: 78,
-  completedPlanCount: 3,
-  totalPlanCount: 5,
-  todayStudyTimeLabel: '4:32',
-  goalStudyTimeLabel: '목표 6시간 중',
-  weeklyExecutionRate: 82,
-  weeklyExecutionRateDiffLabel: '↑ 지난주 대비 +5%',
-  averageFocusRate: 87,
-  focusMeasureLabel: 'CV 기반 측정',
-};
+function formatHourMinute(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return `${h}:${String(m).padStart(2, '0')}`;
+}
 
-const MOCK_WEEKLY_POINTS = [
-  { day: '월', rate: 0 },
-  { day: '화', rate: 0 },
-  { day: '수', rate: 0 },
-  { day: '목', rate: 0 },
-  { day: '금', rate: 0 },
-  { day: '토', rate: 0 },
-  { day: '일', rate: 0 },
-];
-
-const MOCK_TODAY_SCHEDULE = [
-  { id: '1', title: '수학 미적분', status: '완료' as const },
-  { id: '2', title: '영어 독해', status: '완료' as const },
-  { id: '3', title: '물리 역학', status: '진행중' as const },
-  { id: '4', title: '화학 유기', status: '예정' as const },
-  { id: '5', title: '국어 문학', status: '예정' as const },
-];
-
-const MOCK_AI_INSIGHT =
-  '오전 세션 집중률이 92%로 매우 높습니다. 어려운 과목은 오전에 배치하고, 오후에는 복습 위주로 진행하는 것을 추천합니다.';
+// 주간 리포트 daily_summary(월~일) → 차트 점 7개. 날짜가 빠진 요일은 0
+function toWeeklyPoints(report: WeeklyReport | null): WeeklyExecutionPoint[] {
+  return WEEKDAYS.map((day, i) => {
+    const entry = report?.dailySummary.find((d) => (new Date(`${d.date}T00:00:00`).getDay() + 6) % 7 === i);
+    return { day, rate: Math.round(entry?.executionRate ?? 0) };
+  });
+}
 
 export default function DashboardPage() {
   const router = useRouter();
+  const today = getTodayDateString();
+  const [userName, setUserName] = useState('');
+  const [todaySchedule, setTodaySchedule] = useState<TodayScheduleItem[]>([]);
+  const [execution, setExecution] = useState<Execution | null>(null);
+  const [weeklyReport, setWeeklyReport] = useState<WeeklyReport | null>(null);
+  const [cvSummary, setCvSummary] = useState<CvSummary | null>(null);
+  const [aiInsight, setAiInsight] = useState('');
+  const [isGeneratingInsight, setIsGeneratingInsight] = useState(false);
+  const [insightError, setInsightError] = useState<string | null>(null);
+
+  const handleGenerateInsight = async () => {
+    setIsGeneratingInsight(true);
+    setInsightError(null);
+    try {
+      const content = await requestDailyFeedback(today);
+      setAiInsight(contentToMessage(content as unknown as Record<string, unknown>));
+    } catch (err) {
+      setInsightError(aiErrorMessage(err));
+    } finally {
+      setIsGeneratingInsight(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMyProfile()
+      .then((profile) => {
+        setUserName(profile.name);
+        return fetchUserCvSummary(profile.id).then(setCvSummary);
+      })
+      .catch(() => {});
+    fetchPlansByDate(today)
+      .then((plans) => setTodaySchedule(plans.map((p) => ({ id: p.id, title: p.title, status: p.status }))))
+      .catch(() => {});
+    fetchExecution(today).then(setExecution).catch(() => {});
+    fetchWeeklyReport().then(setWeeklyReport).catch(() => {});
+    fetchFeedbackHistory('일일', 1, 1)
+      .then((res) => setAiInsight(res.feedbacks[0]?.message ?? ''))
+      .catch(() => {});
+  }, [today]);
+
+  const todayStudySeconds = weeklyReport?.dailySummary.find((d) => d.date === today)?.studySeconds ?? 0;
+  const lostSeconds = cvSummary ? cvSummary.totalDrowsySeconds + cvSummary.totalDistractionSeconds : 0;
+  // ⚠️ 집중률은 백엔드가 직접 주는 값이 없어 이번 주 공부 시간 대비 CV 누적 졸음/딴짓 시간으로 근사
+  const focusRate =
+    weeklyReport && weeklyReport.totalStudySeconds > 0
+      ? Math.max(0, Math.round(((weeklyReport.totalStudySeconds - lostSeconds) / weeklyReport.totalStudySeconds) * 100))
+      : 0;
+
+  const stats = {
+    todayExecutionRate: Math.round(execution?.executionRate ?? 0),
+    completedPlanCount: execution?.completedCount ?? 0,
+    totalPlanCount: execution?.plannedCount ?? todaySchedule.length,
+    todayStudyTimeLabel: formatHourMinute(todayStudySeconds),
+    goalStudyTimeLabel: '오늘 누적',
+    weeklyExecutionRate: Math.round(weeklyReport?.averageExecutionRate ?? 0),
+    weeklyExecutionRateDiffLabel: weeklyReport ? `이번 주 세션 ${weeklyReport.sessionCount}회` : '-',
+    averageFocusRate: focusRate,
+    focusMeasureLabel: 'CV 기반 측정',
+  };
 
   return (
     <div className="flex">
@@ -59,8 +106,8 @@ export default function DashboardPage() {
         <div className="mx-auto max-w-6xl">
           <div className="mb-6 flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold dark:text-gray-100">안녕하세요, {MOCK_USER_NAME}님</h2>
-              <p className="text-sm text-gray-400">{MOCK_DATE_LABEL}</p>
+              <h2 className="text-xl font-bold dark:text-gray-100">안녕하세요{userName ? `, ${userName}님` : ''}</h2>
+              <p className="text-sm text-gray-400">{formatDateLabel(today)}</p>
             </div>
             <button
               onClick={() => router.push('/session')}
@@ -71,14 +118,19 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex flex-col gap-6">
-            <SessionStatsCard stats={MOCK_STATS} />
+            <SessionStatsCard stats={stats} />
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
-              <ExecutionRateChart points={MOCK_WEEKLY_POINTS} />
-              <TodayScheduleStatusCard items={MOCK_TODAY_SCHEDULE} />
+              <ExecutionRateChart points={toWeeklyPoints(weeklyReport)} />
+              <TodayScheduleStatusCard items={todaySchedule} />
             </div>
 
-            <AiFeedbackCard message={MOCK_AI_INSIGHT} />
+            <AiFeedbackCard
+              message={aiInsight || '아직 AI 인사이트가 없습니다.'}
+              onGenerate={handleGenerateInsight}
+              isGenerating={isGeneratingInsight}
+              error={insightError}
+            />
           </div>
         </div>
       </main>

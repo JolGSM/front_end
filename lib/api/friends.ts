@@ -1,63 +1,77 @@
-// 친구(user-service) 도메인 API
-// ⚠️ 요청/응답 바디 필드명은 문서에 없어 추정치 — 단, 받은 친구 요청 쪽은 WebSocket 이벤트(room:invited 옆의
-// friend:request_received: { request_id, requester_id, requester_nickname })와 필드명을 맞춰 추정 신뢰도를 높임.
+// 친구 API — back_end/user-service/app/routers/friends.py
+// ⚠️ 백엔드가 current_room_id를 항상 null로 내려줘서 친구 온라인 표시는 현재 전부 offline
 
 import { apiClient } from './client';
+import { Friend } from '@/types/profile';
 import { FriendRequest } from '@/types/friends';
 
 interface FriendRequestResponse {
-  request_id: string;
-  requester_id: string;
+  request_id: number;
+  requester_id: number;
   requester_nickname: string;
-  created_at?: string;
+  requester_profile_image_url: string | null;
+  created_at: string;
 }
 
 interface FriendResponse {
-  id: string;
+  user_id: number;
   nickname: string;
+  profile_image_url: string | null;
+  status_message: string | null;
+  current_room_id: number | null;
 }
 
 function toRequestedAgoLabel(createdAt?: string): string {
   if (!createdAt) return '요청';
   const diffMs = Date.now() - new Date(createdAt).getTime();
   const hours = Math.floor(diffMs / 3600_000);
-  if (hours < 1) return '이제 요청';
+  if (hours < 1) return '방금 요청';
   if (hours < 24) return `${hours}시간 전 요청`;
   return `${Math.floor(hours / 24)}일 전 요청`;
 }
 
-// 친구 요청 보내기
+// 12.5 친구 요청 보내기 — 400 FRIEND_REQUEST_SELF, 409 FRIEND_REQUEST_DUPLICATED 가능
 export async function sendFriendRequest(targetUserId: string): Promise<void> {
-  await apiClient<void>('/friends/requests', {
+  await apiClient('/friends/requests', {
     method: 'POST',
-    body: JSON.stringify({ user_id: targetUserId }),
+    body: JSON.stringify({ target_user_id: Number(targetUserId) }),
   });
 }
 
-// 받은 친구 요청 목록
+// 12.6 받은 친구 요청 목록
 export async function fetchReceivedFriendRequests(): Promise<FriendRequest[]> {
   const res = await apiClient<FriendRequestResponse[]>('/friends/requests');
   return res.map((r) => ({
-    id: r.request_id,
+    id: String(r.request_id),
+    requesterId: String(r.requester_id),
     nickname: r.requester_nickname,
+    profileImageUrl: r.requester_profile_image_url,
     requestedAgoLabel: toRequestedAgoLabel(r.created_at),
   }));
 }
 
+// 12.7 수락 / 거절
 export async function acceptFriendRequest(requestId: string): Promise<void> {
-  await apiClient<void>(`/friends/requests/${requestId}/accept`, { method: 'POST' });
+  await apiClient(`/friends/requests/${requestId}/accept`, { method: 'POST' });
 }
 
 export async function rejectFriendRequest(requestId: string): Promise<void> {
-  await apiClient<void>(`/friends/requests/${requestId}/reject`, { method: 'POST' });
+  await apiClient(`/friends/requests/${requestId}/reject`, { method: 'POST' });
 }
 
-// 친구 목록 — ⚠️ 온라인 상태(status)는 실시간 접속 정보를 주는 API가 문서에 없어 우선 전부 'offline'으로 표시
-export async function fetchFriends(): Promise<Array<{ id: string; nickname: string; status: 'offline' }>> {
+// 12.8 친구 목록 — 공개 방에 들어가 있으면(current_room_id) 'online'으로 표시
+export async function fetchFriends(): Promise<Friend[]> {
   const res = await apiClient<FriendResponse[]>('/friends');
-  return res.map((f) => ({ id: f.id, nickname: f.nickname, status: 'offline' as const }));
+  return res.map((f) => ({
+    id: String(f.user_id),
+    nickname: f.nickname,
+    status: f.current_room_id != null ? 'online' : 'offline',
+    statusMessage: f.status_message ?? '',
+    currentRoomId: f.current_room_id != null ? String(f.current_room_id) : null,
+  }));
 }
 
+// 12.9 친구 삭제 (양방향)
 export async function removeFriend(userId: string): Promise<void> {
-  await apiClient<void>(`/friends/${userId}`, { method: 'DELETE' });
+  await apiClient(`/friends/${userId}`, { method: 'DELETE' });
 }

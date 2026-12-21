@@ -8,9 +8,21 @@ import { Header } from '@/components/common/Header';
 import { CalendarGrid } from '@/components/calendar/CalendarGrid';
 import { TodaySchedulePanel } from '@/components/calendar/TodaySchedulePanel';
 import { PlanForm } from '@/components/calendar/PlanForm';
+import { PlanFeedbackCard } from '@/components/calendar/PlanFeedbackCard';
 import { usePlansByDate, useCreatePlan, useUpdatePlan, useDeletePlan } from '@/hooks/usePlans';
 import { formatDateLabel, toDateString } from '@/lib/utils/date';
 import { Plan, Priority } from '@/types/plan';
+import { ApiError } from '@/types/api';
+
+// 일정 저장/삭제 실패 사유 문구
+function planErrorMessage(err: unknown, action: string): string {
+  if (err instanceof ApiError) {
+    if (err.status === 401) return '로그인이 필요합니다. 다시 로그인해주세요.';
+    if (err.code === 'NETWORK_ERROR' || err.status >= 500) return `서버에 연결할 수 없어 일정을 ${action}하지 못했습니다.`;
+    if (err.code === 'VALIDATION_ERROR') return '입력한 시간이 올바르지 않습니다. 종료 시간이 시작 시간보다 늦어야 합니다.';
+  }
+  return `일정을 ${action}하지 못했습니다.`;
+}
 
 // 오늘 날짜로 초기 선택 — 하드코딩하면 시간이 지나도 캘린더가 그날짜에 멈춰있음
 function getToday() {
@@ -63,16 +75,19 @@ export default function CalendarPage() {
     if (editingPlan) {
       updatePlan.mutate(
         { id: editingPlan.id, input: { ...input, date: selectedDate } },
-        { onSuccess: closeForm }
+        { onSuccess: closeForm, onError: (err) => alert(planErrorMessage(err, '수정')) }
       );
     } else {
-      createPlan.mutate({ ...input, date: selectedDate }, { onSuccess: closeForm });
+      createPlan.mutate(
+        { ...input, date: selectedDate },
+        { onSuccess: closeForm, onError: (err) => alert(planErrorMessage(err, '추가')) }
+      );
     }
   };
 
   const handleDelete = (plan: Plan) => {
     if (confirm(`"${plan.title}" 일정을 삭제할까요?`)) {
-      deletePlan.mutate(plan.id);
+      deletePlan.mutate(plan.id, { onError: (err) => alert(planErrorMessage(err, '삭제')) });
     }
   };
 
@@ -99,6 +114,7 @@ export default function CalendarPage() {
             onAddClick={openCreateForm}
             onEditClick={openEditForm}
             onDeleteClick={handleDelete}
+            footer={<PlanFeedbackCard date={selectedDate} hasPlans={plans.length > 0} />}
           />
         </div>
       </div>

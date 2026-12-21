@@ -16,7 +16,7 @@ const STATUS_DOT_STYLE: Record<RoomPreview['status'], string> = {
 };
 
 export function RoomPreviewPanel({ preview, onBack, onJoin }: Props) {
-  const isFull = preview.previewParticipants.length >= MAX_ROOM_PARTICIPANTS;
+  const isFull = preview.participantCount >= MAX_ROOM_PARTICIPANTS;
 
   return (
     <div className="flex min-w-[22rem] flex-1 flex-col p-8">
@@ -28,12 +28,12 @@ export function RoomPreviewPanel({ preview, onBack, onJoin }: Props) {
             </span>
             <div className="min-w-[14rem]">
               <h1 className="text-2xl font-bold dark:text-gray-100">{preview.name}</h1>
-              <p className="mt-1 text-sm text-gray-400">{preview.description}</p>
+              {preview.description && <p className="mt-1 text-sm text-gray-400">{preview.description}</p>}
             </div>
           </div>
           <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
             <span className={`h-2 w-2 rounded-full ${STATUS_DOT_STYLE[preview.status]}`} />
-            {preview.status} · {preview.previewParticipants.length}명 참여
+            {preview.status} · {preview.participantCount}명 참여
           </span>
         </div>
 

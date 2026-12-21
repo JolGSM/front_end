@@ -27,4 +27,6 @@ export interface Friend {
   id: string;
   nickname: string;
   status: FriendStatus;
+  statusMessage?: string;
+  currentRoomId?: string | null; // 친구가 들어가 있는 공개 방 (GET /friends의 current_room_id)
 }

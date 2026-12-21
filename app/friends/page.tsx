@@ -1,18 +1,19 @@
 /*친구 찾기: 닉네임 검색 + 받은 친구 요청 수락·거절*/
-// user-service(/users/search, /friends/*)에 실제로 연동됨 (⚠️ 요청/응답 필드명은 문서에 명시가 없어 추정치)
+// user-service(/users/search, /friends/requests*)에 연동됨
 
 'use client';
 import { useEffect, useState } from 'react';
 import { Header } from '@/components/common/Header';
 import { FriendSearchResultCard } from '@/components/friends/FriendSearchResultCard';
 import { FriendRequestCard } from '@/components/friends/FriendRequestCard';
-import { FriendRequest } from '@/types/friends';
-import { searchUsersByNickname, UserSearchResult } from '@/lib/api/users';
+import { FriendRequest, FriendSearchResult } from '@/types/friends';
+import { searchUsersByNickname } from '@/lib/api/users';
+import { ApiError } from '@/types/api';
 import { acceptFriendRequest, fetchReceivedFriendRequests, rejectFriendRequest, sendFriendRequest } from '@/lib/api/friends';
 
 export default function FriendsPage() {
   const [query, setQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<UserSearchResult[]>([]);
+  const [searchResults, setSearchResults] = useState<FriendSearchResult[]>([]);
   const [requestedIds, setRequestedIds] = useState<string[]>([]);
   const [receivedRequests, setReceivedRequests] = useState<FriendRequest[]>([]);
   const [requestsError, setRequestsError] = useState(false);
@@ -24,10 +25,7 @@ export default function FriendsPage() {
   }, []);
 
   useEffect(() => {
-    if (!query.trim()) {
-      setSearchResults([]);
-      return;
-    }
+    if (!query.trim()) return; // 검색어가 비면 화면에서 결과 목록 대신 안내 문구를 보여줌
     const timer = setTimeout(() => {
       searchUsersByNickname(query).then(setSearchResults).catch(() => setSearchResults([]));
     }, 300);
@@ -38,8 +36,11 @@ export default function FriendsPage() {
     setRequestedIds((prev) => [...prev, id]);
     try {
       await sendFriendRequest(id);
-    } catch {
+    } catch (err) {
+      // 409 FRIEND_REQUEST_DUPLICATED는 이미 요청/친구 상태라 '요청됨' 표시 유지
+      if (err instanceof ApiError && err.code === 'FRIEND_REQUEST_DUPLICATED') return;
       setRequestedIds((prev) => prev.filter((requestedId) => requestedId !== id));
+      if (err instanceof ApiError && err.code === 'FRIEND_REQUEST_SELF') alert('자기 자신에게는 요청할 수 없습니다');
     }
   };
 
@@ -81,7 +82,7 @@ export default function FriendsPage() {
                   <FriendSearchResultCard
                     key={result.id}
                     result={result}
-                    isRequested={requestedIds.includes(result.id)}
+                    isRequested={result.isFriend || requestedIds.includes(result.id)}
                     onRequest={() => handleRequest(result.id)}
                   />
                 ))

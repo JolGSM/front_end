@@ -6,11 +6,12 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCameraDetection, VideoRefCallback } from '@/hooks/useCameraDetection';
-import { useRoomSocket } from '@/hooks/useRoomSocket';
+import { RoomSocketError, useRoomSocket } from '@/hooks/useRoomSocket';
 import { ChatMessage, Participant } from '@/types/room';
-import { getRoomIconOverride, MOCK_ROOMS } from '@/lib/mock/rooms.mock';
+import { getRoomIconOverride } from '@/lib/utils/room-icon';
 import { fetchMyProfile } from '@/lib/api/users';
-import { fetchRoom, fetchRoomMessages, joinRoom } from '@/lib/api/rooms';
+import { fetchRoom, fetchRoomMessages, joinRoom, sendRoomInvite } from '@/lib/api/rooms';
+import { takePendingInvites } from '@/lib/utils/pending-invites';
 
 type CameraPermissionState = 'pending' | 'granted' | 'skipped';
 
@@ -22,6 +23,7 @@ interface RoomContextValue {
   participants: Participant[];
   messages: ChatMessage[];
   sendMessage: (message: string) => void;
+  socketError: RoomSocketError;
   videoRef: VideoRefCallback;
   isCameraOn: boolean;
   isFocusMode: boolean;
@@ -46,11 +48,9 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
 
   // ⚠️ 로그인 연동 전까지는 익명 self로 시작 — /users/me 응답이 오면 실제 id/닉네임으로 교체
   const [self, setSelf] = useState<Participant>({ id: 'self', nickname: '', isSelf: true });
-  const [roomTitle, setRoomTitle] = useState(MOCK_ROOMS.find((room) => room.id === roomId)?.name ?? '스터디룸');
+  const [roomTitle, setRoomTitle] = useState('스터디룸');
   // icon은 백엔드에 저장되는 필드가 아니라서, 방 생성 시 로컬에 남겨둔 override를 최우선으로 씀
-  const [roomIcon, setRoomIcon] = useState(
-    getRoomIconOverride(roomId) ?? MOCK_ROOMS.find((room) => room.id === roomId)?.icon ?? '🎙️'
-  );
+  const [roomIcon, setRoomIcon] = useState(getRoomIconOverride(roomId) ?? '🎙️');
   const [history, setHistory] = useState<ChatMessage[]>([]);
 
   useEffect(() => {
@@ -60,7 +60,8 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // 문서 7절: 입장 토큰 발급은 화상 연결용 — 현재 화면엔 실제 SFU 연동이 없어 결과(join_token)는 아직 안 씀
+    // WebSocket 연결 전 입장 토큰 발급 — 로비에서 이미 받았을 수 있지만 URL로 바로 들어온 경우를 위해 한 번 더 요청
+    // (비공개 방은 로비에서 비밀번호로 받으므로 여기서의 실패는 무시). 실제 SFU 연동이 없어 join_token 자체는 아직 안 씀
     joinRoom(roomId).catch(() => {});
     fetchRoom(roomId)
       .then((preview) => {
@@ -73,9 +74,29 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {});
   }, [roomId]);
 
-  const { participants: livePeers, messages: liveMessages, sendMessage } = useRoomSocket({ roomId, self });
-  const participants = [self, ...livePeers.filter((p) => !p.isSelf)];
-  const messages = [...history, ...liveMessages];
+  const {
+    participants: livePeers,
+    messages: liveMessages,
+    sendMessage,
+    error: socketError,
+    isConnected,
+  } = useRoomSocket({ roomId, self });
+
+  // 방을 만들 때 고른 친구 초대 — WS 접속이 확인된 뒤에 보내야 백엔드가 받아줌
+  useEffect(() => {
+    if (!isConnected) return;
+    const invitees = takePendingInvites(roomId);
+    if (invitees.length === 0) return;
+    Promise.allSettled(invitees.map((id) => sendRoomInvite(roomId, id))).then((results) => {
+      const failed = results.filter((r) => r.status === 'rejected').length;
+      if (failed > 0) alert(`친구 ${failed}명에게 초대를 보내지 못했습니다`);
+    });
+  }, [isConnected, roomId]);
+  const participants = [self, ...livePeers.filter((p) => p.id !== self.id)];
+  // 채팅 내역(9.4) 응답엔 nickname이 없어서 아는 참가자 목록으로 보정
+  const nicknameOf = (userId: string) =>
+    participants.find((p) => p.id === userId)?.nickname || `사용자 ${userId}`;
+  const messages = [...history.map((m) => ({ ...m, nickname: m.nickname || nicknameOf(m.userId) })), ...liveMessages];
 
   const toggleFocusMode = () => {
     router.push(isFocusMode ? pathname : `${pathname}?focus=1`);
@@ -89,6 +110,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     participants,
     messages,
     sendMessage,
+    socketError,
     videoRef,
     isCameraOn,
     isFocusMode,

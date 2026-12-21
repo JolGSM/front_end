@@ -1,42 +1,82 @@
 /*공부 중 화면 (캠 on, 정지/종료 버튼)*/
-// 세션 시작/일시정지/재개/종료는 session-service에 실제로 연동됨 (⚠️ 요청 바디 필드명은 문서에 없어 추정치)
-// CV 감지(졸음/딴짓 카운트)는 아직 프론트에 실제 모델이 없어 통계는 계속 로컬 0으로 표시
+// 세션 시작/일시정지/재개/종료는 session-service(/sessions)에 연동됨 — 모두 Request Body 없음
+// 졸음/딴짓 감지: 로컬 감지 헬퍼(detector-helper, ai_dp develop-2 모델)가 켜져 있으면 웹캠 프레임을 보내 실시간 감지,
+// 이벤트는 헬퍼가 백엔드(/ai/cv/sessions/{id}/events)에 저장. 헬퍼가 꺼져 있으면 감지 없이 진행
 // 카메라로 넘어가기 전에 활동 선택 + 기기 상태 확인 화면(SessionPrepare)을 먼저 보여줌
 
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SessionControls } from '@/components/session/SessionControls';
 import { ActivityTimer } from '@/components/session/ActivityTimer';
 import { CameraMonitor } from '@/components/session/CameraMonitor';
-import { SessionPrepare, MOCK_ACTIVITY_OPTIONS } from '@/components/session/SessionPrepare';
+import { ActivityOption, SessionPrepare } from '@/components/session/SessionPrepare';
 import { useSessionTimer } from '@/hooks/useSessionTimer';
 import { useCameraDetection } from '@/hooks/useCameraDetection';
-import { endSession, pauseSession, resumeSession, startSession } from '@/lib/api/sessions';
+import { useDetector } from '@/hooks/useDetector';
+import { endSession, fetchSessions, pauseSession, resumeSession, startSession } from '@/lib/api/sessions';
+import { ApiError } from '@/types/api';
+import { fetchPlansByDate } from '@/lib/api/plans';
+import { getTodayDateString } from '@/lib/utils/date';
+
+// 오늘 일정이 없을 때 쓰는 기본 활동
+const FREE_STUDY: ActivityOption = { id: 'free', title: '자유 학습', timeRangeLabel: '', targetDurationLabel: '' };
 
 export default function SessionPage() {
   const router = useRouter();
   const { formattedTime, totalSeconds, isPaused, togglePause } = useSessionTimer();
-  const { videoRef, isCameraOn, error: cameraError } = useCameraDetection();
+  const { videoRef, videoElementRef, isCameraOn, error: cameraError } = useCameraDetection();
   const sessionIdRef = useRef<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [isEnding, setIsEnding] = useState(false);
   const [isPrepared, setIsPrepared] = useState(false);
-  const [selectedActivityId, setSelectedActivityId] = useState(MOCK_ACTIVITY_OPTIONS[0].id);
+  const [activities, setActivities] = useState<ActivityOption[]>([]);
+  const [selectedActivityId, setSelectedActivityId] = useState('');
 
-  const selectedActivity =
-    MOCK_ACTIVITY_OPTIONS.find((a) => a.id === selectedActivityId) ?? MOCK_ACTIVITY_OPTIONS[0];
+  useEffect(() => {
+    fetchPlansByDate(getTodayDateString())
+      .then((plans) => {
+        const options = plans.map((p) => ({
+          id: p.id,
+          title: p.title,
+          timeRangeLabel: `${p.startTime} - ${p.endTime}`,
+          targetDurationLabel: `목표 ${p.targetDuration}`,
+        }));
+        setActivities(options);
+        if (options.length > 0) setSelectedActivityId(options[0].id);
+      })
+      .catch(() => {});
+  }, []);
+
+  const selectedActivity = activities.find((a) => a.id === selectedActivityId) ?? activities[0] ?? FREE_STUDY;
   const sessionTitle = selectedActivity.title;
   const sessionTargetDuration = selectedActivity.targetDurationLabel.replace(/^목표 /, '');
 
   const handleStart = () => {
     setIsPrepared(true);
     // 세션 시작 API가 실패해도(백엔드 미연결 등) 로컬 타이머는 계속 동작 — sessionId만 없는 채로 진행
-    startSession(sessionTitle, sessionTargetDuration)
+    startSession()
       .then((session) => {
         sessionIdRef.current = session.id;
+        setSessionId(session.id);
       })
-      .catch(() => {});
+      .catch(async (err) => {
+        // 409 SESSION_ALREADY_IN_PROGRESS: 끝나지 않은 기존 세션을 이어서 씀 (일시정지 상태면 재개)
+        if (!(err instanceof ApiError) || err.code !== 'SESSION_ALREADY_IN_PROGRESS') return;
+        const sessions = await fetchSessions().catch(() => []);
+        const unfinished = sessions.find((s) => s.status !== '종료');
+        if (!unfinished) return;
+        sessionIdRef.current = unfinished.id;
+        setSessionId(unfinished.id);
+        if (unfinished.status === '일시정지') await resumeSession(unfinished.id).catch(() => {});
+      });
   };
+
+  const detection = useDetector({
+    videoElementRef,
+    sessionId,
+    enabled: isPrepared && !isPaused && !isEnding && isCameraOn,
+  });
 
   const handleTogglePause = () => {
     const sessionId = sessionIdRef.current;
@@ -49,11 +89,12 @@ export default function SessionPage() {
   const handleEndSession = async () => {
     setIsEnding(true);
     const sessionId = sessionIdRef.current;
-    if (sessionId) {
-      await endSession(sessionId).catch(() => {});
-    }
-    // ⚠️ 상세 통계·AI 피드백은 AI-CV/AI-LLM 응답 스키마가 아직 확정되지 않아 요약 화면에서는 계속 목업
+    // 감지 헬퍼의 마지막 이벤트까지 백엔드에 저장한 뒤 세션을 끝내야 요약 화면 통계에 들어감
+    await detection.finish();
+    // 종료 응답의 total_study_seconds = 일시정지를 뺀 실제 공부 시간
+    const ended = sessionId ? await endSession(sessionId).catch(() => null) : null;
     const params = new URLSearchParams({ total: String(totalSeconds), title: sessionTitle });
+    if (ended) params.set('study', String(ended.totalStudySeconds));
     if (sessionId) params.set('sessionId', sessionId);
     router.push(`/session/summary?${params.toString()}`);
   };
@@ -61,12 +102,13 @@ export default function SessionPage() {
   if (!isPrepared) {
     return (
       <SessionPrepare
-        activities={MOCK_ACTIVITY_OPTIONS}
+        activities={activities}
         selectedActivityId={selectedActivityId}
         onSelectActivity={setSelectedActivityId}
         videoRef={videoRef}
         isCameraOn={isCameraOn}
         cameraError={cameraError}
+        detectorAvailable={detection.available}
         onStart={handleStart}
       />
     );
@@ -86,8 +128,23 @@ export default function SessionPage() {
         formattedTime={formattedTime}
         isPaused={isPaused}
         onTogglePause={handleTogglePause}
-        stats={{ drowsyCount: 0, distractedCount: 0, awayCount: 0 }}
+        stats={{
+          drowsyCount: detection.status?.drowsyCount ?? 0,
+          distractedCount: detection.status?.distractionCount ?? 0,
+          awayCount: 0,
+        }}
       />
+
+      {detection.available && detection.status?.running && (
+        <p className="text-center text-xs text-gray-400">
+          {detection.status.active.includes('drowsy')
+            ? '😴 졸음이 감지되고 있어요'
+            : detection.status.active.includes('distraction')
+              ? '📱 집중이 흐트러졌어요'
+              : '감지 AI 작동 중'}
+        </p>
+      )}
+      {detection.error && <p className="text-center text-xs text-red-500">{detection.error}</p>}
 
       <CameraMonitor videoRef={videoRef} isCameraOn={isCameraOn} error={cameraError} />
     </div>

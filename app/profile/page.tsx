@@ -1,6 +1,6 @@
 /*프로필: 내 정보, 통계, 뱃지, 친구 목록*/
-// 내 프로필(/users/me)·연속 학습일(/streaks)·친구 목록(/friends)은 실제로 연동됨
-// ⚠️ 통계(주간 실행률/누적 시간 등)와 뱃지는 dashboard-service 응답 스키마가 문서에 없어 계속 정적 목업
+// 백엔드 연동: /users/me, /streaks, /friends, /badges, /dashboard/weekly-report, /dashboard/activity-stats
+// ⚠️ 백엔드 프로필엔 이메일/공개 범위가 없어 이메일은 비어 있고, 공개 범위 변경은 서버에 저장되지 않음
 
 'use client';
 import { useEffect, useState } from 'react';
@@ -10,50 +10,55 @@ import { ProfileEditModal } from '@/components/profile/ProfileEditModal';
 import { ProfileStatsRow } from '@/components/profile/ProfileStatsRow';
 import { BadgeShowcase } from '@/components/profile/BadgeShowcase';
 import { FriendsList } from '@/components/profile/FriendsList';
-import { Friend, ProfileEditInput, ProfileStats } from '@/types/profile';
+import { Badge, Friend, ProfileEditInput } from '@/types/profile';
 import { fetchMyProfile, fetchStreakDays, Profile, updateMyProfile } from '@/lib/api/users';
 import { fetchFriends } from '@/lib/api/friends';
-import { MOCK_BADGES as MOCK_ACHIEVEMENT_BADGES } from '@/lib/mock/achievements.mock';
+import { badgeEmoji, fetchActivityStats, fetchBadges, fetchWeeklyReport } from '@/lib/api/dashboard';
 
-// ⚠️ 로그인 연동 전까지 화면이 비어 보이지 않도록 쓰는 초기값 — /users/me 응답이 오면 바로 교체됨
 const FALLBACK_USER: Profile = {
   id: '',
   name: '',
   email: '',
   bio: '',
+  profileImageUrl: null,
   visibility: '전체 공개',
-};
-
-// 성취 페이지에서 달성한(earned) 뱃지가 여기 "대표 뱃지"에도 그대로 들어옴 — 데이터 출처를 achievements.mock.ts로 통일
-const EARNED_BADGES = MOCK_ACHIEVEMENT_BADGES.filter((b) => b.earned);
-
-// ⚠️ dashboard-service 응답 스키마 미확정 — 실제 값으로 교체 예정
-const MOCK_STATS: ProfileStats = {
-  weeklyExecutionRate: 82,
-  totalStudyHours: 142,
-  badgeCount: EARNED_BADGES.length,
-  friendCount: 8,
 };
 
 export default function ProfilePage() {
   const [user, setUser] = useState<Profile>(FALLBACK_USER);
   const [streakDays, setStreakDays] = useState(0);
   const [friends, setFriends] = useState<Friend[]>([]);
+  const [earnedBadges, setEarnedBadges] = useState<Badge[]>([]);
+  const [weeklyExecutionRate, setWeeklyExecutionRate] = useState(0);
+  const [totalStudyHours, setTotalStudyHours] = useState(0);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   useEffect(() => {
     fetchMyProfile().then(setUser).catch(() => {});
     fetchStreakDays().then(setStreakDays).catch(() => {});
     fetchFriends().then(setFriends).catch(() => {});
+    fetchBadges()
+      .then((badges) =>
+        setEarnedBadges(
+          badges.filter((b) => b.achieved).map((b) => ({ id: b.id, emoji: badgeEmoji(b.name), label: b.name }))
+        )
+      )
+      .catch(() => {});
+    fetchWeeklyReport()
+      .then((report) => setWeeklyExecutionRate(Math.round(report.averageExecutionRate)))
+      .catch(() => {});
+    fetchActivityStats()
+      .then((stats) => setTotalStudyHours(Math.floor(stats.totalStudySeconds / 3600)))
+      .catch(() => {});
   }, []);
 
   const handleSaveProfile = async (input: ProfileEditInput) => {
-    setIsEditModalOpen(false);
     try {
       const updated = await updateMyProfile(input);
-      setUser(updated);
+      setUser({ ...updated, visibility: input.visibility });
+      setIsEditModalOpen(false);
     } catch {
-      setUser((prev) => ({ ...prev, name: input.nickname, bio: input.bio, visibility: input.visibility }));
+      alert('프로필을 저장하지 못했습니다');
     }
   };
 
@@ -71,9 +76,16 @@ export default function ProfilePage() {
             onEditClick={() => setIsEditModalOpen(true)}
           />
 
-          <ProfileStatsRow stats={{ ...MOCK_STATS, friendCount: friends.length }} />
+          <ProfileStatsRow
+            stats={{
+              weeklyExecutionRate,
+              totalStudyHours,
+              badgeCount: earnedBadges.length,
+              friendCount: friends.length,
+            }}
+          />
 
-          <BadgeShowcase badges={EARNED_BADGES} />
+          <BadgeShowcase badges={earnedBadges} />
 
           <FriendsList
             friends={friends.slice(0, 6)}

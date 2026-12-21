@@ -1,5 +1,4 @@
 // 상단 요약 카드 4개: 오늘 실행률 / 오늘 공부 시간 / 주간 실행률 / 평균 집중률
-// ⚠️ stats는 아직 session-service 연동 전까지 쓰는 정적 목업 (dashboard/page.tsx 참고)
 
 interface Props {
   stats: {

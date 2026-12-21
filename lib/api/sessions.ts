@@ -1,42 +1,51 @@
-// 세션 도메인 API
-// ⚠️ 문서(8절)에 URL/Method는 명시돼 있지만 요청/응답 바디 필드명은 없어서,
-// 캘린더 연동(title/start_at 등 snake_case) 관례를 따라 추정한 값입니다. 백엔드 확정되면 필드명만 맞추면 됩니다.
+// 학습 세션 API — back_end/session-service/app/routers/sessions.py
+// 시작/일시정지/재개/종료 모두 Request Body 없음
 
 import { apiClient } from './client';
 import { Session, SessionResponse, SessionStatus } from '@/types/session';
 
-const STATUS_MAP: Record<string, SessionStatus> = {
+const STATUS_MAP: Record<SessionResponse['status'], SessionStatus> = {
   in_progress: '진행중',
   paused: '일시정지',
   ended: '종료',
 };
 
-function toSession(res: SessionResponse, fallbackTargetDuration: string): Session {
+function toSession(res: SessionResponse): Session {
   return {
-    id: res.id,
-    title: res.title,
-    targetDuration: res.target_duration ?? fallbackTargetDuration,
-    status: (res.status ? STATUS_MAP[res.status] : undefined) ?? '진행중',
+    id: String(res.session_id),
+    status: STATUS_MAP[res.status] ?? '진행중',
+    startedAt: res.started_at,
+    endedAt: res.ended_at,
+    totalStudySeconds: res.total_study_seconds,
   };
 }
 
-// 세션 시작
-export async function startSession(title: string, targetDuration: string): Promise<Session> {
-  const res = await apiClient<SessionResponse>('/sessions', {
-    method: 'POST',
-    body: JSON.stringify({ title, target_duration: targetDuration }),
-  });
-  return toSession(res, targetDuration);
+// 3.1 세션 시작 — 409 SESSION_ALREADY_IN_PROGRESS 가능
+export async function startSession(): Promise<Session> {
+  return toSession(await apiClient<SessionResponse>('/sessions', { method: 'POST' }));
 }
 
-export async function pauseSession(sessionId: string): Promise<void> {
-  await apiClient<void>(`/sessions/${sessionId}/pause`, { method: 'POST' });
+// 3.2 일시정지
+export async function pauseSession(sessionId: string): Promise<Session> {
+  return toSession(await apiClient<SessionResponse>(`/sessions/${sessionId}/pause`, { method: 'POST' }));
 }
 
-export async function resumeSession(sessionId: string): Promise<void> {
-  await apiClient<void>(`/sessions/${sessionId}/resume`, { method: 'POST' });
+// 3.3 재개
+export async function resumeSession(sessionId: string): Promise<Session> {
+  return toSession(await apiClient<SessionResponse>(`/sessions/${sessionId}/resume`, { method: 'POST' }));
 }
 
-export async function endSession(sessionId: string): Promise<void> {
-  await apiClient<void>(`/sessions/${sessionId}/end`, { method: 'POST' });
+// 3.4 종료 — 응답의 total_study_seconds가 실제 공부 시간(일시정지 제외)
+export async function endSession(sessionId: string): Promise<Session> {
+  return toSession(await apiClient<SessionResponse>(`/sessions/${sessionId}/end`, { method: 'POST' }));
+}
+
+// 3.5 단건 조회
+export async function fetchSession(sessionId: string): Promise<Session> {
+  return toSession(await apiClient<SessionResponse>(`/sessions/${sessionId}`));
+}
+
+// 3.6 목록 조회
+export async function fetchSessions(): Promise<Session[]> {
+  return (await apiClient<SessionResponse[]>('/sessions')).map(toSession);
 }
