@@ -72,7 +72,6 @@
 | [blockRules.ts](../lib/api/blockRules.ts) | `/block-rules` CRUD |
 | [rooms.ts](../lib/api/rooms.ts) | `/rooms` 목록·생성·입장·채팅 내역·초대 |
 | [users.ts](../lib/api/users.ts) / [friends.ts](../lib/api/friends.ts) | `/users/*`, `/friends/*` |
-| [school.ts](../lib/api/school.ts) | `/school/meals`, `/school/timetable` (화면은 아직 없음) |
 | [useRoomSocket.ts](../hooks/useRoomSocket.ts) | `ws://.../rooms/{id}/ws?token=` 채팅·입장·퇴장·방 종료 |
 
 **백엔드 실제 동작에 맞춰 고친 점**
@@ -156,7 +155,7 @@ docker compose up        # gateway :8000, room-service :8007 등
 | 1 | ~~`app/page.tsx`가 빈 파일이라 `next build` 실패~~ | ✅ 해결: 로그인 상태면 `/dashboard`, 아니면 `/login`으로 이동 |
 | 2 | 백엔드에 없는 입력값: 프로필 공개 범위, 방 아이콘·소개·카메라 필수·최대 인원, 일정 우선순위·목표 시간 | 입력칸 제거 또는 백엔드 필드 추가 결정 필요 |
 | 3 | 동작 없는 버튼: 세션 요약 "피드백 저장", 설정의 CV 감지·알림 토글 | |
-| 4 | 급식·시간표 API만 있고 화면 없음, 학년·반 정보 출처 미정 | |
+| 4 | ~~급식·시간표 API만 있고 화면 없음~~ | 급식·시간표 기능은 쓰지 않기로 해서 API 파일(`lib/api/school.ts`) 삭제 |
 | 5 | 대시보드 "N개 중 M개 완료"의 M은 실제로 '그날 종료된 세션 수'(백엔드 계산 방식) | 문구 수정 권장 |
 | 6 | ~~lint 에러 3개~~ | ✅ 해결 (`callback`, `friends`, `theme-provider`) |
 | 8 | ~~일정 추가·수정·삭제 실패 시 화면에 아무 표시 없음~~ | ✅ 해결: 실패 사유 알림 (로그인 필요 / 서버 연결 실패 / 시간 오류) |
@@ -206,7 +205,7 @@ Next 프록시 → gateway → 각 서비스 경로를 그대로 거쳐 테스�
 - `app/auth/callback/page.tsx` — OAuth 콜백 경로
 - `detector-helper/` — 감지 헬퍼 서버(`server.py`, `requirements.txt`, `README.md`)
 - `hooks/useDetector.ts`
-- `lib/api/blockRules.ts`, `cv.ts`, `dashboard.ts`, `detector.ts`, `school.ts`
+- `lib/api/blockRules.ts`, `cv.ts`, `dashboard.ts`, `detector.ts` (`school.ts`는 이후 삭제)
 - `lib/utils/pending-invites.ts`, `room-icon.ts`
 - `docs/backend-ai-issues.md`, `docs/INTEGRATION_ROUND1.md`
 
