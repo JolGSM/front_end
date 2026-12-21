@@ -20,6 +20,9 @@ export interface ScreenShare {
   isSelf: boolean;
 }
 
+// 직전 Daily 인스턴스의 정리(leave+destroy)가 끝나는 시점
+let previousCall: Promise<unknown> = Promise.resolve();
+
 export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
   const [remoteStreams, setRemoteStreams] = useState<Record<string, MediaStream>>({});
   const [screenShares, setScreenShares] = useState<ScreenShare[]>([]);
@@ -32,15 +35,10 @@ export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
   useEffect(() => {
     if (!enabled || !roomUrl || !token) return;
     let cancelled = false;
-    const call = DailyIframe.createCallObject({
-      videoSource: videoTrack ?? false,
-      subscribeToTracksAutomatically: true,
-    });
-
-    callRef.current = call;
+    let call: DailyCall | null = null;
 
     const sync = () => {
-      if (cancelled) return;
+      if (cancelled || !call) return;
       const next: Record<string, MediaStream> = {};
       const shares: ScreenShare[] = [];
       for (const p of Object.values(call.participants())) {
@@ -65,13 +63,23 @@ export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
       setScreenShares(shares);
     };
 
-    call
-      .on('participant-joined', sync)
-      .on('participant-updated', sync)
-      .on('participant-left', sync)
-      .on('local-screen-share-started', sync)
-      .on('local-screen-share-stopped', sync);
-    call.join({ url: roomUrl, token }).catch(() => {}); // 실패해도 채팅/기존 화면은 그대로 동작
+    // Daily는 인스턴스가 하나만 허용되고 destroy가 비동기라, 이전 접속이 완전히 끝나기 전에
+    // 새로 만들면 "Duplicate DailyIframe instances" 예외로 페이지가 죽음 → 이전 정리가 끝난 뒤에 생성
+    previousCall.then(() => {
+      if (cancelled) return;
+      call = DailyIframe.createCallObject({
+        videoSource: videoTrack ?? false,
+        subscribeToTracksAutomatically: true,
+      });
+      callRef.current = call;
+      call
+        .on('participant-joined', sync)
+        .on('participant-updated', sync)
+        .on('participant-left', sync)
+        .on('local-screen-share-started', sync)
+        .on('local-screen-share-stopped', sync);
+      call.join({ url: roomUrl, token }).catch(() => {}); // 실패해도 채팅/기존 화면은 그대로 동작
+    });
 
     return () => {
       cancelled = true;
@@ -79,7 +87,10 @@ export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
       setScreenShares([]);
       setIsScreenSharing(false);
       callRef.current = null;
-      void call.leave().finally(() => call.destroy());
+      const c = call;
+      if (c) {
+        previousCall = c.leave().catch(() => {}).then(() => c.destroy()).catch(() => {});
+      }
     };
     // videoTrack 객체 대신 id로 비교 — 같은 트랙이면 재접속하지 않음
     // eslint-disable-next-line react-hooks/exhaustive-deps
