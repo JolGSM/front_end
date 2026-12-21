@@ -3,7 +3,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { Participant } from '@/types/room';
-import { ScreenShare } from '@/hooks/useDailyCall';
+import { ScreenShare } from '@/hooks/useVideoCall';
 
 function ShareTile({ share, name }: { share: ScreenShare; name: string }) {
   const ref = useRef<HTMLVideoElement>(null);
