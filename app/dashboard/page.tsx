@@ -18,7 +18,10 @@ import { Execution, fetchExecution, fetchWeeklyReport, WeeklyReport } from '@/li
 import { CvSummary, fetchUserCvSummary } from '@/lib/api/cv';
 import { aiErrorMessage, contentToMessage, fetchFeedbackHistory, requestDailyFeedback } from '@/lib/api/feedback';
 import { formatDateLabel, getTodayDateString } from '@/lib/utils/date';
-import { TodayScheduleItem, WeeklyExecutionPoint } from '@/types/dashboard';
+import { WeeklyExecutionPoint } from '@/types/dashboard';
+import { Plan } from '@/types/plan';
+import { useNow } from '@/hooks/useNow';
+import { getPlanStatus } from '@/lib/utils/plan-status';
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -40,7 +43,10 @@ export default function DashboardPage() {
   const router = useRouter();
   const today = getTodayDateString();
   const [userName, setUserName] = useState('');
-  const [todaySchedule, setTodaySchedule] = useState<TodayScheduleItem[]>([]);
+  const [todayPlans, setTodayPlans] = useState<Plan[]>([]);
+  const now = useNow();
+  // 일정 상태(예정→진행중→종료)는 시간이 지날 때마다 다시 계산
+  const todaySchedule = todayPlans.map((p) => ({ id: p.id, title: p.title, status: getPlanStatus(p, now) }));
   const [execution, setExecution] = useState<Execution | null>(null);
   const [weeklyReport, setWeeklyReport] = useState<WeeklyReport | null>(null);
   const [cvSummary, setCvSummary] = useState<CvSummary | null>(null);
@@ -69,7 +75,7 @@ export default function DashboardPage() {
       })
       .catch(() => {});
     fetchPlansByDate(today)
-      .then((plans) => setTodaySchedule(plans.map((p) => ({ id: p.id, title: p.title, status: p.status }))))
+      .then(setTodayPlans)
       .catch(() => {});
     fetchExecution(today).then(setExecution).catch(() => {});
     fetchWeeklyReport().then(setWeeklyReport).catch(() => {});

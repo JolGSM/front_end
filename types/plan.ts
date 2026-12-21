@@ -2,7 +2,8 @@
 // 컴포넌트나 훅에서 이 타입을 가져다 쓰면 자동완성도 되고, 오타로 인한 버그도 막아줌
 
 export type Priority = '높음' | '보통' | '낮음';       // 일정 중요도
-export type PlanStatus = '완료' | '진행중' | '예정';    // 일정 진행 상태
+// 일정 진행 상태 — 예정/진행중/종료는 시간으로 계산(lib/utils/plan-status.ts), 완료는 실제 완료 정보가 생기면 사용
+export type PlanStatus = '예정' | '진행중' | '종료' | '완료';
 
 export interface Plan {
   id: string;

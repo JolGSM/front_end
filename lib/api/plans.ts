@@ -1,10 +1,12 @@
 // 캘린더(일정) API — back_end/calendar-service/app/routers/calendar.py
 // ⚠️ 백엔드 일정 스키마엔 targetDuration/priority/status가 없음 —
-// targetDuration은 시작/종료 시간 차이로 역산하고, priority는 기본값, status는 실행률 API와 별개라 '예정'으로 채움.
+// targetDuration은 시작/종료 시간 차이로 역산하고, priority는 기본값, status는 일정 시간과 현재 시각으로 계산.
+// (화면은 useNow로 시간이 지날 때마다 상태를 다시 계산함)
 
 import { apiClient, withQuery } from './client';
 import { Plan, PlanCreateInput, Priority } from '@/types/plan';
 import { formatDuration, toIsoDateTime } from '@/lib/utils/date';
+import { getPlanStatus } from '@/lib/utils/plan-status';
 
 export interface CalendarEventResponse {
   event_id: number;
@@ -26,6 +28,7 @@ function toTimeString(isoDateTime: string): string {
 function toPlan(event: CalendarEventResponse): Plan {
   const startTime = toTimeString(event.start_at);
   const endTime = toTimeString(event.end_at);
+  const date = event.start_at.slice(0, 10);
   return {
     id: String(event.event_id),
     title: event.title,
@@ -33,8 +36,8 @@ function toPlan(event: CalendarEventResponse): Plan {
     endTime,
     targetDuration: formatDuration(startTime, endTime),
     priority: DEFAULT_PRIORITY,
-    status: '예정',
-    date: event.start_at.slice(0, 10),
+    status: getPlanStatus({ date, startTime, endTime }, new Date()),
+    date,
   };
 }
 
