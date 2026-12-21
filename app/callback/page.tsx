@@ -1,7 +1,7 @@
 /*OAuth 콜백 — DataGSM 로그인 후 돌아오는 redirect_uri. code를 받아 토큰으로 교환*/
 
 'use client';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { completeOAuthLogin } from '@/lib/api/auth';
 
@@ -11,11 +11,14 @@ function CallbackContent() {
   const code = searchParams.get('code');
   const [loginError, setLoginError] = useState<string | null>(null);
   const error = code ? loginError : '인증 코드가 없습니다.';
+  // 인증 코드는 한 번만 쓸 수 있어서, 개발 모드에서 effect가 두 번 실행돼도 교환은 한 번만
+  const startedRef = useRef(false);
 
   useEffect(() => {
-    if (!code) return;
+    if (!code || startedRef.current) return;
+    startedRef.current = true;
     completeOAuthLogin(code)
-      .then(() => router.replace('/dashboard'))
+      .then((next) => router.replace(next))
       .catch(() => setLoginError('로그인에 실패했습니다. 다시 시도해주세요.'));
   }, [code, router]);
 

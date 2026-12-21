@@ -7,6 +7,7 @@ import { Header } from '@/components/common/Header';
 import { FeedbackCard } from '@/components/feedback/FeedbackCard';
 import { Feedback, FeedbackType } from '@/types/feedback';
 import { fetchFeedbackHistory } from '@/lib/api/feedback';
+import { SkeletonList } from '@/components/common/Skeleton';
 
 const FILTERS: Array<{ label: string; type: FeedbackType | '전체' }> = [
   { label: '전체', type: '전체' },
@@ -17,19 +18,22 @@ const FILTERS: Array<{ label: string; type: FeedbackType | '전체' }> = [
 
 export default function FeedbackPage() {
   const [activeFilter, setActiveFilter] = useState<FeedbackType | '전체'>('전체');
-  const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
+  // 어떤 필터의 결과인지 같이 기억 — 필터를 바꾼 직후엔 이전 결과 대신 자리표시자를 보여줌
+  const [result, setResult] = useState<{ filter: FeedbackType | '전체'; feedbacks: Feedback[] } | null>(null);
+  const isLoading = result?.filter !== activeFilter;
+  const feedbacks = isLoading ? [] : result.feedbacks;
 
   useEffect(() => {
     fetchFeedbackHistory(activeFilter === '전체' ? undefined : activeFilter)
-      .then((res) => setFeedbacks(res.feedbacks))
-      .catch(() => setFeedbacks([]));
+      .then((res) => setResult({ filter: activeFilter, feedbacks: res.feedbacks }))
+      .catch(() => setResult({ filter: activeFilter, feedbacks: [] }));
   }, [activeFilter]);
 
   return (
-    <div className="flex">
+    <div className="flex flex-col md:flex-row">
       <Header />
 
-      <main className="flex-1 p-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-3xl">
           <h2 className="text-xl font-bold dark:text-gray-100">AI 피드백</h2>
           <p className="mb-4 text-sm text-gray-400">학습 패턴 분석과 개선 제안을 확인하세요</p>
@@ -39,7 +43,8 @@ export default function FeedbackPage() {
               <button
                 key={f.label}
                 onClick={() => setActiveFilter(f.type)}
-                className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+                aria-pressed={activeFilter === f.type}
+                className={`min-h-11 rounded-full px-4 py-1.5 text-sm font-medium ${
                   activeFilter === f.type
                     ? 'border border-emerald-400 bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
                     : 'bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
@@ -51,7 +56,8 @@ export default function FeedbackPage() {
           </div>
 
           <div className="flex flex-col gap-4">
-            {feedbacks.length === 0 && <p className="text-sm text-gray-400">아직 받은 피드백이 없습니다</p>}
+            {isLoading && <SkeletonList rows={3} rowClassName="h-28 rounded-2xl" />}
+            {!isLoading && feedbacks.length === 0 && <p className="text-sm text-gray-400">아직 받은 피드백이 없습니다</p>}
             {feedbacks.map((feedback) => (
               <FeedbackCard key={feedback.id} feedback={feedback} />
             ))}

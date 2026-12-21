@@ -36,7 +36,7 @@ export function PlanFeedbackCard({ date, hasPlans }: Props) {
         <button
           onClick={handleRequest}
           disabled={isLoading || !hasPlans}
-          className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
+          className="min-h-11 rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
         >
           {isLoading ? '분석 중...' : content ? '다시 받기' : '피드백 받기'}
         </button>

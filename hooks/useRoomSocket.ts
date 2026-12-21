@@ -6,7 +6,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatMessage, Participant } from '@/types/room';
-import { getAccessToken } from '@/lib/auth/token-storage';
+import { getRealtimeToken } from '@/lib/api/auth';
 
 interface UseRoomSocketOptions {
   roomId: string;
@@ -21,9 +21,10 @@ export function getSocketUrl(roomId: string, token: string | null): string | nul
   if (!token) return null;
   let wsBase = process.env.NEXT_PUBLIC_WS_URL;
   if (!wsBase) {
-    if (typeof window === 'undefined' || !window.location?.hostname) return null;
+    // 배포 서버는 같은 사이트의 /ws/rooms/* 를 room-service로 넘김 (back_end/deploy/Caddyfile)
+    if (typeof window === 'undefined' || !window.location?.host) return null;
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    wsBase = `${protocol}://${window.location.hostname}:8007`;
+    wsBase = `${protocol}://${window.location.host}/ws`;
   }
   return `${wsBase.replace(/\/$/, '')}/rooms/${roomId}/ws?token=${encodeURIComponent(token)}`;
 }
@@ -47,16 +48,26 @@ export function useRoomSocket({ roomId, self }: UseRoomSocketOptions) {
   }, [self]);
 
   useEffect(() => {
-    const url = getSocketUrl(roomId, getAccessToken());
-    if (!url) return; // 백엔드 주소 또는 로그인 토큰 미설정 — 연결 시도 안 함
+    let cancelled = false;
+    let socket: WebSocket | null = null;
 
-    let socket: WebSocket;
-    try {
-      socket = new WebSocket(url);
-    } catch {
-      return;
-    }
-    socketRef.current = socket;
+    // 토큰은 httpOnly 쿠키에 있어 JS가 못 읽음 → WebSocket 주소에 붙일 토큰만 Next 서버에서 받아옴
+    void getRealtimeToken().then((token) => {
+      const url = getSocketUrl(roomId, token);
+      if (cancelled || !url) {
+        if (!url && !cancelled) setError('connect_failed');
+        return;
+      }
+      try {
+        socket = new WebSocket(url);
+      } catch {
+        return;
+      }
+      socketRef.current = socket;
+      connect(socket);
+    });
+
+    const connect = (socket: WebSocket) => {
 
     let opened = false;
     socket.onopen = () => {
@@ -106,8 +117,12 @@ export function useRoomSocket({ roomId, self }: UseRoomSocketOptions) {
           break;
       }
     };
+    };
 
-    return () => socket.close();
+    return () => {
+      cancelled = true;
+      socket?.close();
+    };
   }, [roomId]);
 
   // 백엔드는 "내가 들어온 뒤에 입장한 사람"만 room:user_joined로 알려 줌 —

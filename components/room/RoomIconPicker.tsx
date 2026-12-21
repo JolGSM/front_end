@@ -53,6 +53,7 @@ export function RoomIconPicker({ icon, onChange }: Props) {
       <input
         ref={fileInputRef}
         type="file"
+        aria-label="방 아이콘 이미지 올리기"
         accept="image/*"
         onChange={handleFileChange}
         className="hidden"

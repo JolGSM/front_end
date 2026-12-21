@@ -29,7 +29,7 @@ export function SessionControls({ title, targetDuration, isCameraOn, onEndSessio
         <button
           onClick={onEndSession}
           disabled={isEnding}
-          className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100 disabled:opacity-50 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+          className="min-h-11 rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100 disabled:opacity-50 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
         >
           {isEnding ? '종료 중...' : '세션 종료'}
         </button>

@@ -27,7 +27,7 @@ export function ProfileHeader({ name, email, bio, streakDays, onEditClick }: Pro
       {/* ⚠️ 프로필 수정 API 연동 전까지 스텁 */}
       <button
         onClick={onEditClick}
-        className="rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+        className="min-h-11 rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
       >
         프로필 편집
       </button>

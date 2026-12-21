@@ -63,10 +63,10 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex">
+    <div className="flex flex-col md:flex-row">
       <Header />
 
-      <main className="flex-1 p-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-3xl">
           <h2 className="mb-6 text-xl font-bold text-gray-900 dark:text-gray-100">설정</h2>
 

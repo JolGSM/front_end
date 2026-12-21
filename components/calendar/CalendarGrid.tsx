@@ -44,12 +44,12 @@ export function CalendarGrid({
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl min-w-0 flex-1 p-6">
+    <div className="mx-auto w-full max-w-2xl min-w-0 flex-1 p-4 sm:p-6">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold dark:text-gray-100">{year}년 {month}월</h2>
         <div className="flex gap-1">
-          <button onClick={onPrevMonth} className="w-8 h-8 rounded-full hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">‹</button>
-          <button onClick={onNextMonth} className="w-8 h-8 rounded-full hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">›</button>
+          <button onClick={onPrevMonth} aria-label="이전 달" className="h-11 w-11 rounded-full hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">‹</button>
+          <button onClick={onNextMonth} aria-label="다음 달" className="h-11 w-11 rounded-full hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">›</button>
         </div>
       </div>
 
@@ -59,7 +59,7 @@ export function CalendarGrid({
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-x-1 gap-y-6">
+      <div className="grid grid-cols-7 gap-x-1 gap-y-3">
         {cells.map((cell, i) => {
           const isSelected = cell.dateStr === selectedDate;
           const hasEvent = cell.inMonth && eventDates.includes(cell.dateStr);
@@ -69,12 +69,18 @@ export function CalendarGrid({
               <button
                 disabled={!cell.inMonth}
                 onClick={() => cell.inMonth && onSelectDate(cell.dateStr)}
-                className={`w-full max-w-8 aspect-square rounded-full text-sm flex items-center justify-center
-                  ${!cell.inMonth ? 'text-gray-300 dark:text-gray-700' : 'text-gray-700 dark:text-gray-300'}
-                  ${isSelected ? 'bg-emerald-500 text-white font-semibold' : ''}
-                `}
+                aria-label={cell.inMonth ? `${cell.dateStr}${hasEvent ? ', 일정 있음' : ''}` : undefined}
+                aria-pressed={cell.inMonth ? isSelected : undefined}
+                className="flex h-11 w-full items-center justify-center"
               >
-                {cell.day}
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm
+                    ${!cell.inMonth ? 'text-gray-300 dark:text-gray-700' : 'text-gray-700 dark:text-gray-300'}
+                    ${isSelected ? 'bg-emerald-500 font-semibold text-white' : ''}
+                  `}
+                >
+                  {cell.day}
+                </span>
               </button>
               {hasEvent && !isSelected && (
                 <span className="w-1 h-1 rounded-full bg-emerald-400" />

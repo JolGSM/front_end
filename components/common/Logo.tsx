@@ -10,7 +10,7 @@ interface Props {
 
 export function Logo({ className = '' }: Props) {
   return (
-    <Link href="/dashboard" aria-label="대시보드로 이동" className="inline-flex">
+    <Link href="/dashboard" prefetch={false} aria-label="대시보드로 이동" className="inline-flex min-h-11 items-center">
       <Image
         src="/JolGSM_logo_transparent.png"
         alt="JolGSM"

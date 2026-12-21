@@ -66,7 +66,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            className="-m-2 flex h-11 w-11 items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
           >
             ✕
           </button>
@@ -75,7 +75,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
             <label className="mb-1 block text-sm text-gray-500">활동명</label>
-            <input
+            <input aria-label="활동명"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -90,7 +90,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
             <div className="flex-1">
               <label className="mb-1 block text-sm text-gray-500">시작 시간</label>
               <div className="flex gap-1">
-                <input
+                <input aria-label="시작 시간"
                   type="text"
                   inputMode="numeric"
                   placeholder="9:00"
@@ -123,7 +123,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
             <div className="flex-1">
               <label className="mb-1 block text-sm text-gray-500">종료 시간</label>
               <div className="flex gap-1">
-                <input
+                <input aria-label="종료 시간"
                   type="text"
                   inputMode="numeric"
                   placeholder="10:00"
@@ -166,7 +166,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
 
           <div>
             <label className="mb-1 block text-sm text-gray-500">목표 시간</label>
-            <input
+            <input aria-label="목표 시간"
               type="text"
               value={targetDuration}
               onChange={(e) => setTargetDuration(e.target.value)}

@@ -93,10 +93,11 @@ export default function CalendarPage() {
 
   return (
     <>
-      <div className="overflow-x-auto">
-        <div className="flex min-w-[77rem]">
-          <Header />
+      <div className="flex flex-col md:flex-row">
+        <Header />
 
+        {/* lg(1024px) 미만: 달력 아래에 일정 패널 / 이상: 나란히 */}
+        <div className="flex min-w-0 flex-1 flex-col lg:flex-row">
           <CalendarGrid
             year={year}
             month={month}

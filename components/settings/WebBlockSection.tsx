@@ -77,7 +77,8 @@ export function WebBlockSection() {
             <button
               type="button"
               onClick={() => void handleRemove(rule)}
-              className="text-xs text-gray-400 hover:text-red-500"
+              aria-label={`${rule.urlPattern} 차단 해제`}
+              className="min-h-11 px-2 text-xs text-gray-400 hover:text-red-500"
             >
               삭제
             </button>
@@ -91,13 +92,14 @@ export function WebBlockSection() {
             onChange={(e) => setUrlInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="차단할 URL 입력 (예: youtube.com)"
-            className="flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            aria-label="차단할 사이트 주소"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
           <button
             type="button"
             onClick={() => void handleAdd()}
             disabled={!urlInput.trim()}
-            className="rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
+            className="min-h-11 rounded-xl bg-emerald-500 px-4 text-sm font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
           >
             추가
           </button>

@@ -1,16 +1,6 @@
-/*루트(/) — 로그인 상태면 대시보드, 아니면 로그인 화면으로 보냄*/
-
-'use client';
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { isLoggedIn } from '@/lib/auth/token-storage';
+/*루트(/) — proxy.ts가 로그인 여부에 따라 /dashboard 또는 /login으로 먼저 보냄. 여기까지 오면 대시보드로*/
+import { redirect } from 'next/navigation';
 
 export default function RootPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace(isLoggedIn() ? '/dashboard' : '/login');
-  }, [router]);
-
-  return null;
+  redirect('/dashboard');
 }

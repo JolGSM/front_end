@@ -4,15 +4,17 @@
 import { useState } from 'react';
 import { RoomSummary } from '@/types/room';
 import { RoomIconDisplay } from './RoomIconDisplay';
+import { SkeletonList } from '@/components/common/Skeleton';
 
 interface Props {
   rooms: RoomSummary[];
+  isLoading?: boolean;
   selectedRoomId: string | null;
   onSelectRoom: (roomId: string) => void;
   onCreateRoom: () => void;
 }
 
-export function RoomSidebar({ rooms, selectedRoomId, onSelectRoom, onCreateRoom }: Props) {
+export function RoomSidebar({ rooms, isLoading = false, selectedRoomId, onSelectRoom, onCreateRoom }: Props) {
   const [query, setQuery] = useState('');
 
   const filtered = rooms.filter(
@@ -22,13 +24,13 @@ export function RoomSidebar({ rooms, selectedRoomId, onSelectRoom, onCreateRoom 
   const publicRooms = filtered.filter((room) => !room.isJoined);
 
   return (
-    <aside className="flex h-screen w-72 shrink-0 flex-col border-r border-gray-100 p-4 dark:border-gray-800">
+    <aside className="flex w-full flex-col p-4 lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:shrink-0 lg:border-r lg:border-gray-100 dark:border-gray-800">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-bold dark:text-gray-100">스터디룸</h2>
         <button
           onClick={onCreateRoom}
           aria-label="룸 만들기"
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white hover:bg-emerald-600"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-lg text-white hover:bg-emerald-600"
         >
           +
         </button>
@@ -39,10 +41,12 @@ export function RoomSidebar({ rooms, selectedRoomId, onSelectRoom, onCreateRoom 
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="룸 검색..."
-        className="mb-4 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+        aria-label="룸 검색"
+        className="mb-4 min-h-11 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
       />
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="lg:flex-1 lg:overflow-y-auto">
+        {isLoading && <SkeletonList rows={4} />}
         {joinedRooms.length > 0 && (
           <div className="mb-4">
             <p className="mb-2 text-xs font-medium text-gray-400">참여 중인 룸</p>
