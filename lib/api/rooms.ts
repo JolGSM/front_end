@@ -89,13 +89,18 @@ export async function createRoom(input: RoomCreateInput): Promise<RoomSummary> {
 // 403 ROOM_INVALID_PASSWORD, 400 ROOM_PASSWORD_REQUIRED, 409 ROOM_FULL, 404 ROOM_NOT_FOUND 가능
 // join_token은 화상(Daily.co) 토큰이라 백엔드에 VIDEO_API_KEY가 없으면 503 ROOM_VIDEO_UNAVAILABLE이 옴 —
 // 이 에러는 비밀번호/정원 검사를 모두 통과한 뒤에만 나므로(room_service.join_room) 입장 허용으로 보고 토큰 없이(null) 진행
-export async function joinRoom(roomId: string, password?: string): Promise<string | null> {
+export interface JoinInfo {
+  token: string;
+  roomUrl: string | null; // 백엔드가 방 URL을 안 주는(구버전) 경우 null → 화상 없이 진행
+}
+
+export async function joinRoom(roomId: string, password?: string): Promise<JoinInfo | null> {
   try {
-    const res = await apiClient<{ join_token: string }>(`/rooms/${roomId}/join`, {
+    const res = await apiClient<{ join_token: string; room_url?: string | null }>(`/rooms/${roomId}/join`, {
       method: 'POST',
       body: JSON.stringify(password ? { password } : {}),
     });
-    return res.join_token;
+    return { token: res.join_token, roomUrl: res.room_url ?? null };
   } catch (err) {
     if (err instanceof ApiError && err.code === 'ROOM_VIDEO_UNAVAILABLE') return null;
     throw err;
