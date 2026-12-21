@@ -4,6 +4,8 @@
 import { Plan, Priority, PlanStatus } from '@/types/plan';
 import { Loading } from '@/components/common/Loading';
 import { Empty } from '@/components/common/Empty';
+import { useNow } from '@/hooks/useNow';
+import { getPlanStatus } from '@/lib/utils/plan-status';
 import { ReactNode } from 'react';
 
 interface Props {
@@ -27,6 +29,7 @@ const statusStyle: Record<PlanStatus, string> = {
   완료: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400',
   진행중: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400',
   예정: 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
+  종료: 'bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500',
 };
 
 export function TodaySchedulePanel({
@@ -39,6 +42,8 @@ export function TodaySchedulePanel({
   onDeleteClick,
   footer,
 }: Props) {
+  const now = useNow();
+
   return (
     <aside className="w-80 shrink-0 border-l border-gray-100 p-6 flex flex-col h-screen bg-[#FCFCFC] dark:border-gray-800 dark:bg-gray-900">
       <div className="mb-4">
@@ -54,14 +59,16 @@ export function TodaySchedulePanel({
         ) : plans.length === 0 ? (
           <Empty message="등록된 일정이 없습니다." />
         ) : (
-          plans.map((plan) => (
+          plans.map((plan) => {
+            const status = getPlanStatus(plan, now);
+            return (
             <div key={plan.id} className="border border-gray-100 rounded-xl p-4 dark:border-gray-800">
               <div className="flex justify-between items-start mb-1">
                 <span className="text-sm text-gray-400">
                   {plan.startTime} - {plan.endTime}
                 </span>
-                <span className={`text-xs px-2 py-0.5 rounded-full ${statusStyle[plan.status]}`}>
-                  {plan.status}
+                <span className={`text-xs px-2 py-0.5 rounded-full ${statusStyle[status]}`}>
+                  {status}
                 </span>
               </div>
               <p className="font-semibold mb-1 dark:text-gray-100">{plan.title}</p>
@@ -82,7 +89,8 @@ export function TodaySchedulePanel({
                 </div>
               </div>
             </div>
-          ))
+            );
+          })
         )}
       </div>
 

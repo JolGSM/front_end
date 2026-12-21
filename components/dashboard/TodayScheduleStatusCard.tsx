@@ -11,12 +11,14 @@ const statusStyle: Record<PlanStatus, string> = {
   완료: 'text-emerald-500',
   진행중: 'text-blue-500',
   예정: 'text-gray-400',
+  종료: 'text-gray-300 dark:text-gray-600',
 };
 
 const dotStyle: Record<PlanStatus, string> = {
   완료: 'bg-emerald-400',
   진행중: 'bg-blue-400',
   예정: 'bg-gray-300',
+  종료: 'bg-gray-200 dark:bg-gray-700',
 };
 
 export function TodayScheduleStatusCard({ items }: Props) {
