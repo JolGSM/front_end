@@ -96,11 +96,11 @@ export interface JoinInfo {
 
 export async function joinRoom(roomId: string, password?: string): Promise<JoinInfo | null> {
   try {
-    const res = await apiClient<{ join_token: string; room_url?: string | null }>(`/rooms/${roomId}/join`, {
+    const res = await apiClient<{ join_token: string; livekit_url?: string | null; room_url?: string | null }>(`/rooms/${roomId}/join`, {
       method: 'POST',
       body: JSON.stringify(password ? { password } : {}),
     });
-    return { token: res.join_token, roomUrl: res.room_url ?? null };
+    return { token: res.join_token, roomUrl: res.livekit_url ?? res.room_url ?? null };
   } catch (err) {
     if (err instanceof ApiError && err.code === 'ROOM_VIDEO_UNAVAILABLE') return null;
     throw err;
