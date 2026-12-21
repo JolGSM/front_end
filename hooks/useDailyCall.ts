@@ -85,13 +85,13 @@ export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
           else console.warn('[daily] nonfatal-error', e);
         })
         .on('error', (e) => {
-          lastErrorRef.current = `${e?.error?.type ?? ''} ${e?.errorMsg ?? ''}`.trim() || JSON.stringify(e);
+          lastErrorRef.current = `error: ${JSON.stringify(e).slice(0, 400)}`;
           console.error('[daily] error', e);
         });
       lastErrorRef.current = '';
       // 실패해도 채팅/기존 화면은 그대로 동작 — 원인은 화면 공유를 눌렀을 때 알려줌
       call.join({ url: roomUrl, token }).catch((e) => {
-        lastErrorRef.current = `join: ${e?.errorMsg ?? e?.message ?? JSON.stringify(e)}`;
+        lastErrorRef.current = `join: ${JSON.stringify(e, Object.getOwnPropertyNames(Object(e))).slice(0, 400)}`;
         console.error('[daily] join failed', e);
       });
     });
