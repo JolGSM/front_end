@@ -16,6 +16,7 @@ export function useCameraDetection(enabled = true) {
   const streamRef = useRef<MediaStream | null>(null);
   const videoElRef = useRef<HTMLVideoElement | null>(null);
   const [isCameraOn, setIsCameraOn] = useState(false);
+  const [stream, setStream] = useState<MediaStream | null>(null); // 화상 통화(Daily)로 같은 카메라 트랙을 넘겨 쓰기 위함
   const [error, setError] = useState<string | null>(null);
 
   const videoRef = useCallback<VideoRefCallback>((node) => {
@@ -41,6 +42,7 @@ export function useCameraDetection(enabled = true) {
         if (videoElRef.current) {
           videoElRef.current.srcObject = stream;
         }
+        setStream(stream);
         setIsCameraOn(true);
       } catch {
         if (!isCancelled) setError('카메라에 접근할 수 없습니다.');
@@ -53,9 +55,10 @@ export function useCameraDetection(enabled = true) {
       isCancelled = true;
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
+      setStream(null);
     };
   }, [enabled]);
 
   // videoElementRef: 현재 <video> 엘리먼트 — 감지 훅(useDetector)이 프레임을 캡처할 때 씀
-  return { videoRef, videoElementRef: videoElRef, isCameraOn, error };
+  return { videoRef, videoElementRef: videoElRef, isCameraOn, stream, error };
 }

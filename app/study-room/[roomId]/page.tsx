@@ -10,7 +10,7 @@ import { useRoom } from './room-context';
 
 export default function StudyRoomPage() {
   const router = useRouter();
-  const { roomTitle, participants, videoRef, isCameraOn, isFocusMode, toggleFocusMode } = useRoom();
+  const { roomTitle, participants, videoRef, remoteStreams, isCameraOn, isFocusMode, toggleFocusMode } = useRoom();
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
@@ -21,7 +21,7 @@ export default function StudyRoomPage() {
         onToggleFullscreen={toggleFocusMode}
         onLeave={() => router.push('/study-room')}
       />
-      <ParticipantGrid participants={participants} selfVideoRef={videoRef} isCameraOn={isCameraOn} />
+      <ParticipantGrid participants={participants} selfVideoRef={videoRef} isCameraOn={isCameraOn} remoteStreams={remoteStreams} />
     </div>
   );
 }

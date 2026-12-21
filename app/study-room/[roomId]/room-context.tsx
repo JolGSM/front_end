@@ -6,11 +6,12 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCameraDetection, VideoRefCallback } from '@/hooks/useCameraDetection';
+import { useDailyCall } from '@/hooks/useDailyCall';
 import { RoomSocketError, useRoomSocket } from '@/hooks/useRoomSocket';
 import { ChatMessage, Participant } from '@/types/room';
 import { getRoomIconOverride } from '@/lib/utils/room-icon';
 import { fetchMyProfile, fetchUserProfile } from '@/lib/api/users';
-import { fetchRoom, fetchRoomMessages, fetchRooms, joinRoom, sendRoomInvite } from '@/lib/api/rooms';
+import { JoinInfo, fetchRoom, fetchRoomMessages, fetchRooms, joinRoom, sendRoomInvite } from '@/lib/api/rooms';
 import { takePendingInvites } from '@/lib/utils/pending-invites';
 
 type CameraPermissionState = 'pending' | 'granted' | 'skipped';
@@ -25,6 +26,7 @@ interface RoomContextValue {
   sendMessage: (message: string) => void;
   socketError: RoomSocketError;
   videoRef: VideoRefCallback;
+  remoteStreams: Record<string, MediaStream>;
   isCameraOn: boolean;
   isFocusMode: boolean;
   toggleFocusMode: () => void;
@@ -44,13 +46,14 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
 
   // 커스텀 권한 안내 화면에서 "카메라 허용하기"를 눌러야만 실제 getUserMedia를 호출함
   const [cameraPermission, setCameraPermission] = useState<CameraPermissionState>('pending');
-  const { videoRef, isCameraOn } = useCameraDetection(cameraPermission === 'granted');
+  const { videoRef, isCameraOn, stream } = useCameraDetection(cameraPermission === 'granted');
 
   // ⚠️ 로그인 연동 전까지는 익명 self로 시작 — /users/me 응답이 오면 실제 id/닉네임으로 교체
   const [self, setSelf] = useState<Participant>({ id: 'self', nickname: '', isSelf: true });
   const [roomTitle, setRoomTitle] = useState('스터디룸');
   // icon은 백엔드에 저장되는 필드가 아니라서, 방 생성 시 로컬에 남겨둔 override를 최우선으로 씀
   const [roomIcon, setRoomIcon] = useState(getRoomIconOverride(roomId) ?? '🎙️');
+  const [joinInfo, setJoinInfo] = useState<JoinInfo | null>(null);
   const [history, setHistory] = useState<ChatMessage[]>([]);
 
   useEffect(() => {
@@ -61,8 +64,10 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // WebSocket 연결 전 입장 토큰 발급 — 로비에서 이미 받았을 수 있지만 URL로 바로 들어온 경우를 위해 한 번 더 요청
-    // (비공개 방은 로비에서 비밀번호로 받으므로 여기서의 실패는 무시). 실제 SFU 연동이 없어 join_token 자체는 아직 안 씀
-    joinRoom(roomId).catch(() => {});
+    // (비공개 방은 로비에서 비밀번호로 받으므로 여기서의 실패는 무시). 받은 토큰/방 URL로 화상 통화(Daily)에 접속함
+    joinRoom(roomId)
+      .then(setJoinInfo)
+      .catch(() => {});
     fetchRoom(roomId)
       .then((preview) => {
         setRoomTitle(preview.name);
@@ -73,6 +78,14 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
       .then(setHistory)
       .catch(() => {});
   }, [roomId]);
+
+  // 카메라 허용/건너뛰기를 고른 뒤에 접속 — 그 전에 들어가면 내 영상 없이 입장해버림
+  const remoteStreams = useDailyCall({
+    roomUrl: joinInfo?.roomUrl ?? null,
+    token: joinInfo?.token ?? null,
+    enabled: cameraPermission !== 'pending',
+    videoTrack: stream?.getVideoTracks()[0] ?? null,
+  });
 
   const {
     participants: livePeers,
@@ -143,6 +156,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     sendMessage,
     socketError,
     videoRef,
+    remoteStreams,
     isCameraOn,
     isFocusMode,
     toggleFocusMode,

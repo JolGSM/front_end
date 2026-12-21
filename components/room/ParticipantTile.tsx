@@ -3,15 +3,22 @@
 // ⚠️ 다른 참가자의 실시간 영상은 WebRTC/화상 API(room-service의 video_client.py) 연동이 필요한 백엔드 작업 영역
 
 import { Participant } from '@/types/room';
+import { useEffect, useRef } from 'react';
 import { VideoRefCallback } from '@/hooks/useCameraDetection';
 
 interface Props {
   participant: Participant;
   videoRef?: VideoRefCallback;
   isCameraOn?: boolean;
+  remoteStream?: MediaStream; // 다른 참가자의 영상+음성 (Daily)
 }
 
-export function ParticipantTile({ participant, videoRef, isCameraOn }: Props) {
+export function ParticipantTile({ participant, videoRef, isCameraOn, remoteStream }: Props) {
+  const remoteRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (remoteRef.current) remoteRef.current.srcObject = remoteStream ?? null;
+  }, [remoteStream]);
+  const hasRemoteVideo = !participant.isSelf && !!remoteStream?.getVideoTracks().length;
   const isSelfCameraOn = participant.isSelf && isCameraOn;
 
   return (
@@ -28,7 +35,17 @@ export function ParticipantTile({ participant, videoRef, isCameraOn }: Props) {
         />
       )}
 
-      {!isSelfCameraOn && (
+      {/* 음성도 이 엘리먼트로 재생됨 — 영상이 없어도(카메라 끔) 마운트 유지 */}
+      {!participant.isSelf && (
+        <video
+          ref={remoteRef}
+          autoPlay
+          playsInline
+          className={`h-full w-full object-cover ${hasRemoteVideo ? '' : 'hidden'}`}
+        />
+      )}
+
+      {!isSelfCameraOn && !hasRemoteVideo && (
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-300 text-gray-500 dark:bg-gray-600 dark:text-gray-300">
           {participant.nickname ? participant.nickname.slice(0, 1) : '?'}
         </div>

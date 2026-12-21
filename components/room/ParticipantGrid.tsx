@@ -9,6 +9,7 @@ interface Props {
   participants: Participant[];
   selfVideoRef: VideoRefCallback;
   isCameraOn: boolean;
+  remoteStreams?: Record<string, MediaStream>;
 }
 
 // 참가자 수에 따른 열 개수 (갤러리 뷰 방식: 1, 2x2, 3x3, 4x4, 5x5 ...)
@@ -20,7 +21,7 @@ function getColumnCount(count: number): number {
   return 5;
 }
 
-export function ParticipantGrid({ participants, selfVideoRef, isCameraOn }: Props) {
+export function ParticipantGrid({ participants, selfVideoRef, isCameraOn, remoteStreams }: Props) {
   const columns = getColumnCount(participants.length);
 
   return (
@@ -34,6 +35,7 @@ export function ParticipantGrid({ participants, selfVideoRef, isCameraOn }: Prop
           participant={participant}
           videoRef={participant.isSelf ? selfVideoRef : undefined}
           isCameraOn={participant.isSelf ? isCameraOn : undefined}
+          remoteStream={remoteStreams?.[participant.id]}
         />
       ))}
     </div>
