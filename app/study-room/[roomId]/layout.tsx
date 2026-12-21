@@ -22,7 +22,15 @@ function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
     cameraPermission,
     allowCamera,
     skipCamera,
+    socketError,
   } = useRoom();
+
+  const socketErrorMessage =
+    socketError === 'connect_failed'
+      ? '실시간 연결에 실패했습니다 (로그인 만료, 종료된 방 또는 정원 초과)'
+      : socketError === 'room_deleted'
+        ? '방이 종료되었습니다'
+        : null;
 
   // 카메라 권한을 아직 결정하지 않았으면 사이드바/채팅 없이 안내 화면만 전체 화면으로 보여줌
   if (cameraPermission === 'pending') {
@@ -30,7 +38,12 @@ function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="h-screen overflow-x-auto overflow-y-hidden">
+    <div className="relative h-screen overflow-x-auto overflow-y-hidden">
+      {socketErrorMessage && (
+        <p className="absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-red-50 px-4 py-1.5 text-xs text-red-600 shadow dark:bg-red-500/10 dark:text-red-400">
+          {socketErrorMessage}
+        </p>
+      )}
       <div className="flex h-full min-w-[58rem]">
         {isFocusMode ? (
           <VoiceChannelSidebar

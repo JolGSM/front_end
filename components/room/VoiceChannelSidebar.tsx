@@ -3,13 +3,11 @@
 // 참가자 옆 점은 상태(집중/자리비움) 데이터가 없어서 "룸에 연결되어 있음"만 나타내는 단색 점임
 
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/common/Logo';
 import { MAX_ROOM_PARTICIPANTS, Participant, RoomSummary } from '@/types/room';
-import { MOCK_ROOMS, MOCK_ROOM_PASSWORDS } from '@/lib/mock/rooms.mock';
-import { joinRoom } from '@/lib/api/rooms';
-import { ApiError } from '@/types/api';
+import { fetchRooms, joinRoom } from '@/lib/api/rooms';
 import { RoomPasswordModal } from './RoomPasswordModal';
 import { RoomIconDisplay } from './RoomIconDisplay';
 
@@ -25,7 +23,12 @@ export function VoiceChannelSidebar({ roomId, roomTitle, roomIcon, participants,
   const router = useRouter();
   const [passwordModalRoom, setPasswordModalRoom] = useState<RoomSummary | null>(null);
   const [fullRoomWarning, setFullRoomWarning] = useState<string | null>(null);
-  const otherRooms = MOCK_ROOMS.filter((room) => room.id !== roomId);
+  const [rooms, setRooms] = useState<RoomSummary[]>([]);
+  const otherRooms = rooms.filter((room) => room.id !== roomId);
+
+  useEffect(() => {
+    fetchRooms().then(setRooms).catch(() => {});
+  }, []);
 
   const handleChannelClick = (room: RoomSummary) => {
     if (room.participantCount >= MAX_ROOM_PARTICIPANTS) {
@@ -45,10 +48,8 @@ export function VoiceChannelSidebar({ roomId, roomTitle, roomIcon, participants,
     if (!target) return false;
     try {
       await joinRoom(target.id, password);
-    } catch (err) {
-      if (err instanceof ApiError) return false; // 백엔드가 명시적으로 거절 — 비밀번호 오류
-      // ⚠️ 백엔드 미연결 시 목업 비밀번호로라도 입장 흐름을 이어가기 위한 폴백
-      if (MOCK_ROOM_PASSWORDS[target.id] !== password) return false;
+    } catch {
+      return false;
     }
     router.push(`/study-room/${target.id}?focus=1`);
     return true;

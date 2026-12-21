@@ -1,109 +1,159 @@
-// 화상 스터디룸(room-service) REST API
-// 문서 7절에 입장(join)/비밀번호/join_token 흐름은 정확히 나와 있어 그대로 따름.
-// ⚠️ 방 생성/목록/상세/채팅내역 응답 필드명은 문서에 없어 캘린더·인증과 같은 snake_case 관례로 추정함.
+// 화상 스터디룸 REST API — back_end/room-service/app/routers/rooms.py
+// ⚠️ 백엔드 방에는 아이콘/소개/카메라 필수 여부/최대 인원 설정이 없음 — 아이콘은 프론트 로컬 보정(room-icon.ts),
+// 최대 인원은 서버 고정값 9명(MAX_ROOM_PARTICIPANTS)을 씀. 생성 시엔 name/is_private/password만 보냄.
 
 import { apiClient } from './client';
-import { ChatMessage, RoomCreateInput, RoomPreview, RoomSummary } from '@/types/room';
+import { ApiError } from '@/types/api';
+import { ChatMessage, MAX_ROOM_PARTICIPANTS, RoomCreateInput, RoomInvite, RoomPreview, RoomSummary } from '@/types/room';
+import { getRoomIconOverride } from '@/lib/utils/room-icon';
 
-// ⚠️ icon은 이모지 또는 업로드한 이미지의 data URL — 백엔드 스키마에 아예 없는 프론트 전용 개념이라
-// 응답에 없을 걸 가정하고 기본값으로 채움. 이미지를 올렸을 땐 data URL이 그대로 JSON에 실려서 요청이 커질 수 있는데,
-// 실제로 만들 땐 파일을 별도 업로드(멀티파트/presigned URL)하고 URL만 주고받는 방식으로 바꿔야 함
 const DEFAULT_ICON = '🎙️';
 
 interface RoomResponse {
-  id: string;
+  room_id: number;
+  owner_id: number;
   name: string;
-  icon?: string;
-  description?: string;
-  visibility: string; // "public" | "private" 로 추정
-  max_participants: number;
+  is_private: boolean;
+  is_active: boolean;
   participant_count: number;
-  camera_required?: boolean;
-  status?: string; // "in_progress" | "waiting" 로 추정
-  participants?: { user_id: string; nickname: string }[];
+  participants_preview?: { user_id: number; nickname: string }[];
+  created_at: string;
 }
 
 interface ChatMessageResponse {
-  id?: string;
-  user_id: string;
-  nickname?: string;
+  message_id: number;
+  room_id: number;
+  user_id: number;
   content: string;
   sent_at: string;
 }
 
-const STATUS_MAP: Record<string, RoomPreview['status']> = {
-  in_progress: '진행 중',
-  waiting: '대기 중',
-};
+function iconOf(roomId: string): string {
+  return getRoomIconOverride(roomId) ?? DEFAULT_ICON;
+}
 
 function toRoomSummary(res: RoomResponse): RoomSummary {
+  const id = String(res.room_id);
   return {
-    id: res.id,
+    id,
     name: res.name,
-    icon: res.icon ?? DEFAULT_ICON,
-    category: res.visibility === 'private' ? '비공개' : '공개',
+    icon: iconOf(id),
+    category: res.is_private ? '비공개' : '공개',
     participantCount: res.participant_count,
     isJoined: false,
-    isPrivate: res.visibility === 'private',
+    isPrivate: res.is_private,
+    previewParticipants: (res.participants_preview ?? []).map((p) => ({ id: String(p.user_id), nickname: p.nickname })),
   };
 }
 
-function toRoomPreview(res: RoomResponse): RoomPreview {
+export function summaryToPreview(room: RoomSummary): RoomPreview {
   return {
-    id: res.id,
-    name: res.name,
-    icon: res.icon ?? DEFAULT_ICON,
-    description: res.description ?? '',
-    status: (res.status && STATUS_MAP[res.status]) || '진행 중',
-    entryMethod: res.visibility === 'private' ? '비밀번호 필요' : '누구나 입장 가능',
-    cameraRequirement: res.camera_required ? '필수 켜짐' : '선택',
-    maxParticipants: res.max_participants,
-    previewParticipants: (res.participants ?? []).map((p) => ({ id: p.user_id, nickname: p.nickname })),
+    id: room.id,
+    name: room.name,
+    icon: room.icon,
+    description: '',
+    status: room.participantCount > 0 ? '진행 중' : '대기 중',
+    entryMethod: room.isPrivate ? '비밀번호 필요' : '누구나 입장 가능',
+    cameraRequirement: '선택',
+    maxParticipants: MAX_ROOM_PARTICIPANTS,
+    participantCount: room.participantCount,
+    previewParticipants: room.previewParticipants ?? [],
   };
 }
 
+// 룸 목록
 export async function fetchRooms(): Promise<RoomSummary[]> {
-  const res = await apiClient<RoomResponse[]>('/rooms');
-  return res.map(toRoomSummary);
+  return (await apiClient<RoomResponse[]>('/rooms')).map(toRoomSummary);
 }
 
+// 룸 단건 조회 (참여자 미리보기는 없음)
 export async function fetchRoom(roomId: string): Promise<RoomPreview> {
-  const res = await apiClient<RoomResponse>(`/rooms/${roomId}`);
-  return toRoomPreview(res);
+  return summaryToPreview(toRoomSummary(await apiClient<RoomResponse>(`/rooms/${roomId}`)));
 }
 
-export async function createRoom(input: RoomCreateInput): Promise<RoomPreview> {
+// 룸 생성 — 400 ROOM_PASSWORD_REQUIRED 가능
+export async function createRoom(input: RoomCreateInput): Promise<RoomSummary> {
+  const isPrivate = input.visibility === '비공개';
   const res = await apiClient<RoomResponse>('/rooms', {
     method: 'POST',
     body: JSON.stringify({
       name: input.name,
-      icon: input.icon,
-      description: input.description,
-      visibility: input.visibility === '비공개' ? 'private' : 'public',
-      password: input.visibility === '비공개' ? input.password : undefined,
-      max_participants: Number.parseInt(input.maxParticipants, 10) || 8,
-      camera_required: input.cameraRequired,
+      is_private: isPrivate,
+      ...(isPrivate && { password: input.password }),
     }),
   });
-  return toRoomPreview(res);
+  return toRoomSummary(res);
 }
 
-// 방 입장 토큰 발급 — 비공개 방만 password 필요 (문서 7절)
-export async function joinRoom(roomId: string, password?: string): Promise<string> {
-  const res = await apiClient<{ join_token: string }>(`/rooms/${roomId}/join`, {
-    method: 'POST',
-    body: password ? JSON.stringify({ password }) : undefined,
-  });
-  return res.join_token;
+// 입장 토큰 발급 — 공개 방/초대받은 방은 password 없이, 비공개 방은 password
+// 403 ROOM_INVALID_PASSWORD, 400 ROOM_PASSWORD_REQUIRED, 409 ROOM_FULL, 404 ROOM_NOT_FOUND 가능
+// join_token은 화상(Daily.co) 토큰이라 백엔드에 VIDEO_API_KEY가 없으면 503 ROOM_VIDEO_UNAVAILABLE이 옴 —
+// 이 에러는 비밀번호/정원 검사를 모두 통과한 뒤에만 나므로(room_service.join_room) 입장 허용으로 보고 토큰 없이(null) 진행
+export async function joinRoom(roomId: string, password?: string): Promise<string | null> {
+  try {
+    const res = await apiClient<{ join_token: string }>(`/rooms/${roomId}/join`, {
+      method: 'POST',
+      body: JSON.stringify(password ? { password } : {}),
+    });
+    return res.join_token;
+  } catch (err) {
+    if (err instanceof ApiError && err.code === 'ROOM_VIDEO_UNAVAILABLE') return null;
+    throw err;
+  }
 }
 
+// 채팅 내역 — 응답에 nickname이 없어서 호출하는 쪽이 아는 참가자 목록으로 보정
 export async function fetchRoomMessages(roomId: string): Promise<ChatMessage[]> {
   const res = await apiClient<ChatMessageResponse[]>(`/rooms/${roomId}/messages`);
   return res.map((m) => ({
-    id: m.id ?? `${m.user_id}-${m.sent_at}`,
-    userId: m.user_id,
-    nickname: m.nickname ?? m.user_id,
+    id: String(m.message_id),
+    userId: String(m.user_id),
+    nickname: '',
     message: m.content,
     sentAt: m.sent_at,
   }));
+}
+
+// 방 초대 보내기 — 403 ROOM_INVITE_NOT_FRIEND, ROOM_INVITE_NOT_PARTICIPANT 가능
+export async function sendRoomInvite(roomId: string, friendUserId: string): Promise<void> {
+  await apiClient(`/rooms/${roomId}/invites`, {
+    method: 'POST',
+    body: JSON.stringify({ friend_user_id: Number(friendUserId) }),
+  });
+}
+
+// 받은 초대 목록 (만료 안 된 pending만)
+export async function fetchRoomInvites(): Promise<RoomInvite[]> {
+  const res = await apiClient<
+    {
+      invite_id: number;
+      room_id: number;
+      room_name: string;
+      inviter_id: number;
+      inviter_nickname: string;
+      status: string;
+      expires_at: string;
+    }[]
+  >('/rooms/invites');
+  return res.map((i) => ({
+    id: String(i.invite_id),
+    roomId: String(i.room_id),
+    roomName: i.room_name,
+    inviterNickname: i.inviter_nickname,
+    expiresAt: i.expires_at,
+  }));
+}
+
+// join 실패 사유를 사용자 문구로 변환
+export function joinErrorMessage(code: string | undefined): string {
+  switch (code) {
+    case 'ROOM_INVALID_PASSWORD':
+      return '비밀번호가 올바르지 않습니다';
+    case 'ROOM_PASSWORD_REQUIRED':
+      return '비밀번호를 입력해주세요';
+    case 'ROOM_FULL':
+      return `방이 가득 찼습니다 (최대 ${MAX_ROOM_PARTICIPANTS}명)`;
+    default:
+      return '방에 입장하지 못했습니다';
+  }
 }

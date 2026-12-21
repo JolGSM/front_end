@@ -1,0 +1,8 @@
+# ai_dp(develop-2) detection-ai가 쓰는 라이브러리 + 헬퍼 서버용
+# GPU가 없으면 CPU용 torch로 충분함: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+fastapi>=0.115
+uvicorn>=0.30
+httpx>=0.27
+ultralytics>=8.3
+opencv-python>=4.10
+numpy>=1.26

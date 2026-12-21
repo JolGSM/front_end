@@ -1,9 +1,12 @@
 // 학습 세션 시작 전 준비 화면: 활동 선택 + 기기 상태 확인
-// ⚠️ "캘린더 일정에서 활동 선택" 목록은 calendar-service 오늘 일정과 연결해야 하고,
-// "웹 차단 목록 활성화" 문구는 block-service 연동이 필요해서 지금은 하드코딩 — 나중에 요청 오면 실제 데이터로 교체
+// "캘린더 일정에서 활동 선택" 목록은 calendar-service 오늘 일정(app/session/page.tsx에서 조회)
+// 웹 차단 항목은 block-service(GET /block-rules)의 활성 규칙 개수, 감지 AI 항목은 로컬 감지 헬퍼 실행 여부를 표시
 // 카메라 미리보기/정상 배지만 useCameraDetection의 실제 값을 그대로 씀
 
+'use client';
+import { useEffect, useState } from 'react';
 import { VideoRefCallback } from '@/hooks/useCameraDetection';
+import { fetchBlockRules } from '@/lib/api/blockRules';
 
 export interface ActivityOption {
   id: string;
@@ -12,14 +15,6 @@ export interface ActivityOption {
   targetDurationLabel: string; // "목표 1시간 30분"
 }
 
-// ⚠️ calendar-service 오늘 일정 연동 전까지 쓰는 고정 목록
-export const MOCK_ACTIVITY_OPTIONS: ActivityOption[] = [
-  { id: '1', title: '물리 역학', timeRangeLabel: '14:00 - 15:30', targetDurationLabel: '목표 1시간 30분' },
-  { id: '2', title: '화학 유기', timeRangeLabel: '16:00 - 17:00', targetDurationLabel: '목표 1시간' },
-];
-
-// ⚠️ AI-CV(얼굴/조명 인식), block-service(웹 차단 목록) 연동 전까지 쓰는 고정 체크리스트
-const DEVICE_CHECKLIST = ['얼굴이 정상적으로 인식됨', '조명이 충분함', '웹 차단 목록 활성화됨 (3개 사이트)'];
 
 interface Props {
   activities: ActivityOption[];
@@ -28,6 +23,7 @@ interface Props {
   videoRef: VideoRefCallback;
   isCameraOn: boolean;
   cameraError: string | null;
+  detectorAvailable: boolean | null; // 로컬 감지 헬퍼 실행 여부 (null = 확인 중)
   onStart: () => void;
 }
 
@@ -38,8 +34,38 @@ export function SessionPrepare({
   videoRef,
   isCameraOn,
   cameraError,
+  detectorAvailable,
   onStart,
 }: Props) {
+  const [activeBlockCount, setActiveBlockCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    fetchBlockRules()
+      .then((rules) => setActiveBlockCount(rules.filter((r) => r.isActive).length))
+      .catch(() => {});
+  }, []);
+
+  const checklist: { label: string; ok: boolean }[] = [
+    {
+      label:
+        detectorAvailable === null
+          ? '졸음·딴짓 감지 AI 확인 중'
+          : detectorAvailable
+            ? '졸음·딴짓 감지 AI 연결됨'
+            : '감지 AI 꺼짐 (감지 없이 진행)',
+      ok: detectorAvailable === true,
+    },
+    {
+      label:
+        activeBlockCount === null
+          ? '웹 차단 목록 확인 중'
+          : activeBlockCount > 0
+            ? `웹 차단 목록 활성화됨 (${activeBlockCount}개 사이트)`
+            : '활성화된 웹 차단 목록 없음',
+      ok: (activeBlockCount ?? 0) > 0,
+    },
+  ];
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-white px-4 py-12 dark:bg-gray-950">
       <div className="w-full max-w-lg">
@@ -51,6 +77,9 @@ export function SessionPrepare({
         <div className="mb-4 rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
           <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">캘린더 일정에서 활동 선택</p>
           <div className="flex flex-col gap-2">
+            {activities.length === 0 && (
+              <p className="text-sm text-gray-400">오늘 일정이 없습니다 — 자유 학습으로 시작합니다</p>
+            )}
             {activities.map((activity) => {
               const isSelected = activity.id === selectedActivityId;
               return (
@@ -107,12 +136,18 @@ export function SessionPrepare({
             </div>
 
             <ul className="flex flex-1 flex-col justify-center gap-2">
-              {DEVICE_CHECKLIST.map((item) => (
-                <li key={item} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
-                    ✓
+              {checklist.map((item) => (
+                <li key={item.label} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                  <span
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] ${
+                      item.ok
+                        ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400'
+                        : 'bg-gray-200 text-gray-400 dark:bg-gray-700 dark:text-gray-500'
+                    }`}
+                  >
+                    {item.ok ? '✓' : '–'}
                   </span>
-                  {item}
+                  {item.label}
                 </li>
               ))}
             </ul>

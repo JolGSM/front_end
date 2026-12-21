@@ -1,38 +1,50 @@
 // 세션 종료 후 요약 화면
-// ⚠️ totalTimeLabel(총 세션 시간)만 실제 값이고, 나머지 통계·AI 피드백은 정적 목업.
-// GET /ai/cv/sessions/{id}/summary, /ai/llm/feedback/session/{id}는 URL만 문서에 있고 응답 필드명이 없어서 연동을 보류함
+// 실제 공부 시간 = 세션 종료 응답(3.4), 졸음/딴짓 = 세션 CV 통계(4.2), AI 피드백 = 세션 피드백(5.2)
+// 집중률은 (공부 시간 - 졸음/딴짓 시간) / 공부 시간으로 프론트에서 계산
 
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/common/Logo';
+import { formatElapsedTime } from '@/lib/utils/date';
+import { CvSummary } from '@/lib/api/cv';
+import { SessionFeedbackContent } from '@/lib/api/feedback';
 
 interface Props {
   title: string;
   totalTimeLabel: string;
+  studySeconds: number | null;
+  cvSummary: CvSummary | null;
+  feedback: SessionFeedbackContent | null;
 }
 
-const MOCK_ACTIVE_TIME = '1:18:05';
-const MOCK_FOCUS_RATE = '85%';
+function formatSeconds(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = Math.round(seconds % 60);
+  return m > 0 ? `총 ${m}분 ${s}초` : `총 ${s}초`;
+}
 
-const MOCK_DETECTIONS = [
-  { label: '졸음 감지', count: 3, duration: '총 4분 12초', tone: 'bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400' },
-  { label: '딴짓 감지', count: 5, duration: '총 6분 48초', tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400' },
-  { label: '일시정지', count: 2, duration: '총 3분 13초', tone: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400' },
-];
-
-const MOCK_TIMELINE = [
-  { color: 'bg-emerald-400', widthPercent: 22 },
-  { color: 'bg-red-400', widthPercent: 4 },
-  { color: 'bg-emerald-400', widthPercent: 22 },
-  { color: 'bg-amber-400', widthPercent: 4 },
-  { color: 'bg-emerald-400', widthPercent: 22 },
-  { color: 'bg-blue-400', widthPercent: 3 },
-  { color: 'bg-emerald-400', widthPercent: 23 },
-];
-
-export function SessionSummary({ title, totalTimeLabel }: Props) {
+export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary, feedback }: Props) {
   const router = useRouter();
+
+  const lostSeconds = cvSummary ? cvSummary.totalDrowsySeconds + cvSummary.totalDistractionSeconds : 0;
+  const focusRate =
+    studySeconds && cvSummary ? Math.max(0, Math.round(((studySeconds - lostSeconds) / studySeconds) * 100)) : null;
+
+  const detections = [
+    {
+      label: '졸음 감지',
+      count: cvSummary ? `${cvSummary.drowsyCount}회` : '-',
+      duration: cvSummary ? formatSeconds(cvSummary.totalDrowsySeconds) : '-',
+      tone: 'bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400',
+    },
+    {
+      label: '딴짓 감지',
+      count: cvSummary ? `${cvSummary.distractionCount}회` : '-',
+      duration: cvSummary ? formatSeconds(cvSummary.totalDistractionSeconds) : '-',
+      tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400',
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-white p-8 dark:bg-gray-950">
@@ -62,19 +74,21 @@ export function SessionSummary({ title, totalTimeLabel }: Props) {
               </div>
               <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
                 <p className="mb-1 text-sm text-gray-500">실제 공부 시간</p>
-                <p className="text-2xl font-bold text-emerald-500">{MOCK_ACTIVE_TIME}</p>
+                <p className="text-2xl font-bold text-emerald-500">
+                  {studySeconds !== null ? formatElapsedTime(studySeconds) : '-'}
+                </p>
               </div>
               <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
                 <p className="mb-1 text-sm text-gray-500">집중률</p>
-                <p className="text-2xl font-bold text-emerald-500">{MOCK_FOCUS_RATE}</p>
+                <p className="text-2xl font-bold text-emerald-500">{focusRate !== null ? `${focusRate}%` : '-'}</p>
               </div>
             </div>
 
-            <div className="mb-4 grid grid-cols-3 gap-4">
-              {MOCK_DETECTIONS.map((d) => (
+            <div className="mb-4 grid grid-cols-2 gap-4">
+              {detections.map((d) => (
                 <div key={d.label} className={`rounded-2xl p-4 ${d.tone}`}>
                   <p className="mb-1 text-sm">{d.label}</p>
-                  <p className="text-xl font-bold">{d.count}회</p>
+                  <p className="text-xl font-bold">{d.count}</p>
                   <p className="text-xs opacity-70">{d.duration}</p>
                 </div>
               ))}
@@ -82,17 +96,8 @@ export function SessionSummary({ title, totalTimeLabel }: Props) {
 
             <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
               <p className="mb-3 text-sm font-medium text-gray-600 dark:text-gray-300">집중 타임라인</p>
-              <div className="flex h-3 overflow-hidden rounded-full">
-                {MOCK_TIMELINE.map((seg, i) => (
-                  <div key={i} className={seg.color} style={{ width: `${seg.widthPercent}%` }} />
-                ))}
-              </div>
-              <div className="mt-2 flex justify-between text-xs text-gray-400">
-                <span>09:00</span>
-                <span>09:30</span>
-                <span>10:00</span>
-                <span>10:32</span>
-              </div>
+              <div className="flex h-3 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700" />
+              <p className="mt-2 text-xs text-gray-400">타임라인 데이터가 없습니다</p>
               <div className="mt-3 flex gap-4 text-xs text-gray-500">
                 <span className="flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full bg-emerald-400" />집중
@@ -115,21 +120,19 @@ export function SessionSummary({ title, totalTimeLabel }: Props) {
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
               <h3 className="font-bold dark:text-gray-100">AI 세션 피드백</h3>
             </div>
-            <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">
-              이번 세션은 <span className="font-medium text-emerald-600 dark:text-emerald-400">{MOCK_FOCUS_RATE} 집중률</span>을 기록했습니다.
-            </p>
-            <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">
-              <span className="font-semibold text-gray-800 dark:text-gray-100">강점:</span> 초반 30분간 높은 집중력을 유지했습니다. 어려운
-              개념에 도전할 때 이 시간대를 활용하세요.
-            </p>
-            <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">
-              <span className="font-semibold text-gray-800 dark:text-gray-100">개선점:</span> 50분 경과 후 졸음이 집중됐습니다. 45분
-              간격으로 5분 휴식을 취하면 집중 유지에 효과적입니다.
-            </p>
-            <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
-              <span className="font-semibold text-gray-800 dark:text-gray-100">제안:</span> 다음 세션에서는 포모도로 기법(25분 집중 + 5분
-              휴식)을 시도해보세요.
-            </p>
+            {feedback ? (
+              <>
+                <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">{feedback.summary}</p>
+                <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">
+                  <span className="font-semibold text-gray-800 dark:text-gray-100">분석:</span> {feedback.analysis}
+                </p>
+                <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
+                  <span className="font-semibold text-gray-800 dark:text-gray-100">제안:</span> {feedback.advice}
+                </p>
+              </>
+            ) : (
+              <p className="mb-4 text-sm text-gray-400">아직 AI 피드백이 없습니다.</p>
+            )}
             <p className="mb-4 border-t border-gray-200 pt-3 text-xs text-gray-400 dark:border-gray-700">
               분석 기반: MediaPipe Face Mesh · EAR/Head Pose
             </p>

@@ -1,6 +1,7 @@
-// 스터디룸 실시간 채팅 + 입장/퇴장 WebSocket 훅 (room-service)
-// 문서 6~7절 기준: 메시지 봉투는 { type, ... } 형태이고, gateway가 아니라 room-service에 직접(/ws/rooms/) 연결됨.
-// 인증은 access_token을 쿼리 파라미터로 전달 (WebSocket은 Authorization 헤더를 못 씀).
+// 스터디룸 실시간 채팅 + 입장/퇴장 WebSocket 훅 — back_end/room-service/app/routers/websocket.py
+// URL: ws://host/rooms/{room_id}/ws?token={access_token} (WebSocket은 Authorization 헤더를 못 써서 쿼리로 전달)
+// 백엔드는 토큰 오류/없는 방(1008)·정원 초과(4003)일 때 accept() 전에 close하므로, 브라우저엔 close code가 오지 않고
+// 핸드셰이크 자체가 실패함(403) → "열리기 전에 닫힘"을 연결 거부로 처리
 
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,71 +13,101 @@ interface UseRoomSocketOptions {
   self: Participant;
 }
 
-// ⚠️ nginx는 /ws/rooms/를 room-service로 직접 프록시하고 gateway(NEXT_PUBLIC_API_URL)와는 별개 경로임.
-// 전용 NEXT_PUBLIC_WS_URL이 있으면 그걸 쓰고, 없으면 로컬 개발 편의상 API_URL에서 유추함.
-function getSocketUrl(roomId: string): string | null {
-  const wsBase = process.env.NEXT_PUBLIC_WS_URL ?? process.env.NEXT_PUBLIC_API_URL?.replace(/^http/, 'ws');
-  if (!wsBase) return null;
+export type RoomSocketError = 'connect_failed' | 'room_deleted' | null;
 
-  const token = getAccessToken();
+// gateway(back_end/gateway)는 HTTP만 프록시하고 WebSocket은 중계하지 않음 → room-service(기본 :8007)에 직접 연결
+// NEXT_PUBLIC_WS_URL이 없으면 현재 페이지 호스트의 8007 포트로 연결
+export function getSocketUrl(roomId: string, token: string | null): string | null {
   if (!token) return null;
-
-  return `${wsBase}/rooms/${roomId}/ws?token=${token}`;
+  let wsBase = process.env.NEXT_PUBLIC_WS_URL;
+  if (!wsBase) {
+    if (typeof window === 'undefined' || !window.location?.hostname) return null;
+    const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    wsBase = `${protocol}://${window.location.hostname}:8007`;
+  }
+  return `${wsBase.replace(/\/$/, '')}/rooms/${roomId}/ws?token=${encodeURIComponent(token)}`;
 }
 
 export function useRoomSocket({ roomId, self }: UseRoomSocketOptions) {
   const socketRef = useRef<WebSocket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
+  const [error, setError] = useState<RoomSocketError>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [participants, setParticipants] = useState<Participant[]>([self]);
+  const [participants, setParticipants] = useState<Participant[]>([]);
+  // onmessage 핸들러는 연결 시점에 한 번 만들어지므로, 닉네임 보정용 참가자 목록은 ref로 최신값을 읽음
+  const participantsRef = useRef<Participant[]>([]);
+  const selfRef = useRef(self);
 
   useEffect(() => {
-    const url = getSocketUrl(roomId);
+    participantsRef.current = participants;
+  }, [participants]);
+
+  useEffect(() => {
+    selfRef.current = self;
+  }, [self]);
+
+  useEffect(() => {
+    const url = getSocketUrl(roomId, getAccessToken());
     if (!url) return; // 백엔드 주소 또는 로그인 토큰 미설정 — 연결 시도 안 함
 
     let socket: WebSocket;
     try {
       socket = new WebSocket(url);
     } catch {
-      return; // 잘못된 주소로 소켓 생성 자체가 실패한 경우 조용히 스킵
+      return;
     }
     socketRef.current = socket;
 
-    socket.onopen = () => setIsConnected(true);
-    socket.onclose = () => setIsConnected(false);
+    let opened = false;
+    socket.onopen = () => {
+      opened = true;
+      setIsConnected(true);
+      setError(null);
+    };
+    socket.onclose = () => {
+      setIsConnected(false);
+      if (!opened) setError('connect_failed');
+    };
 
     socket.onmessage = (event) => {
-      const data = JSON.parse(event.data);
+      let data;
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+      const userId = data.user_id != null ? String(data.user_id) : '';
 
       switch (data.type) {
-        case 'chat:receive':
+        case 'chat:receive': {
+          const known = [selfRef.current, ...participantsRef.current].find((p) => p.id === userId);
           setMessages((prev) => [
             ...prev,
             {
-              id: `${data.user_id}-${Date.now()}`,
-              userId: data.user_id,
-              // 서버가 nickname을 안 내려주므로, 이미 알고 있는 참가자 목록에서 찾아서 보정
-              nickname: participants.find((p) => p.id === data.user_id)?.nickname ?? data.user_id,
+              id: `${userId}-${Date.now()}-${prev.length}`,
+              userId,
+              nickname: known?.nickname || `사용자 ${userId}`,
               message: data.content,
               sentAt: new Date().toISOString(),
             },
           ]);
           break;
+        }
         case 'room:user_joined':
           setParticipants((prev) =>
-            prev.some((p) => p.id === data.user_id)
-              ? prev
-              : [...prev, { id: data.user_id, nickname: data.nickname, isSelf: false }]
+            prev.some((p) => p.id === userId) ? prev : [...prev, { id: userId, nickname: data.nickname, isSelf: false }]
           );
           break;
         case 'room:user_left':
-          setParticipants((prev) => prev.filter((p) => p.id !== data.user_id));
+          setParticipants((prev) => prev.filter((p) => p.id !== userId));
+          break;
+        case 'room:deleted':
+          setError('room_deleted');
           break;
       }
     };
 
     return () => socket.close();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId]);
 
   const sendMessage = useCallback((message: string) => {
@@ -84,5 +115,5 @@ export function useRoomSocket({ roomId, self }: UseRoomSocketOptions) {
     socketRef.current.send(JSON.stringify({ type: 'chat:send', content: message }));
   }, []);
 
-  return { isConnected, messages, participants, sendMessage };
+  return { isConnected, error, messages, participants, sendMessage };
 }

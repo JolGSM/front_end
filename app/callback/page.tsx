@@ -8,19 +8,16 @@ import { completeOAuthLogin } from '@/lib/api/auth';
 function CallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [error, setError] = useState<string | null>(null);
+  const code = searchParams.get('code');
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const error = code ? loginError : '인증 코드가 없습니다.';
 
   useEffect(() => {
-    const code = searchParams.get('code');
-    if (!code) {
-      setError('인증 코드가 없습니다.');
-      return;
-    }
-
+    if (!code) return;
     completeOAuthLogin(code)
       .then(() => router.replace('/dashboard'))
-      .catch(() => setError('로그인에 실패했습니다. 다시 시도해주세요.'));
-  }, [searchParams, router]);
+      .catch(() => setLoginError('로그인에 실패했습니다. 다시 시도해주세요.'));
+  }, [code, router]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-white dark:bg-gray-950">

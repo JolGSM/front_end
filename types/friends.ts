@@ -3,11 +3,14 @@
 export interface FriendSearchResult {
   id: string;
   nickname: string;
-  email: string;
+  profileImageUrl: string | null;
+  isFriend: boolean;
 }
 
 export interface FriendRequest {
   id: string;
+  requesterId: string;
   nickname: string;
+  profileImageUrl: string | null;
   requestedAgoLabel: string; // "3시간 전 요청"
 }

@@ -1,16 +1,16 @@
-// 프로필(user-service) 도메인 API
-// ⚠️ 문서(8절)에 URL만 있고 요청/응답 필드명은 없어서, 프론트 도메인 타입과 최대한 비슷한 snake_case로 추정함.
-// 특히 visibility는 프론트가 한글 라벨('전체 공개' 등)을 쓰는데 백엔드는 영문 enum일 가능성이 높아 변환 테이블을 둠.
+// 프로필/사용자 검색 API — back_end/user-service/app/routers/users.py
+// ⚠️ 백엔드 프로필엔 email/공개 범위(visibility)가 없음 — email은 빈 문자열, visibility는 기본값으로 채우고 서버에 보내지 않음
 
-import { apiClient } from './client';
+import { apiClient, withQuery } from './client';
 import { ProfileEditInput, ProfileVisibility } from '@/types/profile';
+import { FriendSearchResult } from '@/types/friends';
+import { fetchStreak } from './dashboard';
 
 interface UserProfileResponse {
-  id: string;
+  user_id: number;
   nickname: string;
-  email: string;
-  bio?: string;
-  visibility?: string; // "public" | "friends" | "private" 로 추정
+  profile_image_url: string | null;
+  status_message: string | null;
 }
 
 export interface Profile {
@@ -18,62 +18,70 @@ export interface Profile {
   name: string;
   email: string;
   bio: string;
+  profileImageUrl: string | null;
   visibility: ProfileVisibility;
 }
 
-const VISIBILITY_TO_BACKEND: Record<ProfileVisibility, string> = {
-  '전체 공개': 'public',
-  친구만: 'friends',
-  비공개: 'private',
-};
-
-const VISIBILITY_FROM_BACKEND: Record<string, ProfileVisibility> = {
-  public: '전체 공개',
-  friends: '친구만',
-  private: '비공개',
-};
+export interface OtherUserProfile {
+  id: string;
+  nickname: string;
+  profileImageUrl: string | null;
+  statusMessage: string;
+  isFriend: boolean;
+}
 
 function toProfile(res: UserProfileResponse): Profile {
   return {
-    id: res.id,
+    id: String(res.user_id),
     name: res.nickname,
-    email: res.email,
-    bio: res.bio ?? '',
-    visibility: (res.visibility && VISIBILITY_FROM_BACKEND[res.visibility]) || '전체 공개',
+    email: '',
+    bio: res.status_message ?? '',
+    profileImageUrl: res.profile_image_url,
+    visibility: '전체 공개',
   };
 }
 
+// 12.1 내 프로필 조회
 export async function fetchMyProfile(): Promise<Profile> {
-  const res = await apiClient<UserProfileResponse>('/users/me');
-  return toProfile(res);
+  return toProfile(await apiClient<UserProfileResponse>('/users/me'));
 }
 
+// 12.2 내 프로필 수정 (수정할 필드만)
 export async function updateMyProfile(input: ProfileEditInput): Promise<Profile> {
   const res = await apiClient<UserProfileResponse>('/users/me', {
     method: 'PATCH',
-    body: JSON.stringify({
-      nickname: input.nickname,
-      bio: input.bio,
-      visibility: VISIBILITY_TO_BACKEND[input.visibility],
-    }),
+    body: JSON.stringify({ nickname: input.nickname, status_message: input.bio }),
   });
   return toProfile(res);
 }
 
-export interface UserSearchResult {
-  id: string;
-  nickname: string;
-  email: string;
+// 12.3 다른 사용자 프로필 조회
+export async function fetchUserProfile(userId: string): Promise<OtherUserProfile> {
+  const res = await apiClient<UserProfileResponse & { is_friend: boolean }>(`/users/${userId}`);
+  return {
+    id: String(res.user_id),
+    nickname: res.nickname,
+    profileImageUrl: res.profile_image_url,
+    statusMessage: res.status_message ?? '',
+    isFriend: res.is_friend,
+  };
 }
 
-export async function searchUsersByNickname(nickname: string): Promise<UserSearchResult[]> {
+// 12.4 사용자 검색 (부분 일치, 최대 20건)
+export async function searchUsersByNickname(nickname: string): Promise<FriendSearchResult[]> {
   if (!nickname.trim()) return [];
-  const res = await apiClient<UserSearchResult[]>(`/users/search?nickname=${encodeURIComponent(nickname)}`);
-  return res;
+  const res = await apiClient<
+    { user_id: number; nickname: string; profile_image_url: string | null; is_friend: boolean }[]
+  >(withQuery('/users/search', { nickname: nickname.trim() }));
+  return res.map((u) => ({
+    id: String(u.user_id),
+    nickname: u.nickname,
+    profileImageUrl: u.profile_image_url,
+    isFriend: u.is_friend,
+  }));
 }
 
-// GET /streaks 응답 필드명도 문서에 없어 추정 (current_streak)
+// 11.1 스트릭 중 현재 연속일만 필요한 화면용 단축 함수
 export async function fetchStreakDays(): Promise<number> {
-  const res = await apiClient<{ current_streak: number }>('/streaks');
-  return res.current_streak;
+  return (await fetchStreak()).currentStreak;
 }

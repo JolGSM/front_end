@@ -1,5 +1,5 @@
 /*통계: 활동별 통계 / 패턴 분석 두 화면을 화살표로 넘겨보는 페이지*/
-// ⚠️ 두 화면 모두 lib/mock/stats.mock.ts의 임의 값 사용 중 — 백엔드(dashboard-service, execution-service) 연동 전까지
+// /dashboard/activity-stats·/dashboard/pattern·/dashboard/weekly-report·/ai/cv/users/{id}/summary에 연동됨
 
 'use client';
 import { useState } from 'react';
