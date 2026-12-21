@@ -28,6 +28,7 @@ export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
   const [screenShares, setScreenShares] = useState<ScreenShare[]>([]);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const callRef = useRef<DailyCall | null>(null);
+  const lastErrorRef = useRef<string>('');
   // 카메라 트랙이 늦게 와도(권한 허용 직후) 재접속하지 않도록, 접속은 enabled가 켜질 때 한 번만 하고
   // 트랙은 id만 키로 삼음 (카메라 허용 → stream 세팅까지 짧은 간격에 한 번 더 재접속될 수 있음)
   const trackId = videoTrack?.id ?? null;
@@ -83,8 +84,16 @@ export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
           if (t === 'screen-share-error') alert(`화면 공유 실패: ${e?.errorMsg ?? '권한이 없거나 브라우저가 막았어요'}`);
           else console.warn('[daily] nonfatal-error', e);
         })
-        .on('error', (e) => console.error('[daily] error', e));
-      call.join({ url: roomUrl, token }).catch(() => {}); // 실패해도 채팅/기존 화면은 그대로 동작
+        .on('error', (e) => {
+          lastErrorRef.current = `${e?.error?.type ?? ''} ${e?.errorMsg ?? ''}`.trim() || JSON.stringify(e);
+          console.error('[daily] error', e);
+        });
+      lastErrorRef.current = '';
+      // 실패해도 채팅/기존 화면은 그대로 동작 — 원인은 화면 공유를 눌렀을 때 알려줌
+      call.join({ url: roomUrl, token }).catch((e) => {
+        lastErrorRef.current = `join: ${e?.errorMsg ?? e?.message ?? JSON.stringify(e)}`;
+        console.error('[daily] join failed', e);
+      });
     });
 
     return () => {
@@ -111,7 +120,7 @@ export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
     }
     const state = call.meetingState();
     if (state !== 'joined-meeting') {
-      alert(`화상 통화 연결 상태: ${state} — 연결이 끝난 뒤 다시 시도해 주세요.`);
+      alert(`화상 통화 연결 상태: ${state}\n원인: ${lastErrorRef.current || '알 수 없음'}`);
       return;
     }
     if (call.participants().local?.screen) {
