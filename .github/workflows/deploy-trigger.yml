@@ -1,0 +1,65 @@
+name: Deploy trigger
+
+# main 에 push 되면 (1) 빌드가 되는지 확인하고 (2) back_end 레포의 "Deploy" 워크플로우를
+# 실행시켜 학교 서버(GSM SV)에 반영한다. 실제 배포는 back_end 레포의 deploy.yml 이 한다.
+#
+# 필요한 GitHub Secret (이 레포: Settings > Secrets and variables > Actions):
+#   BACKEND_DEPLOY_TOKEN
+#     fine-grained personal access token.
+#     - Repository access: JolGSM/back_end 한 곳만
+#     - Permissions: Actions = Read and write  (다른 권한은 주지 않는다)
+#     만료일을 짧게(예: 90일) 두고, 만료되면 다시 발급해서 교체한다.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-trigger
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+  trigger-deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: back_end Deploy 워크플로우 실행
+        env:
+          TOKEN: ${{ secrets.BACKEND_DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ]; then echo "::error::Secret BACKEND_DEPLOY_TOKEN 이 비어 있습니다"; exit 1; fi
+          code=$(curl -sS -o /tmp/resp.txt -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/JolGSM/back_end/actions/workflows/deploy.yml/dispatches \
+            -d '{"ref":"main"}')
+          if [ "$code" != "204" ]; then
+            echo "::error::배포 트리거 실패 (HTTP $code)"; cat /tmp/resp.txt; exit 1
+          fi
+          echo "back_end Deploy 워크플로우를 실행했습니다. 진행 상황은 back_end 레포 Actions 탭에서 확인하세요."
