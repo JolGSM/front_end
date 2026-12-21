@@ -86,7 +86,7 @@ export function useRoomSocket({ roomId, self }: UseRoomSocketOptions) {
             {
               id: `${userId}-${Date.now()}-${prev.length}`,
               userId,
-              nickname: known?.nickname || `사용자 ${userId}`,
+              nickname: known?.nickname ?? '', // 모르면 비워 둠 — room-context가 /users/{id}로 이름을 찾아 채움
               message: data.content,
               sentAt: new Date().toISOString(),
             },
@@ -110,10 +110,20 @@ export function useRoomSocket({ roomId, self }: UseRoomSocketOptions) {
     return () => socket.close();
   }, [roomId]);
 
+  // 백엔드는 "내가 들어온 뒤에 입장한 사람"만 room:user_joined로 알려 줌 —
+  // 먼저 들어와 있던 사람은 room-context가 방 목록 API로 받아서 여기 합침
+  const mergeParticipants = useCallback((list: Participant[]) => {
+    setParticipants((prev) => {
+      const ids = new Set(prev.map((p) => p.id));
+      const added = list.filter((p) => !ids.has(p.id));
+      return added.length ? [...prev, ...added] : prev;
+    });
+  }, []);
+
   const sendMessage = useCallback((message: string) => {
     if (socketRef.current?.readyState !== WebSocket.OPEN) return;
     socketRef.current.send(JSON.stringify({ type: 'chat:send', content: message }));
   }, []);
 
-  return { isConnected, error, messages, participants, sendMessage };
+  return { isConnected, error, messages, participants, sendMessage, mergeParticipants };
 }

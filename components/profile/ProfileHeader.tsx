@@ -18,7 +18,7 @@ export function ProfileHeader({ name, email, bio, streakDays, onEditClick }: Pro
         <div>
           <p className="text-xl font-bold dark:text-gray-100">{name}</p>
           <p className="text-sm text-gray-400">
-            {email} · <span className="text-amber-500">🔥 {streakDays}일 연속</span>
+            {email && `${email} · `}<span className="text-amber-500">🔥 {streakDays}일 연속</span>
           </p>
           {bio && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{bio}</p>}
         </div>

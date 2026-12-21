@@ -3,14 +3,14 @@
 // (다른 채널로 이동할 때 실제로 그런 일이 있었음) URL만 보고 항상 같은 값을 읽을 수 있어서 더 확실함
 
 'use client';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCameraDetection, VideoRefCallback } from '@/hooks/useCameraDetection';
 import { RoomSocketError, useRoomSocket } from '@/hooks/useRoomSocket';
 import { ChatMessage, Participant } from '@/types/room';
 import { getRoomIconOverride } from '@/lib/utils/room-icon';
-import { fetchMyProfile } from '@/lib/api/users';
-import { fetchRoom, fetchRoomMessages, joinRoom, sendRoomInvite } from '@/lib/api/rooms';
+import { fetchMyProfile, fetchUserProfile } from '@/lib/api/users';
+import { fetchRoom, fetchRoomMessages, fetchRooms, joinRoom, sendRoomInvite } from '@/lib/api/rooms';
 import { takePendingInvites } from '@/lib/utils/pending-invites';
 
 type CameraPermissionState = 'pending' | 'granted' | 'skipped';
@@ -80,7 +80,19 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     sendMessage,
     error: socketError,
     isConnected,
+    mergeParticipants,
   } = useRoomSocket({ roomId, self });
+
+  // 내가 들어오기 전부터 방에 있던 사람 — 방 목록 API의 participants_preview(실시간 접속자, 최대 5명)로 채움
+  useEffect(() => {
+    if (!isConnected) return;
+    fetchRooms()
+      .then((rooms) => {
+        const current = rooms.find((r) => r.id === roomId);
+        mergeParticipants((current?.previewParticipants ?? []).map((p) => ({ ...p, isSelf: false })));
+      })
+      .catch(() => {});
+  }, [isConnected, roomId, mergeParticipants]);
 
   // 방을 만들 때 고른 친구 초대 — WS 접속이 확인된 뒤에 보내야 백엔드가 받아줌
   useEffect(() => {
@@ -93,10 +105,29 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     });
   }, [isConnected, roomId]);
   const participants = [self, ...livePeers.filter((p) => p.id !== self.id)];
-  // 채팅 내역(9.4) 응답엔 nickname이 없어서 아는 참가자 목록으로 보정
+
+  // 채팅 보낸 사람 이름: 채팅 내역·실시간 채팅 모두 백엔드가 user_id만 주므로
+  // ① 지금 방에 있는 참가자 → ② 없으면(이미 나간 사람 등) GET /users/{id}로 조회해서 기억
+  const [fetchedNicknames, setFetchedNicknames] = useState<Record<string, string>>({});
+  const requestedIdsRef = useRef(new Set<string>());
   const nicknameOf = (userId: string) =>
-    participants.find((p) => p.id === userId)?.nickname || `사용자 ${userId}`;
-  const messages = [...history.map((m) => ({ ...m, nickname: m.nickname || nicknameOf(m.userId) })), ...liveMessages];
+    participants.find((p) => p.id === userId)?.nickname || fetchedNicknames[userId] || '';
+  const rawMessages = [...history, ...liveMessages];
+  const unknownIds = [...new Set(rawMessages.map((m) => m.userId))].filter((id) => id && !nicknameOf(id));
+  const unknownKey = unknownIds.join(',');
+
+  useEffect(() => {
+    if (!unknownKey) return;
+    for (const id of unknownKey.split(',')) {
+      if (requestedIdsRef.current.has(id)) continue;
+      requestedIdsRef.current.add(id);
+      fetchUserProfile(id)
+        .then((user) => setFetchedNicknames((prev) => ({ ...prev, [id]: user.nickname })))
+        .catch(() => setFetchedNicknames((prev) => ({ ...prev, [id]: `사용자 ${id}` })));
+    }
+  }, [unknownKey]);
+
+  const messages = rawMessages.map((m) => ({ ...m, nickname: nicknameOf(m.userId) || m.nickname || '…' }));
 
   const toggleFocusMode = () => {
     router.push(isFocusMode ? pathname : `${pathname}?focus=1`);
