@@ -5,6 +5,8 @@ interface Props {
   participantCount: number;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  isScreenSharing: boolean;
+  onToggleScreenShare: () => void;
   onLeave: () => void;
 }
 
@@ -13,6 +15,8 @@ export function RoomHeader({
   participantCount,
   isFullscreen,
   onToggleFullscreen,
+  isScreenSharing,
+  onToggleScreenShare,
   onLeave,
 }: Props) {
   return (
@@ -30,10 +34,14 @@ export function RoomHeader({
           {isFullscreen ? '창 화면' : '전체 화면'}
         </button>
         <button
-          onClick={() => console.log('화면 공유')}
-          className="min-h-11 whitespace-nowrap rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+          onClick={onToggleScreenShare}
+          className={`min-h-11 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-medium ${
+            isScreenSharing
+              ? 'border-blue-500 bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-500/10 dark:text-blue-400'
+              : 'border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800'
+          }`}
         >
-          화면 공유
+          {isScreenSharing ? '공유 중지' : '화면 공유'}
         </button>
         <button
           onClick={onLeave}

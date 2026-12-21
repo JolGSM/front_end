@@ -6,7 +6,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCameraDetection, VideoRefCallback } from '@/hooks/useCameraDetection';
-import { useDailyCall } from '@/hooks/useDailyCall';
+import { ScreenShare, useDailyCall } from '@/hooks/useDailyCall';
 import { RoomSocketError, useRoomSocket } from '@/hooks/useRoomSocket';
 import { ChatMessage, Participant } from '@/types/room';
 import { getRoomIconOverride } from '@/lib/utils/room-icon';
@@ -27,6 +27,9 @@ interface RoomContextValue {
   socketError: RoomSocketError;
   videoRef: VideoRefCallback;
   remoteStreams: Record<string, MediaStream>;
+  screenShares: ScreenShare[];
+  isScreenSharing: boolean;
+  toggleScreenShare: () => void;
   isCameraOn: boolean;
   isFocusMode: boolean;
   toggleFocusMode: () => void;
@@ -80,7 +83,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   }, [roomId]);
 
   // 카메라 허용/건너뛰기를 고른 뒤에 접속 — 그 전에 들어가면 내 영상 없이 입장해버림
-  const remoteStreams = useDailyCall({
+  const { remoteStreams, screenShares, isScreenSharing, toggleScreenShare } = useDailyCall({
     roomUrl: joinInfo?.roomUrl ?? null,
     token: joinInfo?.token ?? null,
     enabled: cameraPermission !== 'pending',
@@ -157,6 +160,9 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     socketError,
     videoRef,
     remoteStreams,
+    screenShares,
+    isScreenSharing,
+    toggleScreenShare,
     isCameraOn,
     isFocusMode,
     toggleFocusMode,
