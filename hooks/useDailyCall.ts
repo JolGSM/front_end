@@ -77,7 +77,13 @@ export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
         .on('participant-updated', sync)
         .on('participant-left', sync)
         .on('local-screen-share-started', sync)
-        .on('local-screen-share-stopped', sync);
+        .on('local-screen-share-stopped', sync)
+        .on('nonfatal-error', (e) => {
+          const t = e?.type;
+          if (t === 'screen-share-error') alert(`화면 공유 실패: ${e?.errorMsg ?? '권한이 없거나 브라우저가 막았어요'}`);
+          else console.warn('[daily] nonfatal-error', e);
+        })
+        .on('error', (e) => console.error('[daily] error', e));
       call.join({ url: roomUrl, token }).catch(() => {}); // 실패해도 채팅/기존 화면은 그대로 동작
     });
 
@@ -99,9 +105,25 @@ export function useDailyCall({ roomUrl, token, enabled, videoTrack }: Options) {
   // 화면 공유 시작/중지 — 브라우저 선택 창에서 취소하면 조용히 무시
   const toggleScreenShare = useCallback(() => {
     const call = callRef.current;
-    if (!call) return;
-    if (call.participants().local?.screen) call.stopScreenShare();
-    else call.startScreenShare();
+    if (!call) {
+      alert('화상 통화에 아직 연결되지 않았어요. 카메라 허용 후 잠시 뒤 다시 시도해 주세요.');
+      return;
+    }
+    const state = call.meetingState();
+    if (state !== 'joined-meeting') {
+      alert(`화상 통화 연결 상태: ${state} — 연결이 끝난 뒤 다시 시도해 주세요.`);
+      return;
+    }
+    if (call.participants().local?.screen) {
+      call.stopScreenShare();
+      return;
+    }
+    // 화면 선택 창에서 취소하면 'local-screen-share-canceled' 이벤트로 오고, 그 외 실패는 error 이벤트로 옴
+    try {
+      call.startScreenShare();
+    } catch (e) {
+      alert(`화면 공유를 시작하지 못했어요: ${e instanceof Error ? e.message : String(e)}`);
+    }
   }, []);
 
   return { remoteStreams, screenShares, isScreenSharing, toggleScreenShare };
