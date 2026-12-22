@@ -14,6 +14,7 @@ interface ExtensionReply {
   version?: string;
   active?: boolean;
   count?: number;
+  hits?: number;
   error?: string;
 }
 
@@ -56,8 +57,18 @@ export async function isBlockExtensionInstalled(): Promise<boolean> {
 }
 
 // domains: 차단할 URL 패턴 목록 (확장이 도메인으로 정리한다)
-export async function startExtensionBlocking(domains: string[]): Promise<void> {
-  await send({ type: 'start', domains });
+// session: 차단 화면이 뜰 때 딴짓 이벤트를 보내려고 확장이 쓰는 세션 ID와 액세스 토큰
+export async function startExtensionBlocking(
+  domains: string[],
+  session?: { sessionId: string | null; token: string | null },
+): Promise<void> {
+  await send({ type: 'start', domains, sessionId: session?.sessionId ?? null, token: session?.token ?? null });
+}
+
+// 이번 세션에서 차단된 사이트에 들어가려 한 횟수
+export async function getExtensionBlockedCount(): Promise<number> {
+  const res = await send({ type: 'stats' });
+  return res.hits ?? 0;
 }
 
 export async function stopExtensionBlocking(): Promise<void> {

@@ -85,7 +85,7 @@ export default function SessionPage() {
   const cvStatusText = cvStatusLabel(cvStream.status);
 
   // 웹 차단 에이전트: 세션 진행 중(일시정지 아님)에만 차단. 에이전트가 없으면 차단 없이 진행
-  const blocker = useBlockAgent({ enabled: isPrepared && !isPaused && !isEnding });
+  const blocker = useBlockAgent({ enabled: isPrepared && !isPaused && !isEnding, sessionId });
 
   const handleTogglePause = () => {
     const sessionId = sessionIdRef.current;
@@ -144,7 +144,7 @@ export default function SessionPage() {
             onTogglePause={handleTogglePause}
             stats={{
               drowsyCount: detection.status?.drowsyCount ?? 0,
-              distractedCount: detection.status?.distractionCount ?? 0,
+              distractedCount: (detection.status?.distractionCount ?? 0) + blocker.blockedCount,
               awayCount: 0,
             }}
           />
