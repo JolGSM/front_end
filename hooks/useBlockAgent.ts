@@ -18,17 +18,28 @@ import {
   startBlocking,
   stopBlocking,
 } from '@/lib/api/blockAgent';
-import { isBlockExtensionInstalled, startExtensionBlocking, stopExtensionBlocking } from '@/lib/api/blockExtension';
+import {
+  getExtensionBlockedCount,
+  isBlockExtensionInstalled,
+  startExtensionBlocking,
+  stopExtensionBlocking,
+} from '@/lib/api/blockExtension';
 
 type Provider = 'extension' | 'agent';
 
-export function useBlockAgent({ enabled }: { enabled: boolean }) {
+export function useBlockAgent({ enabled, sessionId = null }: { enabled: boolean; sessionId?: string | null }) {
   const [available, setAvailable] = useState<boolean | null>(null); // null = 확인 중
   const [status, setStatus] = useState<BlockAgentStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const providerRef = useRef<Provider | null>(null);
   const blockingRef = useRef(false);
   const tokenRef = useRef<string | null>(null);
+  const sessionIdRef = useRef<string | null>(sessionId);
+  const [blockedCount, setBlockedCount] = useState(0);
+
+  useEffect(() => {
+    sessionIdRef.current = sessionId;
+  }, [sessionId]);
 
   useEffect(() => {
     let alive = true;
@@ -54,7 +65,9 @@ export function useBlockAgent({ enabled }: { enabled: boolean }) {
   const begin = useCallback(async (): Promise<BlockAgentStatus> => {
     if (providerRef.current === 'extension') {
       const rules = (await fetchBlockRules()).filter((r) => r.isActive).map((r) => r.urlPattern);
-      await startExtensionBlocking(rules);
+      // 차단 화면이 뜰 때 확장이 딴짓 이벤트를 보낼 수 있게 세션과 (갱신된) 토큰을 같이 건넨다
+      const token = await getRealtimeToken().catch(() => null);
+      await startExtensionBlocking(rules, { sessionId: sessionIdRef.current, token });
       return { blocking: true, ruleCount: rules.length };
     }
     const token = await getRealtimeToken();
@@ -95,6 +108,12 @@ export function useBlockAgent({ enabled }: { enabled: boolean }) {
       void begin().then(setStatus).catch(() => {});
     }, BLOCK_HEARTBEAT_MS);
 
+    // 차단된 사이트에 들어가려 한 횟수를 화면 카운터(딴짓)에 반영
+    const countTimer = setInterval(() => {
+      if (!blockingRef.current || providerRef.current !== 'extension') return;
+      void getExtensionBlockedCount().then(setBlockedCount).catch(() => {});
+    }, 2000);
+
     // 탭을 닫거나 다른 주소로 이동할 때도 해제 (효과 정리 함수가 안 불리는 경우 대비)
     const release = () => {
       if (blockingRef.current) {
@@ -107,6 +126,7 @@ export function useBlockAgent({ enabled }: { enabled: boolean }) {
     return () => {
       cancelled = true;
       clearInterval(heartbeat);
+      clearInterval(countTimer);
       window.removeEventListener('pagehide', release);
       release();
     };
@@ -119,5 +139,5 @@ export function useBlockAgent({ enabled }: { enabled: boolean }) {
     await end().catch(() => {});
   }, [end]);
 
-  return { available, status, error, release };
+  return { available, status, error, release, blockedCount };
 }

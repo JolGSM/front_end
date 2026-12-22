@@ -9,6 +9,10 @@ const ALL_TYPES = [
   'main_frame', 'sub_frame', 'stylesheet', 'script', 'image', 'font', 'object',
   'xmlhttprequest', 'ping', 'media', 'websocket', 'webtransport', 'other',
 ];
+// 차단 화면이 뜨면 딴짓(distraction) 이벤트를 백엔드로 보낸다 (세션 요약·통계에 합산됨)
+const API_BASE = 'https://jolgsm.https.gsmsv.site/backend';
+const EVENT_DURATION_MS = 3000;   // 차단 시각부터 이 시간을 딴짓 구간으로 기록
+const DEDUPE_MS = 5000;           // 새로고침/연타로 같은 차단이 여러 번 세어지지 않게
 const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$/;
 
 function normalize(list) {
@@ -32,7 +36,7 @@ function hostMatches(host, domains) {
 
 async function getState() {
   const { state } = await chrome.storage.local.get('state');
-  return state || { active: false, domains: [], lastBeat: 0 };
+  return state || { active: false, domains: [], lastBeat: 0, hits: 0, lastHit: 0 };
 }
 
 async function applyRules(domains) {
@@ -71,19 +75,34 @@ async function blockOpenTabs(domains) {
   }
 }
 
-async function start(rawDomains) {
+async function start(rawDomains, session) {
   const domains = normalize(rawDomains);
   const prev = await getState();
   await applyRules(domains);
-  await chrome.storage.local.set({ state: { active: true, domains, lastBeat: Date.now() } });
+  const sessionId = session && session.sessionId ? String(session.sessionId) : prev.sessionId || null;
+  const sameSession = sessionId && sessionId === prev.sessionId;
+  await chrome.storage.local.set({
+    state: {
+      active: true, domains, lastBeat: Date.now(),
+      sessionId,
+      token: (session && session.token) || (sameSession ? prev.token : null) || null,
+      apiBase: (session && session.apiBase) || prev.apiBase || API_BASE,
+      hits: sameSession ? prev.hits || 0 : 0,   // 같은 세션이면(일시정지 후 재개 포함) 이어서, 세션이 바뀌면 처음부터 센다
+      lastHit: sameSession ? prev.lastHit || 0 : 0,
+    },
+  });
   // 목록이 바뀌었거나 처음 켜질 때만 열린 탭을 정리한다 (신호마다 하면 불필요)
   if (!prev.active || prev.domains.join() !== domains.join()) await blockOpenTabs(domains);
   return { active: true, count: domains.length };
 }
 
 async function stop() {
+  const prev = await getState();
   await applyRules([]);
-  await chrome.storage.local.set({ state: { active: false, domains: [], lastBeat: 0 } });
+  // 횟수와 세션 ID는 남긴다 (일시정지 후 재개해도 카운터가 이어지게). 토큰은 지운다
+  await chrome.storage.local.set({
+    state: { active: false, domains: [], lastBeat: 0, hits: prev.hits || 0, lastHit: prev.lastHit || 0, sessionId: prev.sessionId || null },
+  });
   return { active: false, count: 0 };
 }
 
@@ -94,7 +113,11 @@ chrome.runtime.onMessageExternal.addListener((msg, _sender, sendResponse) => {
         const s = await getState();
         return { ok: true, version: chrome.runtime.getManifest().version, active: s.active, count: s.domains.length };
       }
-      case 'start': return { ok: true, ...(await start(msg.domains)) };
+      case 'start': return { ok: true, ...(await start(msg.domains, msg)) };
+      case 'stats': {
+        const s = await getState();
+        return { ok: true, active: s.active, hits: s.hits || 0 };
+      }
       case 'stop': return { ok: true, ...(await stop()) };
       default: return { ok: false, error: 'unknown message' };
     }
@@ -102,10 +125,37 @@ chrome.runtime.onMessageExternal.addListener((msg, _sender, sendResponse) => {
   return true; // 비동기 응답
 });
 
-// 안내 화면이 '아직 차단 중인지' 물어볼 때
+// 차단된 사이트에 들어가려 했음 → 딴짓 +1 (백엔드에 이벤트 전송)
+async function recordBlockedVisit() {
+  const s = await getState();
+  const now = Date.now();
+  if (!s.active || now - (s.lastHit || 0) < DEDUPE_MS) return;
+  await chrome.storage.local.set({ state: { ...s, hits: (s.hits || 0) + 1, lastHit: now } });
+  if (!s.sessionId || !s.token) return;
+  try {
+    const res = await fetch(`${s.apiBase || API_BASE}/ai/cv/sessions/${encodeURIComponent(s.sessionId)}/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.token}` },
+      body: JSON.stringify({
+        event_type: 'distraction',
+        start_time: new Date(now).toISOString(),
+        end_time: new Date(now + EVENT_DURATION_MS).toISOString(),
+      }),
+    });
+    if (!res.ok) console.warn('JolGSM: 딴짓 이벤트 전송 실패', res.status);
+  } catch (e) {
+    console.warn('JolGSM: 딴짓 이벤트 전송 실패', e);
+  }
+}
+
+// 안내 화면이 '아직 차단 중인지' 물어볼 때 / 차단 화면이 떴을 때
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg && msg.type === 'status') {
     getState().then((s) => sendResponse({ active: s.active }));
+    return true;
+  }
+  if (msg && msg.type === 'blocked') {
+    recordBlockedVisit().finally(() => sendResponse({ ok: true }));
     return true;
   }
 });
