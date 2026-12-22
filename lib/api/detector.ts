@@ -51,9 +51,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
+// 여러 사용자가 같은 감지 서버를 쓸 수 있도록, 어느 세션의 요청인지 헤더로 알려줌
+const SESSION_HEADER = 'X-Detector-Session';
+let currentSessionId: string | null = null;
+const sessionHeader = (): Record<string, string> => (currentSessionId ? { [SESSION_HEADER]: currentSessionId } : {});
+
 const json = (body: unknown): RequestInit => ({
   method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', ...sessionHeader() },
   body: JSON.stringify(body),
 });
 
@@ -68,6 +73,7 @@ export async function isDetectorAvailable(): Promise<boolean> {
 }
 
 export async function startDetector(sessionId: string, accessToken: string): Promise<DetectorStatus> {
+  currentSessionId = sessionId;
   return toStatus(await request('/start', json({ session_id: sessionId, access_token: accessToken })));
 }
 
@@ -77,11 +83,11 @@ export async function updateDetectorToken(accessToken: string): Promise<void> {
 
 export async function sendDetectorFrame(jpeg: Blob): Promise<DetectorStatus> {
   return toStatus(
-    await request('/frame', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: jpeg })
+    await request('/frame', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', ...sessionHeader() }, body: jpeg })
   );
 }
 
 // 진행 중인 이벤트를 확정하고 백엔드 전송이 끝날 때까지 기다린 뒤 응답함
 export async function stopDetector(): Promise<DetectorStatus> {
-  return toStatus(await request('/stop', { method: 'POST' }));
+  return toStatus(await request('/stop', { method: 'POST', headers: sessionHeader() }));
 }
