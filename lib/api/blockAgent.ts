@@ -7,6 +7,7 @@
 
 const AGENT_BASE = (process.env.NEXT_PUBLIC_BLOCK_AGENT_URL || 'http://127.0.0.1:39281').replace(/\/$/, '');
 const TIMEOUT_MS = 8000;
+export const BLOCK_HEARTBEAT_MS = 60_000; // 에이전트는 3분간 신호가 없으면 차단을 스스로 풂
 
 interface AgentResponse {
   success: boolean;
@@ -48,6 +49,7 @@ export async function startBlocking(token: string): Promise<BlockAgentStatus> {
   return toStatus(await request('/start', withToken(token)));
 }
 
+// keepalive: 화면을 떠나거나 탭을 닫는 도중에도 해제 요청이 끝까지 전달되게 함
 export async function stopBlocking(token: string): Promise<BlockAgentStatus> {
-  return toStatus(await request('/stop', withToken(token)));
+  return toStatus(await request('/stop', { ...withToken(token), keepalive: true }));
 }
