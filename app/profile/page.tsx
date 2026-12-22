@@ -1,4 +1,4 @@
-/*프로필: 내 정보, 통계, 뱃지, 친구 목록*/
+/*프로필: 내 정보, 통계, 뱃지 (친구 목록은 친구 메뉴 /friends에서 확인)*/
 // 백엔드 연동: /users/me, /streaks, /friends, /badges, /dashboard/weekly-report, /dashboard/activity-stats
 // ⚠️ 백엔드 프로필엔 이메일/공개 범위가 없어 이메일은 비어 있고, 공개 범위 변경은 서버에 저장되지 않음
 
@@ -9,7 +9,6 @@ import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfileEditModal } from '@/components/profile/ProfileEditModal';
 import { ProfileStatsRow } from '@/components/profile/ProfileStatsRow';
 import { BadgeShowcase } from '@/components/profile/BadgeShowcase';
-import { FriendsList } from '@/components/profile/FriendsList';
 import { Badge, Friend, ProfileEditInput } from '@/types/profile';
 import { fetchMyProfile, fetchStreakDays, Profile, updateMyProfile } from '@/lib/api/users';
 import { fetchFriends } from '@/lib/api/friends';
@@ -69,6 +68,8 @@ export default function ProfilePage() {
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-4xl">
           <ProfileHeader
+            userId={user.id}
+            profileImageUrl={user.profileImageUrl}
             name={user.name}
             email={user.email}
             bio={user.bio}
@@ -86,12 +87,6 @@ export default function ProfilePage() {
           />
 
           <BadgeShowcase badges={earnedBadges} />
-
-          <FriendsList
-            friends={friends.slice(0, 6)}
-            totalCount={friends.length}
-            onViewAll={() => console.log('친구 전체보기')}
-          />
         </div>
       </main>
 

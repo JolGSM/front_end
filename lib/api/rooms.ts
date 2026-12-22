@@ -159,17 +159,23 @@ export function isRoomGoneError(err: unknown): boolean {
 }
 
 // 받은 초대 목록 (만료 안 된 pending만)
-// ⚠️ 백엔드는 방을 삭제해도 그 방의 초대를 지우지 않음(room_service.delete_room) → 삭제된 방의 초대까지 내려옴
-// 그래서 초대마다 방이 아직 있는지 GET /rooms/{id}로 확인해서, 없어진 방의 초대는 빼고 돌려줌
+// ⚠️ 백엔드는 방이 없어져도 그 방의 초대를 지우지 않음 → 없어진 방의 초대까지 내려옴
+//   - 방장이 삭제(DELETE /rooms/{id}): 방이 DB에서 지워져 GET /rooms/{id}가 404
+//   - 모두 나가서 닫힘(websocket.py → repo.deactivate): 방은 남고 is_active=false라 GET은 200이지만 입장은 ROOM_NOT_FOUND
+// 그래서 초대마다 GET /rooms/{id}로 확인해서 404이거나 is_active=false인 방의 초대는 빼고 돌려줌
 export async function fetchRoomInvites(): Promise<RoomInvite[]> {
   const invites = await fetchRawRoomInvites();
   const roomIds = [...new Set(invites.map((i) => i.roomId))];
   const goneRoomIds = new Set<string>();
   await Promise.all(
     roomIds.map((roomId) =>
-      apiClient(`/rooms/${roomId}`).catch((err) => {
-        if (isRoomGoneError(err)) goneRoomIds.add(roomId);
-      })
+      apiClient<{ is_active?: boolean }>(`/rooms/${roomId}`)
+        .then((room) => {
+          if (room?.is_active === false) goneRoomIds.add(roomId);
+        })
+        .catch((err) => {
+          if (isRoomGoneError(err)) goneRoomIds.add(roomId);
+        })
     )
   );
   return invites.filter((i) => !goneRoomIds.has(i.roomId));

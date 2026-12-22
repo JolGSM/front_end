@@ -63,6 +63,23 @@ function StudyRoomLobby() {
     fetchRoomInvites().then(setInvites).catch(() => {});
   }, []);
 
+  // 화면을 보고 있는 동안 방이 삭제·종료되면 그 초대가 새로고침 없이 사라지도록 초대 목록을 주기적으로 다시 확인
+  // (새로 받은 초대도 같이 나타남). 탭이 숨겨져 있을 땐 쉬고, 다시 보이면 바로 확인
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      fetchRoomInvites().then(setInvites).catch(() => {});
+    };
+    const timer = setInterval(refresh, INVITE_REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+
   const selectedRoom = rooms.find((room) => room.id === selectedRoomId);
   const preview = selectedRoom ? summaryToPreview(selectedRoom) : undefined;
 
@@ -248,6 +265,8 @@ function StudyRoomLobby() {
 }
 
 // 쿼리(?notice=)를 읽으므로 Suspense로 감쌈
+const INVITE_REFRESH_MS = 10_000;
+
 export default function StudyRoomLobbyPage() {
   return (
     <Suspense>
