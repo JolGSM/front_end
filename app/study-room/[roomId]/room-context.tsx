@@ -23,6 +23,7 @@ import {
 } from '@/lib/api/rooms';
 import { ApiError } from '@/types/api';
 import { takePendingInvites } from '@/lib/utils/pending-invites';
+import { getJoinInfo } from '@/lib/utils/pending-join';
 
 type CameraPermissionState = 'pending' | 'granted' | 'skipped';
 
@@ -71,7 +72,8 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   const [isDeleting, setIsDeleting] = useState(false);
   // icon은 백엔드에 저장되는 필드가 아니라서, 방 생성 시 로컬에 남겨둔 override를 최우선으로 씀
   const [roomIcon, setRoomIcon] = useState(getRoomIconOverride(roomId) ?? '🎙️');
-  const [joinInfo, setJoinInfo] = useState<JoinInfo | null>(null);
+  // 로비에서 받아 둔 입장 토큰이 있으면 그걸로 시작 (비공개 방은 방 화면에서 비밀번호 없이 다시 요청하면 거절됨)
+  const [joinInfo, setJoinInfo] = useState<JoinInfo | null>(() => getJoinInfo(roomId));
   const [history, setHistory] = useState<ChatMessage[]>([]);
 
   useEffect(() => {
@@ -83,9 +85,11 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // WebSocket 연결 전 입장 토큰 발급 — 로비에서 이미 받았을 수 있지만 URL로 바로 들어온 경우를 위해 한 번 더 요청
     // (비공개 방은 로비에서 비밀번호로 받으므로 여기서의 실패는 무시). 받은 토큰/방 URL로 화상 통화(LiveKit)에 접속함
-    joinRoom(roomId)
-      .then(setJoinInfo)
-      .catch(() => {});
+    if (!getJoinInfo(roomId)) {
+      joinRoom(roomId)
+        .then(setJoinInfo)
+        .catch(() => {});
+    }
     fetchRoom(roomId)
       .then((preview) => {
         setRoomTitle(preview.name);

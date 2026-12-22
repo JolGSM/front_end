@@ -26,6 +26,7 @@ import {
   joinRoom,
   summaryToPreview,
 } from '@/lib/api/rooms';
+import { saveJoinInfo } from '@/lib/utils/pending-join';
 import { fetchFriends } from '@/lib/api/friends';
 import { fetchMyProfile } from '@/lib/api/users';
 
@@ -112,7 +113,7 @@ function StudyRoomLobby() {
 
   const enterRoom = async (room: RoomSummary | { id: string }, password?: string): Promise<boolean> => {
     try {
-      await joinRoom(room.id, password);
+      saveJoinInfo(room.id, await joinRoom(room.id, password));
     } catch (err) {
       // 그사이 방이 삭제됐으면: 그 방의 초대·목록 항목을 바로 지우고 "삭제된 스터디룸" 안내
       if (isRoomGoneError(err)) {
