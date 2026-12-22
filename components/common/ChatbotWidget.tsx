@@ -82,9 +82,9 @@ export function ChatbotWidget() {
         ref={buttonRef}
         onClick={() => setIsOpen(true)}
         aria-label="챗봇 열기"
-        className="fixed bottom-5 right-5 z-40 h-14 w-14 rounded-[14px] shadow-lg transition hover:scale-105 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 sm:bottom-6 sm:right-6"
+        className="fixed bottom-5 right-5 z-40 h-12 w-12 rounded-xl shadow-lg transition hover:scale-105 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 sm:bottom-6 sm:right-6"
       >
-        <ChatIcon className="h-14 w-14" />
+        <ChatIcon className="h-12 w-12" />
       </button>
     );
   }

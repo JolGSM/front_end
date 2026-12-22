@@ -1,4 +1,5 @@
 // 우측 "오늘의 일정" 패널
+// 아래쪽 여백(pb-24)은 오른쪽 아래 고정된 챗봇 버튼(ChatbotWidget)에 "일정 추가" 버튼이 가리지 않게 하려는 것
 // 이 패널만 오늘(선택한 날짜) 일정을 fetch함 — 달력 격자와는 로딩/에러 상태가 분리되어 있음
 
 import { Plan, Priority, PlanStatus } from '@/types/plan';
@@ -45,7 +46,7 @@ export function TodaySchedulePanel({
   const now = useNow();
 
   return (
-    <aside className="flex w-full flex-col border-t border-gray-100 bg-[#FCFCFC] p-4 sm:p-6 lg:sticky lg:top-0 lg:h-screen lg:w-80 lg:shrink-0 lg:border-t-0 lg:border-l dark:border-gray-800 dark:bg-gray-900">
+    <aside className="flex w-full flex-col border-t border-gray-100 bg-[#FCFCFC] p-4 pb-24 sm:p-6 sm:pb-24 lg:sticky lg:top-0 lg:h-screen lg:w-80 lg:shrink-0 lg:border-t-0 lg:border-l dark:border-gray-800 dark:bg-gray-900">
       <div className="mb-4">
         <h3 className="text-lg font-bold dark:text-gray-100">오늘의 일정</h3>
         <p className="text-sm text-gray-400">{dateLabel}</p>
