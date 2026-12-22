@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "JolGSM 웹 차단",
+  "version": "1.0.0",
+  "description": "학습 세션 동안 JolGSM 차단 목록의 사이트를 막습니다.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8Quy5+nStyl6lFjS3ONrOsSyd08obrZKUoZ6gAxuTZZ9VpI1x3suRBurZZQiDH0JgWnFJRJZQM9jc5M3LAhqA91KrQ4xvnxK0ZOxs8+9wLwfc7r6G5Di74FuXqJplSMj2KPszkiawi5GdpYLjm8BRwEjuaD08SYV55g9LZWyA+8DPMyGUJ8IyvarDEvGG0Ti/fJwTdHRXQYkk+CE7WU5gddHLmGceFw3G5DgljjBcnJsSRaRFnveJNNTkBPoSP1vXNyQdbKshb+pDjma1AhE0kUs9p/Ah/knnMNwYSP7E0Z+vfihNJb2+CNYu1H1N8dn/lZujLosJcc83vrCRaqr5QIDAQAB",
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "tabs",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "externally_connectable": {
+    "matches": [
+      "https://jolgsm.https.gsmsv.site/*",
+      "http://localhost:3000/*"
+    ]
+  },
+  "incognito": "spanning",
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "blocked.html",
+        "blocked.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}
