@@ -2,9 +2,11 @@
 // "캘린더 일정에서 활동 선택" 목록은 calendar-service 오늘 일정(app/session/page.tsx에서 조회)
 // 웹 차단 항목은 block-service(GET /block-rules)의 활성 규칙 개수, 감지 AI 항목은 로컬 감지 헬퍼 실행 여부를 표시
 // 카메라 미리보기/정상 배지만 useCameraDetection의 실제 값을 그대로 씀
+// 오른쪽 위 "나가기"는 대시보드로 이동 — 화면을 벗어나면 useCameraDetection 정리 코드가 카메라를 끔
 
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { VideoRefCallback } from '@/hooks/useCameraDetection';
 import { fetchBlockRules } from '@/lib/api/blockRules';
 
@@ -78,7 +80,13 @@ export function SessionPrepare({
   ];
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-white px-4 py-12 dark:bg-gray-950">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-white px-4 py-12 dark:bg-gray-950">
+      <Link
+        href="/dashboard"
+        className="absolute right-4 top-4 flex min-h-11 items-center rounded-full bg-red-500 px-5 text-sm font-medium text-white shadow-sm hover:bg-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 sm:right-6 sm:top-6"
+      >
+        나가기
+      </Link>
       <div className="w-full max-w-lg">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">세션을 시작할 준비가 되었나요?</h1>

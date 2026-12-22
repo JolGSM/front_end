@@ -92,6 +92,8 @@ export default function ProfilePage() {
 
       {isEditModalOpen && (
         <ProfileEditModal
+          userId={user.id}
+          serverImageUrl={user.profileImageUrl}
           initialNickname={user.name}
           initialBio={user.bio}
           initialVisibility={user.visibility}
