@@ -1,8 +1,10 @@
 /*피드백: AI 사전/세션/일일 피드백 히스토리*/
 // AI-LLM 히스토리(GET /ai/llm/feedback)에 연동됨
+// ?type=schedule|session|daily 로 들어오면 그 필터를 고른 채로 시작 (세션 요약의 "피드백 기록 보기" → ?type=session)
 
 'use client';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Header } from '@/components/common/Header';
 import { FeedbackCard } from '@/components/feedback/FeedbackCard';
 import { Feedback, FeedbackType } from '@/types/feedback';
@@ -16,8 +18,13 @@ const FILTERS: Array<{ label: string; type: FeedbackType | '전체' }> = [
   { label: '일일 종합', type: '일일' },
 ];
 
-export default function FeedbackPage() {
-  const [activeFilter, setActiveFilter] = useState<FeedbackType | '전체'>('전체');
+const TYPE_PARAM: Record<string, FeedbackType> = { schedule: '사전', session: '세션', daily: '일일' };
+
+function FeedbackContent() {
+  const searchParams = useSearchParams();
+  const [activeFilter, setActiveFilter] = useState<FeedbackType | '전체'>(
+    () => TYPE_PARAM[searchParams.get('type') ?? ''] ?? '전체'
+  );
   // 어떤 필터의 결과인지 같이 기억 — 필터를 바꾼 직후엔 이전 결과 대신 자리표시자를 보여줌
   const [result, setResult] = useState<{ filter: FeedbackType | '전체'; feedbacks: Feedback[] } | null>(null);
   const isLoading = result?.filter !== activeFilter;
@@ -65,5 +72,14 @@ export default function FeedbackPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+// 쿼리(?type=)를 읽으므로 Suspense로 감쌈
+export default function FeedbackPage() {
+  return (
+    <Suspense>
+      <FeedbackContent />
+    </Suspense>
   );
 }

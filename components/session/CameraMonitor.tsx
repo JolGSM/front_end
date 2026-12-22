@@ -2,6 +2,8 @@
 // 카메라 연결 자체는 useCameraDetection이 담당하고, 이 컴포넌트는 결과만 그려줌
 // 처음에는 본문 폭의 65%로 크게 보여 주고, 한 번 조절하면 그 px 값을 씀
 // md(768px) 미만에서는 타이머 위에 가로 전체로 보여 주고 크기 조절 손잡이는 숨김
+// AI(ai-service CV 스트림)가 바운딩박스를 그린 프레임을 보내 주면 기본으로 그 화면을 보여 주고,
+// 프레임이 안 오면(AI 미실행·연결 끊김) 원본 웹캠(<video>)으로 자동으로 돌아감
 
 import { CSSProperties, KeyboardEvent, PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
 import { VideoRefCallback } from '@/hooks/useCameraDetection';
@@ -10,7 +12,7 @@ interface Props {
   videoRef: VideoRefCallback;
   isCameraOn: boolean;
   error: string | null;
-  aiFrame?: string | null; // ai-service CV 스트림의 최신 프레임 — 있으면 "AI 분석 보기" 버튼 표시
+  aiFrame?: string | null; // ai-service CV 스트림의 최신 프레임(바운딩박스 포함) — 있으면 기본으로 표시
 }
 
 const DEFAULT_WIDTH = '65%';
@@ -20,8 +22,8 @@ const TIMER_MIN_WIDTH = 320; // 오른쪽 타이머가 찌그러지지 않도록
 
 export function CameraMonitor({ videoRef, isCameraOn, error, aiFrame = null }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const [isAiView, setIsAiView] = useState(false);
-  const showAi = isAiView && !!aiFrame;
+  const [isRawView, setIsRawView] = useState(false); // 사용자가 "원본 카메라 보기"를 고른 경우만 true
+  const showAi = !isRawView && !!aiFrame;
   const [width, setWidth] = useState<number | null>(null); // null = 기본(65%)
   const currentWidth = () => width ?? panelRef.current?.getBoundingClientRect().width ?? MIN_WIDTH;
 
@@ -72,21 +74,21 @@ export function CameraMonitor({ videoRef, isCameraOn, error, aiFrame = null }: P
           {!isCameraOn && !showAi && (
             <span className="px-3 text-center text-xs text-gray-400">{error ?? '카메라 연결 중...'}</span>
           )}
-          {/* AI 분석 화면 — video는 언마운트하지 않고(재연결 버그 방지) 그 위에 덮어서 보여 줌 */}
+          {/* 바운딩박스가 그려진 AI 프레임 — video는 언마운트하지 않고(재연결 버그 방지, 감지 헬퍼 캡처용) 그 위에 덮어서 보여 줌 */}
           {showAi && (
-            // eslint-disable-next-line @next/next/no-img-element -- base64/외부 스트림 프레임이라 next/image 최적화 대상 아님
-            <img src={aiFrame!} alt="AI 분석 화면" className="absolute inset-0 h-full w-full object-cover" />
+            // eslint-disable-next-line @next/next/no-img-element -- base64 스트림 프레임이라 next/image 최적화 대상 아님
+            <img src={aiFrame!} alt="AI 분석 화면 (바운딩박스)" className="absolute inset-0 h-full w-full object-cover" />
           )}
         </div>
         <div className="mt-1 flex items-center justify-center gap-2">
           <p className="text-xs text-gray-400">{showAi ? 'AI 분석 화면' : '카메라 피드'}</p>
           {aiFrame && (
             <button
-              onClick={() => setIsAiView((v) => !v)}
-              aria-pressed={isAiView}
+              onClick={() => setIsRawView((v) => !v)}
+              aria-pressed={isRawView}
               className="min-h-8 rounded-full border border-gray-200 px-2.5 text-xs text-gray-500 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
             >
-              {isAiView ? '카메라 보기' : 'AI 분석 보기'}
+              {isRawView ? 'AI 분석 화면 보기' : '원본 카메라 보기'}
             </button>
           )}
         </div>

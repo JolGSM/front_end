@@ -134,16 +134,17 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
               <p className="mb-4 text-sm text-gray-400">아직 AI 피드백이 없습니다.</p>
             )}
             <p className="mb-4 border-t border-gray-200 pt-3 text-xs text-gray-400 dark:border-gray-700">
-              분석 기반: MediaPipe Face Mesh · EAR/Head Pose
+              {/* 백엔드가 세션 피드백을 만들 때(GET /ai/llm/feedback/session/{id}) DB에 바로 저장함 — 따로 저장 API 없음 */}
+              {feedback ? '✓ 이 피드백은 자동으로 저장되어 피드백 기록에서 다시 볼 수 있어요' : '피드백이 만들어지면 자동으로 저장돼요'}
             </p>
 
             <div className="flex gap-2">
-              <button
-                onClick={() => console.log('피드백 저장')}
-                className="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+              <Link
+                href="/feedback?type=session"
+                className="flex flex-1 items-center justify-center rounded-xl border border-gray-200 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
               >
-                피드백 저장
-              </button>
+                피드백 기록 보기
+              </Link>
               <button
                 onClick={() => router.push('/session')}
                 className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-medium text-white hover:bg-emerald-600"
