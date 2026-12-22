@@ -2,6 +2,7 @@
 // ⚠️ 백엔드가 current_room_id를 항상 null로 내려줘서 친구 온라인 표시는 현재 전부 offline
 
 import { apiClient } from './client';
+import { parseServerTime } from '@/lib/utils/date';
 import { Friend } from '@/types/profile';
 import { FriendRequest } from '@/types/friends';
 
@@ -23,7 +24,7 @@ interface FriendResponse {
 
 function toRequestedAgoLabel(createdAt?: string): string {
   if (!createdAt) return '요청';
-  const diffMs = Date.now() - new Date(createdAt).getTime();
+  const diffMs = Date.now() - parseServerTime(createdAt).getTime();
   const hours = Math.floor(diffMs / 3600_000);
   if (hours < 1) return '방금 요청';
   if (hours < 24) return `${hours}시간 전 요청`;

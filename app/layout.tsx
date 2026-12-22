@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import './globals.css';
 import { Providers } from './providers';
+import { AlarmCenter } from '@/components/common/AlarmCenter';
 import { ChatbotWidget } from '@/components/common/ChatbotWidget';
 
 // 다크 모드 클래스를 React가 붙이기 전에 먼저 적용해서 라이트→다크 깜빡임(FOUC) 방지
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
         <Providers>
           {children}
+          <AlarmCenter />
           <ChatbotWidget />
         </Providers>
       </body>

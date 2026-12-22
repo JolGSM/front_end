@@ -70,7 +70,11 @@ export function useDetector({ videoElementRef, sessionId, enabled }: Options) {
             }
           }
         } catch (err) {
-          if (!cancelled) setError(err instanceof Error ? err.message : '감지 헬퍼 연결 실패');
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : '감지 헬퍼 연결 실패');
+            // 연결이 끊기면 마지막 판정이 남아 경고음이 계속 울리지 않게 비움
+            setStatus((prev) => prev && { ...prev, active: [] });
+          }
         }
         const wait = FRAME_INTERVAL_MS - (performance.now() - started);
         if (wait > 0) await new Promise((r) => setTimeout(r, wait));

@@ -10,6 +10,7 @@ import { TodaySchedulePanel } from '@/components/calendar/TodaySchedulePanel';
 import { PlanForm } from '@/components/calendar/PlanForm';
 import { PlanFeedbackCard } from '@/components/calendar/PlanFeedbackCard';
 import { usePlansByDate, useCreatePlan, useUpdatePlan, useDeletePlan } from '@/hooks/usePlans';
+import { isAlarmOn, requestAlarmPermission } from '@/lib/utils/alarm';
 import { formatDateLabel, toDateString } from '@/lib/utils/date';
 import { Plan, Priority } from '@/types/plan';
 import { ApiError } from '@/types/api';
@@ -72,6 +73,8 @@ export default function CalendarPage() {
     targetDuration: string;
     priority: Priority;
   }) => {
+    // 저장 버튼을 누른 지금이 알림 권한을 물어볼 수 있는 순간 (이미 답했으면 다시 묻지 않음)
+    if (isAlarmOn('plan')) void requestAlarmPermission();
     if (editingPlan) {
       updatePlan.mutate(
         { id: editingPlan.id, input: { ...input, date: selectedDate } },

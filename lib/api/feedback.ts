@@ -2,6 +2,7 @@
 // 5.1/5.3은 POST라 호출할 때마다 LLM 생성이 일어남 → 화면 진입 시 자동 호출하지 말고 사용자가 요청할 때만 부를 것
 
 import { apiClient, withQuery } from './client';
+import { parseServerTime, toLocalDateString } from '@/lib/utils/date';
 import { Feedback, FeedbackType } from '@/types/feedback';
 
 export interface ScheduleFeedbackContent {
@@ -75,12 +76,11 @@ function omitKey(obj: Record<string, unknown>, key: string): Record<string, unkn
 
 function toFeedback(item: FeedbackHistoryItem, fallbackType?: FeedbackType): Feedback {
   const type = TYPE_FROM_BACKEND[item.feedback_type] ?? fallbackType ?? '세션';
-  const dateSource = item.created_at ?? '';
   const summary = typeof item.content?.summary === 'string' ? item.content.summary : undefined;
   return {
     id: String(item.feedback_id),
     type,
-    date: dateSource.slice(0, 10).replace(/-/g, '.'),
+    date: item.created_at ? toLocalDateString(parseServerTime(item.created_at)).replace(/-/g, '.') : '',
     title: summary ?? TITLE_BY_TYPE[type],
     // 제목으로 쓴 summary는 본문("자세히 보기")에서 빼서 같은 문장이 두 번 나오지 않게 함
     message: contentToMessage(summary ? omitKey(item.content, 'summary') : item.content),
