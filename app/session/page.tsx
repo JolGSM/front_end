@@ -14,6 +14,7 @@ import { ActivityOption, SessionPrepare } from '@/components/session/SessionPrep
 import { useSessionTimer } from '@/hooks/useSessionTimer';
 import { useCameraDetection } from '@/hooks/useCameraDetection';
 import { useDetector } from '@/hooks/useDetector';
+import { useBlockAgent } from '@/hooks/useBlockAgent';
 import { endSession, fetchSessions, pauseSession, resumeSession, startSession } from '@/lib/api/sessions';
 import { ApiError } from '@/types/api';
 import { fetchPlansByDate } from '@/lib/api/plans';
@@ -78,6 +79,9 @@ export default function SessionPage() {
     enabled: isPrepared && !isPaused && !isEnding && isCameraOn,
   });
 
+  // 웹 차단 에이전트: 세션 진행 중(일시정지 아님)에만 차단. 에이전트가 없으면 차단 없이 진행
+  const blocker = useBlockAgent({ enabled: isPrepared && !isPaused && !isEnding });
+
   const handleTogglePause = () => {
     const sessionId = sessionIdRef.current;
     if (sessionId) {
@@ -91,6 +95,7 @@ export default function SessionPage() {
     const sessionId = sessionIdRef.current;
     // 감지 헬퍼의 마지막 이벤트까지 백엔드에 저장한 뒤 세션을 끝내야 요약 화면 통계에 들어감
     await detection.finish();
+    await blocker.release();
     // 종료 응답의 total_study_seconds = 일시정지를 뺀 실제 공부 시간
     const ended = sessionId ? await endSession(sessionId).catch(() => null) : null;
     const params = new URLSearchParams({ total: String(totalSeconds), title: sessionTitle });
@@ -109,6 +114,7 @@ export default function SessionPage() {
         isCameraOn={isCameraOn}
         cameraError={cameraError}
         detectorAvailable={detection.available}
+        blockAgentAvailable={blocker.available}
         onStart={handleStart}
       />
     );
