@@ -68,7 +68,7 @@ export function ChatbotWidget() {
       setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'bot', text: reply }]);
     } catch (err) {
       const message = err instanceof Error ? err.message : '답변을 받지 못했어요. 잠시 후 다시 시도해 주세요.';
-      setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'bot', text: message }]);
+      setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'bot', text: message, failed: true }]);
     } finally {
       setIsSending(false);
     }
