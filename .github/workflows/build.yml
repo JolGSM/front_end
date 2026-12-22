@@ -1,0 +1,37 @@
+name: Build
+
+# main 에 push 되면 빌드가 되는지 확인한다.
+# 배포는 back_end 레포의 Deploy 워크플로우가 5분마다 이 레포 main 의 새 커밋을 확인해서 한다
+# (이 레포에서 back_end 를 깨우려면 쓰기 권한 토큰이 필요해서, 토큰이 필요 없는 방식으로 바꿨다).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-trigger
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
