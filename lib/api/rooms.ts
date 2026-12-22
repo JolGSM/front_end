@@ -153,8 +153,29 @@ export function deleteRoomErrorMessage(code: string | undefined): string {
   }
 }
 
+// 방이 없어졌는지 (404 / ROOM_NOT_FOUND) — 다른 오류(네트워크 등)는 "없어짐"으로 보지 않음
+export function isRoomGoneError(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 404 || err.code === 'ROOM_NOT_FOUND');
+}
+
 // 받은 초대 목록 (만료 안 된 pending만)
+// ⚠️ 백엔드는 방을 삭제해도 그 방의 초대를 지우지 않음(room_service.delete_room) → 삭제된 방의 초대까지 내려옴
+// 그래서 초대마다 방이 아직 있는지 GET /rooms/{id}로 확인해서, 없어진 방의 초대는 빼고 돌려줌
 export async function fetchRoomInvites(): Promise<RoomInvite[]> {
+  const invites = await fetchRawRoomInvites();
+  const roomIds = [...new Set(invites.map((i) => i.roomId))];
+  const goneRoomIds = new Set<string>();
+  await Promise.all(
+    roomIds.map((roomId) =>
+      apiClient(`/rooms/${roomId}`).catch((err) => {
+        if (isRoomGoneError(err)) goneRoomIds.add(roomId);
+      })
+    )
+  );
+  return invites.filter((i) => !goneRoomIds.has(i.roomId));
+}
+
+async function fetchRawRoomInvites(): Promise<RoomInvite[]> {
   const res = await apiClient<
     {
       invite_id: number;
@@ -184,6 +205,8 @@ export function joinErrorMessage(code: string | undefined): string {
       return '비밀번호를 입력해주세요';
     case 'ROOM_FULL':
       return `방이 가득 찼습니다 (최대 ${MAX_ROOM_PARTICIPANTS}명)`;
+    case 'ROOM_NOT_FOUND':
+      return '삭제된 스터디룸이에요';
     default:
       return '방에 입장하지 못했습니다';
   }
