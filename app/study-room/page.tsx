@@ -5,6 +5,8 @@
 'use client';
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+import { ROOM_INVITES_QUERY_KEY } from '@/hooks/useRoomInviteCount';
 import { Header } from '@/components/common/Header';
 import { RoomSidebar } from '@/components/room/RoomSidebar';
 import { RoomPreviewPanel } from '@/components/room/RoomPreviewPanel';
@@ -43,7 +45,12 @@ function StudyRoomLobby() {
   const [selectedRoomId, setSelectedRoomId] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [friends, setFriends] = useState<Friend[]>([]);
-  const [invites, setInvites] = useState<RoomInvite[]>([]);
+  const [invites, setInvites] = useState<RoomInvite[]>(NO_INVITES_YET);
+  const queryClient = useQueryClient();
+  // 초대 목록이 바뀌면 메뉴의 "스터디룸" 초대 숫자(같은 쿼리 캐시)도 바로 맞춤 — 아직 안 불러온 초기값일 땐 건드리지 않음
+  useEffect(() => {
+    if (invites !== NO_INVITES_YET) queryClient.setQueryData(ROOM_INVITES_QUERY_KEY, invites);
+  }, [invites, queryClient]);
   const [passwordModalRoom, setPasswordModalRoom] = useState<RoomSummary | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [isNarrowDetail, setIsNarrowDetail] = useState(false);
@@ -266,6 +273,7 @@ function StudyRoomLobby() {
 }
 
 // 쿼리(?notice=)를 읽으므로 Suspense로 감쌈
+const NO_INVITES_YET: RoomInvite[] = [];
 const INVITE_REFRESH_MS = 10_000;
 
 export default function StudyRoomLobbyPage() {

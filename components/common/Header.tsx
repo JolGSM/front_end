@@ -3,12 +3,14 @@
 // - 좁은 화면: 위쪽 바(☰ 메뉴 버튼 + 로고 + 화면 제목) → 누르면 왼쪽에서 메뉴가 열림
 // 링크 프리페치: 화면에 보이는 링크를 전부 미리 받아오면 요청이 수십 개 나가서 끄고,
 // 마우스를 올리거나 포커스할 때만 그 링크 하나를 미리 받아옴
+// "스터디룸" 옆 빨간 숫자 = 받은 초대 개수 (hooks/useRoomInviteCount.ts)
 
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Logo } from './Logo';
+import { useRoomInviteCount } from '@/hooks/useRoomInviteCount';
 
 const menuItems = [
   { label: '대시보드', href: '/dashboard' },
@@ -31,12 +33,14 @@ function NavLink({
   active,
   onNavigate,
   muted = false,
+  badge = 0,
 }: {
   href: string;
   label: string;
   active: boolean;
   onNavigate?: () => void;
   muted?: boolean;
+  badge?: number;
 }) {
   const router = useRouter();
   const prefetch = () => router.prefetch(href);
@@ -48,13 +52,21 @@ function NavLink({
       onFocus={prefetch}
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
-      className={`flex min-h-11 items-center rounded-lg px-3 text-sm ${
+      className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm ${
         active
           ? 'bg-emerald-50 font-medium text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
           : `${muted ? 'text-gray-500 dark:text-gray-400' : 'text-gray-600 dark:text-gray-300'} hover:bg-gray-50 dark:hover:bg-gray-800`
       }`}
     >
       {label}
+      {badge > 0 && (
+        <span
+          aria-label={`받은 초대 ${badge}개`}
+          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white"
+        >
+          {badge > 99 ? '99+' : badge}
+        </span>
+      )}
     </Link>
   );
 }
@@ -64,6 +76,7 @@ export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const currentTitle = [...menuItems, settingsItem].find((m) => isActivePath(pathname, m.href))?.label ?? '';
   const close = () => setIsMenuOpen(false);
+  const inviteCount = useRoomInviteCount();
 
   // 메뉴가 열려 있을 때: Esc로 닫기 + 뒤 화면 스크롤 막기
   useEffect(() => {
@@ -81,7 +94,13 @@ export function Header() {
   const nav = (onNavigate?: () => void) => (
     <nav aria-label="주 메뉴" className="flex flex-col gap-1">
       {menuItems.map((item) => (
-        <NavLink key={item.href} {...item} active={isActivePath(pathname, item.href)} onNavigate={onNavigate} />
+        <NavLink
+          key={item.href}
+          {...item}
+          active={isActivePath(pathname, item.href)}
+          onNavigate={onNavigate}
+          badge={item.href === '/study-room' ? inviteCount : 0}
+        />
       ))}
     </nav>
   );
@@ -104,10 +123,13 @@ export function Header() {
         <button
           type="button"
           onClick={() => setIsMenuOpen(true)}
-          aria-label="메뉴 열기"
+          aria-label={inviteCount > 0 ? `메뉴 열기 (받은 초대 ${inviteCount}개)` : '메뉴 열기'}
           aria-expanded={isMenuOpen}
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
         >
+          {inviteCount > 0 && (
+            <span aria-hidden className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-950" />
+          )}
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
