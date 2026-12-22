@@ -22,6 +22,7 @@ import os
 import queue
 import sys
 import threading
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -57,6 +58,10 @@ detector.detect(np.zeros((480, 640, 3), dtype=np.uint8))  # 첫 추론 지연을
 log.info("모델 준비 완료, 백엔드: %s", BACKEND_URL)
 
 
+SESSION_HEADER = "X-Detector-Session"
+IDLE_SESSION_SECONDS = 30 * 60  # 오래 쓰이지 않은 세션 상태는 정리한다
+
+
 @dataclass
 class SessionState:
     session_id: str
@@ -68,10 +73,37 @@ class SessionState:
     failed_count: int = 0
     last_error: str | None = None
     running: bool = True
+    pending: int = 0  # 아직 백엔드로 전송 중인 이벤트 수 (이 세션 것만 기다리려고)
+    last_seen: float = field(default_factory=time.monotonic)
 
 
 state_lock = threading.Lock()
-state: SessionState | None = None
+# 세션 ID → 상태. 여러 사용자가 동시에 써도 서로의 프레임·토큰·카운터가 섞이지 않는다.
+states: dict[str, SessionState] = {}
+pending_done = threading.Condition(state_lock)
+
+
+def _prune_locked() -> None:
+    now = time.monotonic()
+    for sid in [k for k, v in states.items() if not v.running and v.pending == 0 and now - v.last_seen > IDLE_SESSION_SECONDS]:
+        del states[sid]
+
+
+def _get_session(request: Request) -> SessionState:
+    """요청이 가리키는 세션을 찾는다. 헤더가 없으면 세션이 하나뿐일 때만 그 세션(로컬 단독 실행 호환)."""
+    sid = request.headers.get(SESSION_HEADER)
+    with state_lock:
+        if sid:
+            session = states.get(sid)
+        elif len(states) == 1:
+            session = next(iter(states.values()))
+        else:
+            session = None
+        if session is None:
+            raise HTTPException(status_code=409, detail="감지가 시작되지 않았습니다")
+        session.last_seen = time.monotonic()
+        return session
+
 
 # 프레임 처리 응답이 백엔드 전송 때문에 늦어지지 않도록 전송은 별도 스레드에서 처리
 send_queue: "queue.Queue[tuple[SessionState, DetectionEvent]]" = queue.Queue()
@@ -100,6 +132,9 @@ def _sender_loop() -> None:
             session.last_error = f"이벤트 전송 실패: {detail[:200]}"
             log.warning("%s", session.last_error)
         finally:
+            with pending_done:
+                session.pending -= 1
+                pending_done.notify_all()
             send_queue.task_done()
 
 
@@ -107,11 +142,13 @@ threading.Thread(target=_sender_loop, daemon=True).start()
 
 
 def _record(session: SessionState, events: list[DetectionEvent]) -> None:
+    # state_lock 을 잡은 채로 부른다
     for event in events:
         if event.event_type == "drowsy":
             session.drowsy_count += 1
         else:
             session.distraction_count += 1
+        session.pending += 1
         send_queue.put((session, event))
 
 
@@ -151,27 +188,26 @@ def health() -> dict:
 @app.post("/start")
 def start(req: StartRequest) -> dict:
     """감지 시작. 같은 세션으로 다시 부르면(일시정지 후 재개) 누적 횟수를 유지한다."""
-    global state
     with state_lock:
-        if state is not None and state.session_id == req.session_id:
-            state.access_token = req.access_token
-            state.events = EventDetector()
-            state.running = True
+        _prune_locked()
+        session = states.get(req.session_id)
+        if session is not None:
+            session.access_token = req.access_token
+            session.events = EventDetector()
+            session.running = True
+            session.last_seen = time.monotonic()
         else:
-            if state is not None and state.running:
-                _record(state, state.events.flush())
-            state = SessionState(session_id=req.session_id, access_token=req.access_token)
-        return _status(state)
+            session = states[req.session_id] = SessionState(session_id=req.session_id, access_token=req.access_token)
+        return _status(session)
 
 
 @app.post("/token")
-def update_token(req: TokenRequest) -> dict:
+def update_token(req: TokenRequest, request: Request) -> dict:
     """세션이 길어져 액세스 토큰이 재발급되면 프론트가 새 토큰을 넘겨준다."""
+    session = _get_session(request)
     with state_lock:
-        if state is None:
-            raise HTTPException(status_code=409, detail="감지가 시작되지 않았습니다")
-        state.access_token = req.access_token
-        return _status(state)
+        session.access_token = req.access_token
+        return _status(session)
 
 
 @app.post("/frame")
@@ -181,35 +217,42 @@ async def frame(request: Request) -> dict:
     image = cv2.imdecode(np.frombuffer(body, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise HTTPException(status_code=400, detail="JPEG 이미지를 해석할 수 없습니다")
+    session = _get_session(request)
     with state_lock:
-        session = state
-        if session is None or not session.running:
+        if not session.running:
             raise HTTPException(status_code=409, detail="감지가 시작되지 않았습니다")
     obs, _ = detector.detect(image)
     with state_lock:
-        if session is state and session.running:
+        if session.running:
             _record(session, session.events.update(obs))
         return _status(session)
 
 
 @app.post("/stop")
-def stop() -> dict:
-    """감지 종료(일시정지 포함). 진행 중이던 이벤트를 확정하고 전송이 끝날 때까지 기다린다."""
+def stop(request: Request) -> dict:
+    """감지 종료(일시정지 포함). 진행 중이던 이벤트를 확정하고 이 세션의 전송이 끝날 때까지 기다린다."""
+    try:
+        session = _get_session(request)
+    except HTTPException:
+        return {"running": False}
     with state_lock:
-        session = state
-        if session is None:
-            return {"running": False}
         if session.running:
             _record(session, session.events.flush())
             session.running = False
-    send_queue.join()
-    return _status(session)
+        deadline = time.monotonic() + SEND_TIMEOUT_SECONDS * 2
+        while session.pending > 0 and time.monotonic() < deadline:
+            pending_done.wait(timeout=1.0)
+        return _status(session)
 
 
 @app.get("/status")
-def status() -> dict:
+def status(request: Request) -> dict:
+    try:
+        session = _get_session(request)
+    except HTTPException:
+        return {"running": False}
     with state_lock:
-        return _status(state)
+        return _status(session)
 
 
 if __name__ == "__main__":
