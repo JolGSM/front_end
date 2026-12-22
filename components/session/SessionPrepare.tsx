@@ -69,10 +69,10 @@ export function SessionPrepare({
     {
       label:
         blockAgentAvailable === null
-          ? '웹 차단 에이전트 확인 중'
+          ? '웹 차단 확인 중'
           : blockAgentAvailable
-            ? '웹 차단 에이전트 연결됨 (세션 중 사이트 차단)'
-            : '웹 차단 에이전트 꺼짐 (차단 없이 진행 — 에이전트를 실행하세요)',
+            ? '웹 차단 연결됨 (세션 중 사이트 차단)'
+            : '웹 차단 꺼짐 (차단 없이 진행 — 확장 프로그램을 설치하거나 에이전트를 실행하세요)',
       ok: blockAgentAvailable === true,
     },
   ];
