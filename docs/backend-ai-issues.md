@@ -99,7 +99,7 @@ WebSocket은 gateway가 중계하지 않아 room-service(:8007)에 직접 연결
 프론트(`hooks/useCvStream.ts`)는 학습 세션 중 ai-service의 CV 스트림을 구독한다.
 
 - 주소: `NEXT_PUBLIC_CV_WS_URL`이 있으면 `{그 값}/ws/cv/sessions/{session_id}/stream?token=…`
-  (로컬 예: `NEXT_PUBLIC_CV_WS_URL=ws://localhost:8005`)
+  (로컬 예: `NEXT_PUBLIC_CV_WS_URL=ws://localhost:8010`)
 - 없으면 같은 사이트: `wss://jolgsm.https.gsmsv.site/ws/cv/sessions/{session_id}/stream?token=…`
 
 배포 Caddyfile에는 `/ws/rooms/*`만 있어서 지금은 배포 서버에서 연결되지 않는다. 아래 경로를 추가해야 한다.
@@ -107,7 +107,7 @@ ai-service의 경로가 `/ws/cv/...` 그대로이므로 `handle_path`가 아니�
 
 ```
 handle /ws/cv/* {
-	reverse_proxy ai-service:8005
+	reverse_proxy ai-service:8010
 }
 ```
 
