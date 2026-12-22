@@ -46,14 +46,20 @@ export function BlockExtensionGuide() {
       </div>
 
       {installed !== true && (
+        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          ⚠️ 받은 zip 파일은 반드시 압축을 풀어야 해요. zip 파일 그대로는 설치되지 않아요.
+        </p>
         <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-gray-500 dark:text-gray-400">
-          <li>위 버튼으로 zip 파일을 받고 압축을 풉니다. (jolgsm-block-extension 폴더가 생겨요)</li>
+          <li>
+            위 버튼으로 zip 파일을 받고 <b>압축을 풉니다</b>. (파일을 우클릭 → &lsquo;모두 압축 풀기&rsquo; → jolgsm-block-extension 폴더가
+            생겨요)
+          </li>
           <li>
             주소창에 <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">chrome://extensions</code> (Edge는{' '}
             <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">edge://extensions</code>)를 입력해 엽니다.
           </li>
           <li>오른쪽 위(Edge는 왼쪽 아래)의 &lsquo;개발자 모드&rsquo;를 켭니다.</li>
-          <li>&lsquo;압축해제된 확장 프로그램을 로드합니다&rsquo;를 눌러 2번에서 푼 폴더를 선택합니다.</li>
+          <li>&lsquo;압축해제된 확장 프로그램을 로드합니다&rsquo;를 눌러, 1번에서 <b>압축을 푼 폴더</b>(zip 파일이 아니라 jolgsm-block-extension 폴더)를 선택합니다.</li>
           <li>
             이 페이지로 돌아와 아래 &lsquo;다시 확인&rsquo;을 누릅니다. 확장 ID가{' '}
             <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">{BLOCK_EXTENSION_ID}</code> 로 보이면 정상입니다.
