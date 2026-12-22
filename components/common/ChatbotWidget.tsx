@@ -15,10 +15,12 @@ const WELCOME: ChatbotMessage = {
   text: '안녕하세요! JolGSM 챗봇이에요. 공부 계획이나 앱 사용법에 대해 물어보세요.',
 };
 
-function ChatIcon() {
+// 앱 아이콘(app/icon.svg)과 같은 모양 — 초록 둥근 사각형 + 흰색 J
+function ChatIcon({ className }: { className: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-6 w-6" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h8M8 14h5m-9 6 2.6-2.6A2 2 0 0 1 8 17h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14Z" />
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#10b981" />
+      <path d="M38 14v24a10 10 0 0 1-20 0" fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" />
     </svg>
   );
 }
@@ -80,9 +82,9 @@ export function ChatbotWidget() {
         ref={buttonRef}
         onClick={() => setIsOpen(true)}
         aria-label="챗봇 열기"
-        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg transition hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 sm:bottom-6 sm:right-6"
+        className="fixed bottom-5 right-5 z-40 h-14 w-14 rounded-[14px] shadow-lg transition hover:scale-105 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 sm:bottom-6 sm:right-6"
       >
-        <ChatIcon />
+        <ChatIcon className="h-14 w-14" />
       </button>
     );
   }
@@ -95,9 +97,7 @@ export function ChatbotWidget() {
       className="fixed inset-x-3 bottom-3 z-40 flex h-[min(520px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[360px] dark:border-gray-700 dark:bg-gray-900"
     >
       <header className="flex items-center gap-2 border-b border-gray-100 py-1 pl-4 pr-1 dark:border-gray-800">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
-          <ChatIcon />
-        </span>
+        <ChatIcon className="h-8 w-8 shrink-0" />
         <h2 id={titleId} className="flex-1 text-sm font-semibold text-gray-800 dark:text-gray-100">
           JolGSM 챗봇
         </h2>
