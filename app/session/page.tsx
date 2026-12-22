@@ -130,29 +130,34 @@ export default function SessionPage() {
         isEnding={isEnding}
       />
 
-      <ActivityTimer
-        formattedTime={formattedTime}
-        isPaused={isPaused}
-        onTogglePause={handleTogglePause}
-        stats={{
-          drowsyCount: detection.status?.drowsyCount ?? 0,
-          distractedCount: detection.status?.distractionCount ?? 0,
-          awayCount: 0,
-        }}
-      />
+      {/* 왼쪽: 타이머 / 오른쪽: 카메라(크기 조절 가능) — md 미만에서는 카메라 위, 타이머 아래 */}
+      <main className="flex flex-1 flex-col gap-6 px-4 pb-6 sm:px-6 md:flex-row md:items-center md:gap-8">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 py-6">
+          <ActivityTimer
+            formattedTime={formattedTime}
+            isPaused={isPaused}
+            onTogglePause={handleTogglePause}
+            stats={{
+              drowsyCount: detection.status?.drowsyCount ?? 0,
+              distractedCount: detection.status?.distractionCount ?? 0,
+              awayCount: 0,
+            }}
+          />
 
-      {detection.available && detection.status?.running && (
-        <p className="text-center text-xs text-gray-400">
-          {detection.status.active.includes('drowsy')
-            ? '😴 졸음이 감지되고 있어요'
-            : detection.status.active.includes('distraction')
-              ? '📱 집중이 흐트러졌어요'
-              : '감지 AI 작동 중'}
-        </p>
-      )}
-      {detection.error && <p className="text-center text-xs text-red-500">{detection.error}</p>}
+          {detection.available && detection.status?.running && (
+            <p className="text-center text-xs text-gray-400">
+              {detection.status.active.includes('drowsy')
+                ? '😴 졸음이 감지되고 있어요'
+                : detection.status.active.includes('distraction')
+                  ? '📱 집중이 흐트러졌어요'
+                  : '감지 AI 작동 중'}
+            </p>
+          )}
+          {detection.error && <p className="text-center text-xs text-red-500">{detection.error}</p>}
+        </div>
 
-      <CameraMonitor videoRef={videoRef} isCameraOn={isCameraOn} error={cameraError} />
+        <CameraMonitor videoRef={videoRef} isCameraOn={isCameraOn} error={cameraError} />
+      </main>
     </div>
   );
 }
