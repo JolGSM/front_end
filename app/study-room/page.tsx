@@ -20,6 +20,7 @@ import {
   deleteRoom,
   deleteRoomErrorMessage,
   fetchRoomInvites,
+  isRoomGoneError,
   fetchRooms,
   joinErrorMessage,
   joinRoom,
@@ -96,6 +97,13 @@ function StudyRoomLobby() {
     try {
       await joinRoom(room.id, password);
     } catch (err) {
+      // 그사이 방이 삭제됐으면: 그 방의 초대·목록 항목을 바로 지우고 "삭제된 스터디룸" 안내
+      if (isRoomGoneError(err)) {
+        setInvites((prev) => prev.filter((i) => i.roomId !== room.id));
+        setRooms((prev) => prev.filter((r) => r.id !== room.id));
+        setJoinError(joinErrorMessage('ROOM_NOT_FOUND'));
+        return false;
+      }
       setJoinError(joinErrorMessage(err instanceof ApiError ? err.code : undefined));
       return false;
     }
