@@ -24,6 +24,7 @@ interface Props {
   isCameraOn: boolean;
   cameraError: string | null;
   detectorAvailable: boolean | null; // 로컬 감지 헬퍼 실행 여부 (null = 확인 중)
+  blockAgentAvailable: boolean | null; // 웹 차단 에이전트(사용자 PC 트레이 앱) 실행 여부 (null = 확인 중)
   onStart: () => void;
 }
 
@@ -35,6 +36,7 @@ export function SessionPrepare({
   isCameraOn,
   cameraError,
   detectorAvailable,
+  blockAgentAvailable,
   onStart,
 }: Props) {
   const [activeBlockCount, setActiveBlockCount] = useState<number | null>(null);
@@ -63,6 +65,15 @@ export function SessionPrepare({
             ? `웹 차단 목록 활성화됨 (${activeBlockCount}개 사이트)`
             : '활성화된 웹 차단 목록 없음',
       ok: (activeBlockCount ?? 0) > 0,
+    },
+    {
+      label:
+        blockAgentAvailable === null
+          ? '웹 차단 에이전트 확인 중'
+          : blockAgentAvailable
+            ? '웹 차단 에이전트 연결됨 (세션 중 사이트 차단)'
+            : '웹 차단 에이전트 꺼짐 (차단 없이 진행 — 에이전트를 실행하세요)',
+      ok: blockAgentAvailable === true,
     },
   ];
 
