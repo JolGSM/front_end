@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 빌드할 때 만들어지는 확장 프로그램 zip
+/public/jolgsm-block-extension.zip
