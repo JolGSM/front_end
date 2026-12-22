@@ -136,7 +136,7 @@ export function SessionPrepare({
                 autoPlay
                 muted
                 playsInline
-                className={`h-full w-full -scale-x-100 object-cover ${isCameraOn ? '' : 'hidden'}`}
+                className={`h-full w-full object-cover ${isCameraOn ? '' : 'hidden'}`}
               />
               {!isCameraOn && (
                 <>

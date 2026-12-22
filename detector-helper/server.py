@@ -332,10 +332,7 @@ async def frame(request: Request) -> dict:
     image = cv2.imdecode(np.frombuffer(body, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise HTTPException(status_code=400, detail="JPEG 이미지를 해석할 수 없습니다")
-    # 브라우저는 웹캠을 거울 모드(좌우 반전)로 보여 줌 → 박스를 그리기 전에 같은 방향으로 뒤집어 두면
-    # AI 분석 화면도 거울 방향이면서 라벨 글자는 똑바로 보임 (CSS로 뒤집으면 글자까지 뒤집힘)
-    # 모델 클래스(얼굴/눈 뜸·감음/입 벌림/휴대폰/담배)에 좌우 구분이 없어서 판정 결과는 그대로
-    image = cv2.flip(image, 1)
+    # 좌우 반전하지 않음 — 브라우저도 웹캠을 반전 없이 보여 주므로, 받은 그대로 박스를 그려야 원본과 같은 방향
     session = _get_session(request)
     with state_lock:
         if not session.running:
