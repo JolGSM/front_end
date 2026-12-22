@@ -89,8 +89,10 @@ async function start(rawDomains, session) {
       apiBase: (session && session.apiBase) || prev.apiBase || API_BASE,
       hits: sameSession ? prev.hits || 0 : 0,   // 같은 세션이면(일시정지 후 재개 포함) 이어서, 세션이 바뀌면 처음부터 센다
       lastHit: sameSession ? prev.lastHit || 0 : 0,
+      pending: prev.pending || [],
     },
   });
+  await flushPending();
   // 목록이 바뀌었거나 처음 켜질 때만 열린 탭을 정리한다 (신호마다 하면 불필요)
   if (!prev.active || prev.domains.join() !== domains.join()) await blockOpenTabs(domains);
   return { active: true, count: domains.length };
@@ -125,26 +127,46 @@ chrome.runtime.onMessageExternal.addListener((msg, _sender, sendResponse) => {
   return true; // 비동기 응답
 });
 
+async function postDistraction(s, at) {
+  const res = await fetch(`${s.apiBase || API_BASE}/ai/cv/sessions/${encodeURIComponent(s.sessionId)}/events`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.token}` },
+    body: JSON.stringify({
+      event_type: 'distraction',
+      start_time: new Date(at).toISOString(),
+      end_time: new Date(at + EVENT_DURATION_MS).toISOString(),
+    }),
+  });
+  if (!res.ok) console.warn('JolGSM: 딴짓 이벤트 전송 실패', res.status);
+  return res.status;
+}
+
+// 세션 ID/토큰을 모를 때 들어온 차단은 모아 뒀다가, 알게 되면 보낸다
+async function flushPending() {
+  const s = await getState();
+  if (!s.sessionId || !s.token || !(s.pending || []).length) return;
+  const pending = s.pending;
+  await chrome.storage.local.set({ state: { ...s, pending: [] } });
+  for (const at of pending) await postDistraction(s, at).catch(() => {});
+}
+
 // 차단된 사이트에 들어가려 했음 → 딴짓 +1 (백엔드에 이벤트 전송)
 async function recordBlockedVisit() {
   const s = await getState();
   const now = Date.now();
-  if (!s.active || now - (s.lastHit || 0) < DEDUPE_MS) return;
+  if (!s.active) return '차단 꺼짐 상태라 세지 않음';
+  if (now - (s.lastHit || 0) < DEDUPE_MS) return `직전 차단 ${Math.round((now - (s.lastHit || 0)) / 1000)}초 전이라 묶음(5초 이내)`;
   await chrome.storage.local.set({ state: { ...s, hits: (s.hits || 0) + 1, lastHit: now } });
-  if (!s.sessionId || !s.token) return;
+  if (!s.sessionId || !s.token) {
+    const cur = await getState();
+    await chrome.storage.local.set({ state: { ...cur, pending: [...(cur.pending || []), now] } });
+    return '카운터 +1 (세션 정보 대기 중 → 곧 서버로 전송)';
+  }
   try {
-    const res = await fetch(`${s.apiBase || API_BASE}/ai/cv/sessions/${encodeURIComponent(s.sessionId)}/events`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.token}` },
-      body: JSON.stringify({
-        event_type: 'distraction',
-        start_time: new Date(now).toISOString(),
-        end_time: new Date(now + EVENT_DURATION_MS).toISOString(),
-      }),
-    });
-    if (!res.ok) console.warn('JolGSM: 딴짓 이벤트 전송 실패', res.status);
+    return `카운터 +1, 서버 전송 HTTP ${await postDistraction(s, now)}`;
   } catch (e) {
     console.warn('JolGSM: 딴짓 이벤트 전송 실패', e);
+    return `카운터 +1, 서버 전송 실패: ${e}`;
   }
 }
 
@@ -155,7 +177,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === 'blocked') {
-    recordBlockedVisit().finally(() => sendResponse({ ok: true }));
+    recordBlockedVisit().then((note) => sendResponse({ ok: true, note })).catch((e) => sendResponse({ ok: false, note: String(e) }));
     return true;
   }
 });
