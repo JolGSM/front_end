@@ -7,8 +7,12 @@ import { createPlan, deletePlan, fetchPlansByDate, updatePlan } from '@/lib/api/
 import { PlanCreateInput } from '@/types/plan';
 
 // 오늘(선택한 날짜) 일정 조회
-export function usePlansByDate(date: string) {
+export function usePlansByDate(
+  date: string,
+  options?: { enabled?: boolean; refetchInterval?: number; refetchIntervalInBackground?: boolean }
+) {
   return useQuery({
+    ...options,
     queryKey: ['plans', date],
     queryFn: () => fetchPlansByDate(date),
   });

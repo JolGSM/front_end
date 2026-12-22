@@ -14,11 +14,13 @@ import { ActivityOption, SessionPrepare } from '@/components/session/SessionPrep
 import { useSessionTimer } from '@/hooks/useSessionTimer';
 import { useCameraDetection } from '@/hooks/useCameraDetection';
 import { useDetector } from '@/hooks/useDetector';
+import { useAlarmSetting } from '@/hooks/useAlarmSetting';
 import { useBlockAgent } from '@/hooks/useBlockAgent';
 import { cvStatusLabel, useCvStream } from '@/hooks/useCvStream';
 import { endSession, fetchSessions, pauseSession, resumeSession, startSession } from '@/lib/api/sessions';
 import { ApiError } from '@/types/api';
 import { fetchPlansByDate } from '@/lib/api/plans';
+import { playAlarmSound } from '@/lib/utils/alarm';
 import { getTodayDateString } from '@/lib/utils/date';
 
 // 오늘 일정이 없을 때 쓰는 기본 활동
@@ -79,6 +81,21 @@ export default function SessionPage() {
     sessionId,
     enabled: isPrepared && !isPaused && !isEnding && isCameraOn,
   });
+
+  // 졸음은 깰 때까지 3초마다, 딴짓은 시작될 때 한 번 경고음
+  const focusAlarmOn = useAlarmSetting('focus');
+  const isWatching = focusAlarmOn && isPrepared && !isPaused && !isEnding && isCameraOn;
+  const isDrowsy = isWatching && !!detection.status?.active.includes('drowsy');
+  const isDistracted = isWatching && !!detection.status?.active.includes('distraction');
+  useEffect(() => {
+    if (!isDrowsy) return;
+    playAlarmSound();
+    const timer = setInterval(playAlarmSound, 3000);
+    return () => clearInterval(timer);
+  }, [isDrowsy]);
+  useEffect(() => {
+    if (isDistracted) playAlarmSound();
+  }, [isDistracted]);
 
   // ai-service CV 스트림 구독(서버 → 브라우저): 분석된 프레임·상태·PERCLOS. 연결 안 되면 기존 감지 헬퍼 표시만 씀
   const cvStream = useCvStream({ sessionId, enabled: isPrepared && !isPaused && !isEnding });

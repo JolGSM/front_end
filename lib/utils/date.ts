@@ -56,6 +56,16 @@ export function formatElapsedTime(totalSeconds: number): string {
 }
 // 오늘 날짜를 "YYYY-MM-DD" 형태로 반환
 export function getTodayDateString(): string {
-  const now = new Date();
-  return toDateString(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  return toLocalDateString(new Date());
+}
+
+// Date → 내 기기 시간대 기준 "YYYY-MM-DD"
+export function toLocalDateString(date: Date): string {
+  return toDateString(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
+// 서버가 기록한 시각(created_at 등) → Date. 백엔드는 UTC를 타임존 표시 없이 내려줘서 그냥 읽으면 9시간 어긋남
+// (일정의 start_at/end_at은 한국 시각 그대로라 여기에 쓰면 안 됨)
+export function parseServerTime(value: string): Date {
+  return new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}Z`);
 }

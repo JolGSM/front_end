@@ -1,11 +1,13 @@
 /*설정: 프로필/CV 감지/알림/다크모드*/
-// 프로필(이름/이메일)은 /users/me로 실제 연동됨. 프로필 사진은 이 브라우저에만 저장(업로드 API 없음). CV 감지·알림 on/off는 백엔드에 저장하는 API가 문서에 없어 로컬 상태로만 동작
+// 프로필(이름/이메일)은 /users/me로 실제 연동됨. 프로필 사진은 이 브라우저에만 저장(업로드 API 없음). CV 감지 on/off는 백엔드에 저장하는 API가 문서에 없어 로컬 상태로만 동작
+// 알림은 이 브라우저에 저장되고 실제로 동작함 (components/settings/AlarmSection.tsx)
 // 다크 모드만 예외로 실제로 동작함 (app/theme-provider.tsx)
 
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/common/Header';
+import { AlarmSection } from '@/components/settings/AlarmSection';
 import { ProfileSection } from '@/components/settings/ProfileSection';
 import { SettingsSection } from '@/components/settings/SettingsSection';
 import { SettingToggleRow } from '@/components/settings/SettingToggleRow';
@@ -27,15 +29,9 @@ const INITIAL_CV_SETTINGS: ToggleItem[] = [
   { id: 'head-pose', label: '머리 방향 감지', description: '정면 기준 각도 벗어남 감지', enabled: true }
 ];
 
-const INITIAL_NOTIFICATION_SETTINGS: ToggleItem[] = [
-  { id: 'plan-reminder', label: '일정 시작 10분 전 알림', description: '', enabled: true },
-  { id: 'daily-feedback', label: '일일 종합 피드백 알림', description: '', enabled: true },
-];
-
 export default function SettingsPage() {
   const router = useRouter();
   const [cvSettings, setCvSettings] = useState(INITIAL_CV_SETTINGS);
-  const [notificationSettings, setNotificationSettings] = useState(INITIAL_NOTIFICATION_SETTINGS);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [user, setUser] = useState({ id: '', name: '', email: '', profileImageUrl: null as string | null });
 
@@ -91,18 +87,7 @@ export default function SettingsPage() {
               </div>
             </SettingsSection>
 
-            <SettingsSection title="알림">
-              <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-700">
-                {notificationSettings.map((item) => (
-                  <SettingToggleRow
-                    key={item.id}
-                    label={item.label}
-                    checked={item.enabled}
-                    onChange={(enabled) => toggleItem(setNotificationSettings, item.id, enabled)}
-                  />
-                ))}
-              </div>
-            </SettingsSection>
+            <AlarmSection />
 
             <ThemeSection />
 
