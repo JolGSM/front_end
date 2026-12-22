@@ -1,10 +1,14 @@
-// "프로필 편집" 모달 — 닉네임 / 한 줄 소개 / 공개 범위 수정
+// "프로필 편집" 모달 — 프로필 사진 / 닉네임 / 한 줄 소개 / 공개 범위 수정
+// 사진은 고르면 미리보기만 바뀌고 "저장"을 눌러야 적용됨(취소하면 그대로). 이 브라우저에만 저장 — hooks/useLocalProfileImage.ts 참고
 
 'use client';
-import { FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { ProfileEditInput, ProfileVisibility } from '@/types/profile';
+import { MAX_PROFILE_IMAGE_BYTES, useLocalProfileImage } from '@/hooks/useLocalProfileImage';
 
 interface Props {
+  userId: string;
+  serverImageUrl?: string | null;
   initialNickname: string;
   initialBio: string;
   initialVisibility: ProfileVisibility;
@@ -15,6 +19,8 @@ interface Props {
 const VISIBILITIES: ProfileVisibility[] = ['전체 공개', '친구만', '비공개'];
 
 export function ProfileEditModal({
+  userId,
+  serverImageUrl,
   initialNickname,
   initialBio,
   initialVisibility,
@@ -25,11 +31,55 @@ export function ProfileEditModal({
   const [bio, setBio] = useState(initialBio);
   const [visibility, setVisibility] = useState<ProfileVisibility>(initialVisibility);
 
-  const canSubmit = !!nickname.trim();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { image: savedImage, setImage, clearImage } = useLocalProfileImage(userId);
+  // 고른 사진(아직 저장 전) + 미리보기용 object URL
+  const [pending, setPending] = useState<{ file: File; url: string } | null>(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  // 미리보기 object URL은 바뀌거나 모달이 닫힐 때 해제
+  useEffect(() => {
+    if (!pending) return;
+    return () => URL.revokeObjectURL(pending.url);
+  }, [pending]);
+
+  const shownImage = pending ? pending.url : removePhoto ? null : (savedImage ?? serverImageUrl ?? null);
+  const canRemove = !!pending || (!removePhoto && !!savedImage);
+
+  const canSubmit = !!nickname.trim() && !isSaving;
+
+  const handlePickPhoto = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // 같은 파일을 다시 골라도 change가 일어나게
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return setPhotoError('이미지 파일만 선택할 수 있습니다');
+    if (file.size > MAX_PROFILE_IMAGE_BYTES) return setPhotoError('10MB 이하의 이미지를 선택해주세요');
+    setPhotoError('');
+    setRemovePhoto(false);
+    setPending({ file, url: URL.createObjectURL(file) });
+  };
+
+  const handleRemovePhoto = () => {
+    setPending(null);
+    setRemovePhoto(true);
+    setPhotoError('');
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
+    setIsSaving(true);
+    try {
+      if (pending) await setImage(pending.file);
+      else if (removePhoto) clearImage();
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : '사진을 바꾸지 못했습니다');
+      setIsSaving(false);
+      return;
+    }
+    setIsSaving(false);
     onSave({ nickname: nickname.trim(), bio: bio.trim(), visibility });
   };
 
@@ -49,21 +99,54 @@ export function ProfileEditModal({
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex justify-center">
+          <div className="flex flex-col items-center gap-2">
             <div className="relative">
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-200 text-2xl font-bold text-gray-500 dark:bg-gray-700 dark:text-gray-300">
-                {nickname.slice(0, 1) || '?'}
-              </span>
-              {/* ⚠️ 아바타 이미지 업로드는 아직 없음 — 자리표시자 배지만 표시 */}
               <button
                 type="button"
-                onClick={() => console.log('아바타 변경')}
-                aria-label="아바타 변경"
-                className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-xs text-white hover:bg-emerald-600"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={!userId}
+                aria-label="프로필 사진 변경"
+                className="group relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-gray-200 text-2xl font-bold text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:cursor-default dark:bg-gray-700 dark:text-gray-300"
+              >
+                {shownImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- object/data URL이라 next/image 최적화 대상이 아님
+                  <img src={shownImage} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  nickname.slice(0, 1) || '?'
+                )}
+                <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-xs font-medium text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                  변경
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={!userId}
+                aria-hidden="true"
+                tabIndex={-1}
+                className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-xs text-white ring-2 ring-white hover:bg-emerald-600 dark:ring-gray-900"
               >
                 📷
               </button>
+              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePickPhoto} />
             </div>
+            <div className="flex gap-3 text-sm">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={!userId}
+                className="text-emerald-600 hover:underline disabled:opacity-50 dark:text-emerald-400"
+              >
+                사진 변경
+              </button>
+              {canRemove && (
+                <button type="button" onClick={handleRemovePhoto} className="text-gray-400 hover:text-red-500 hover:underline">
+                  사진 삭제
+                </button>
+              )}
+            </div>
+            {photoError && <p className="text-sm text-red-500">{photoError}</p>}
+            <p className="text-xs text-gray-400">사진은 이 브라우저에만 저장돼요</p>
           </div>
 
           <div>
@@ -123,7 +206,7 @@ export function ProfileEditModal({
               disabled={!canSubmit}
               className="flex-1 rounded-xl bg-emerald-500 py-3 text-sm font-medium text-white hover:bg-emerald-600 disabled:opacity-50"
             >
-              저장
+              {isSaving ? '저장 중…' : '저장'}
             </button>
           </div>
         </form>
