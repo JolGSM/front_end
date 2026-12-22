@@ -1,15 +1,24 @@
-/*친구 찾기: 닉네임 검색 + 받은 친구 요청 수락·거절*/
-// user-service(/users/search, /friends/requests*)에 연동됨
+/*친구 찾기: 닉네임 검색 + 받은 친구 요청 수락·거절 + 내 친구 목록·삭제*/
+// user-service(/users/search, /friends/requests*, /friends)에 연동됨
 
 'use client';
 import { useEffect, useState } from 'react';
 import { Header } from '@/components/common/Header';
 import { FriendSearchResultCard } from '@/components/friends/FriendSearchResultCard';
 import { FriendRequestCard } from '@/components/friends/FriendRequestCard';
+import { FriendCard } from '@/components/friends/FriendCard';
 import { FriendRequest, FriendSearchResult } from '@/types/friends';
+import { Friend } from '@/types/profile';
 import { searchUsersByNickname } from '@/lib/api/users';
 import { ApiError } from '@/types/api';
-import { acceptFriendRequest, fetchReceivedFriendRequests, rejectFriendRequest, sendFriendRequest } from '@/lib/api/friends';
+import {
+  acceptFriendRequest,
+  fetchFriends,
+  fetchReceivedFriendRequests,
+  rejectFriendRequest,
+  removeFriend,
+  sendFriendRequest,
+} from '@/lib/api/friends';
 
 export default function FriendsPage() {
   const [query, setQuery] = useState('');
@@ -17,11 +26,23 @@ export default function FriendsPage() {
   const [requestedIds, setRequestedIds] = useState<string[]>([]);
   const [receivedRequests, setReceivedRequests] = useState<FriendRequest[]>([]);
   const [requestsError, setRequestsError] = useState(false);
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [friendsError, setFriendsError] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+
+  const loadFriends = () =>
+    fetchFriends()
+      .then((list) => {
+        setFriends(list);
+        setFriendsError(false);
+      })
+      .catch(() => setFriendsError(true));
 
   useEffect(() => {
     fetchReceivedFriendRequests()
       .then(setReceivedRequests)
       .catch(() => setRequestsError(true));
+    loadFriends();
   }, []);
 
   useEffect(() => {
@@ -47,11 +68,32 @@ export default function FriendsPage() {
   const handleAccept = async (id: string) => {
     setReceivedRequests((prev) => prev.filter((r) => r.id !== id));
     await acceptFriendRequest(id).catch(() => {});
+    loadFriends();
   };
 
   const handleReject = async (id: string) => {
     setReceivedRequests((prev) => prev.filter((r) => r.id !== id));
     await rejectFriendRequest(id).catch(() => {});
+  };
+
+  // 친구 삭제는 양방향(상대 목록에서도 사라짐)이라 한 번 확인받고 지움
+  const handleRemove = async (friend: Friend) => {
+    if (!confirm(`${friend.nickname}님을 친구에서 삭제할까요?
+상대방의 친구 목록에서도 사라집니다.`)) return;
+    setRemovingId(friend.id);
+    try {
+      await removeFriend(friend.id);
+      setFriends((prev) => prev.filter((f) => f.id !== friend.id));
+    } catch (err) {
+      // 이미 친구가 아니면(404) 목록에서만 지움
+      if (err instanceof ApiError && err.status === 404) {
+        setFriends((prev) => prev.filter((f) => f.id !== friend.id));
+      } else {
+        alert('친구를 삭제하지 못했습니다. 잠시 후 다시 시도해주세요');
+      }
+    } finally {
+      setRemovingId(null);
+    }
   };
 
   return (
@@ -112,6 +154,26 @@ export default function FriendsPage() {
               </div>
             )
           )}
+
+          <div className="mt-6">
+            <p className="mb-2 text-sm font-medium text-gray-600 dark:text-gray-300">내 친구 ({friends.length})</p>
+            <div className="flex flex-col gap-2">
+              {friendsError ? (
+                <p className="text-sm text-gray-400">친구 목록을 불러오지 못했습니다.</p>
+              ) : friends.length === 0 ? (
+                <p className="text-sm text-gray-400">아직 친구가 없습니다.</p>
+              ) : (
+                friends.map((friend) => (
+                  <FriendCard
+                    key={friend.id}
+                    friend={friend}
+                    isRemoving={removingId === friend.id}
+                    onRemove={() => handleRemove(friend)}
+                  />
+                ))
+              )}
+            </div>
+          </div>
         </div>
       </main>
     </div>
