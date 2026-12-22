@@ -332,7 +332,8 @@ async def frame(request: Request) -> dict:
     image = cv2.imdecode(np.frombuffer(body, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise HTTPException(status_code=400, detail="JPEG 이미지를 해석할 수 없습니다")
-    # 좌우 반전하지 않음 — 브라우저도 웹캠을 반전 없이 보여 주므로, 받은 그대로 박스를 그려야 원본과 같은 방향
+    # 좌우 반전하지 않음 — 거울 모드 반전은 브라우저(useDetector)가 프레임을 보내기 전에 이미 함.
+    # 여기서 또 뒤집으면 AI 분석 화면만 원본과 반대 방향이 됨
     session = _get_session(request)
     with state_lock:
         if not session.running:
