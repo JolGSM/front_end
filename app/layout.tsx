@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import './globals.css';
 import { Providers } from './providers';
+import { ChatbotWidget } from '@/components/common/ChatbotWidget';
 
 // 다크 모드 클래스를 React가 붙이기 전에 먼저 적용해서 라이트→다크 깜빡임(FOUC) 방지
 // 설정에서 고른 값이 없으면 기기(OS·브라우저)의 다크 모드 설정을 따름
@@ -38,7 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInitScript}
         </Script>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <ChatbotWidget />
+        </Providers>
       </body>
     </html>
   );
