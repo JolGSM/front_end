@@ -1,6 +1,7 @@
 // 세션 종료 후 요약 화면
 // 실제 공부 시간 = 세션 종료 응답(3.4), 졸음/딴짓 = 세션 CV 통계(4.2), AI 피드백 = 세션 피드백(5.2)
 // 집중률은 (공부 시간 - 졸음/딴짓 시간) / 공부 시간으로 프론트에서 계산
+// 집중 타임라인 = 세션 화면에서 1초마다 기록한 상태 구간(lib/utils/focus-timeline.ts)을 길이 비율대로 이어 붙인 막대
 
 'use client';
 import Link from 'next/link';
@@ -9,6 +10,7 @@ import { Logo } from '@/components/common/Logo';
 import { formatElapsedTime } from '@/lib/utils/date';
 import { CvSummary } from '@/lib/api/cv';
 import { SessionFeedbackContent } from '@/lib/api/feedback';
+import { FocusSegment, FocusState } from '@/lib/utils/focus-timeline';
 
 interface Props {
   title: string;
@@ -16,6 +18,85 @@ interface Props {
   studySeconds: number | null;
   cvSummary: CvSummary | null;
   feedback: SessionFeedbackContent | null;
+  timeline: FocusSegment[];
+}
+
+const TIMELINE_STYLE: Record<FocusState, { label: string; bar: string; dot: string }> = {
+  focus: { label: '집중', bar: 'bg-emerald-400', dot: 'bg-emerald-400' },
+  drowsy: { label: '졸음', bar: 'bg-red-400', dot: 'bg-red-400' },
+  distraction: { label: '딴짓', bar: 'bg-amber-400', dot: 'bg-amber-400' },
+  paused: { label: '정지', bar: 'bg-blue-400', dot: 'bg-blue-400' },
+};
+
+function formatClock(ms: number): string {
+  return new Date(ms).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+}
+
+function formatDuration(ms: number): string {
+  const total = Math.round(ms / 1000);
+  const m = Math.floor(total / 60);
+  const sec = total % 60;
+  return m > 0 ? `${m}분 ${sec}초` : `${sec}초`;
+}
+
+function FocusTimeline({ segments }: { segments: FocusSegment[] }) {
+  const start = segments[0]?.start ?? 0;
+  const end = segments[segments.length - 1]?.end ?? 0;
+  const total = end - start;
+  const hasData = segments.length > 0 && total >= 1000;
+
+  // 상태별 합계 (범례 옆에 표시)
+  const totals: Record<FocusState, number> = { focus: 0, drowsy: 0, distraction: 0, paused: 0 };
+  for (const s of segments) totals[s.state] += s.end - s.start;
+
+  return (
+    <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+      <p className="mb-3 text-sm font-medium text-gray-600 dark:text-gray-300">집중 타임라인</p>
+      {hasData ? (
+        <>
+          <div
+            role="img"
+            aria-label={`집중 타임라인: ${(Object.keys(totals) as FocusState[])
+              .filter((k) => totals[k] > 0)
+              .map((k) => `${TIMELINE_STYLE[k].label} ${formatDuration(totals[k])}`)
+              .join(', ')}`}
+            className="flex h-3 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+          >
+            {segments.map((s, i) => {
+              const width = ((s.end - s.start) / total) * 100;
+              if (width <= 0) return null;
+              return (
+                <span
+                  key={i}
+                  title={`${TIMELINE_STYLE[s.state].label} ${formatClock(s.start)} ~ ${formatClock(s.end)} (${formatDuration(s.end - s.start)})`}
+                  className={`h-full ${TIMELINE_STYLE[s.state].bar}`}
+                  style={{ width: `${width}%` }}
+                />
+              );
+            })}
+          </div>
+          <div className="mt-1.5 flex justify-between text-xs text-gray-400">
+            <span>{formatClock(start)}</span>
+            <span>{formatClock(end)}</span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex h-3 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700" />
+          <p className="mt-2 text-xs text-gray-400">타임라인 데이터가 없습니다</p>
+        </>
+      )}
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+        {(Object.keys(TIMELINE_STYLE) as FocusState[]).map((k) => (
+          <span key={k} className="flex items-center gap-1">
+            <span className={`h-2 w-2 rounded-full ${TIMELINE_STYLE[k].dot}`} />
+            {TIMELINE_STYLE[k].label}
+            {hasData && totals[k] > 0 && <span className="text-gray-400">{formatDuration(totals[k])}</span>}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function formatSeconds(seconds: number): string {
@@ -24,7 +105,7 @@ function formatSeconds(seconds: number): string {
   return m > 0 ? `총 ${m}분 ${s}초` : `총 ${s}초`;
 }
 
-export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary, feedback }: Props) {
+export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary, feedback, timeline }: Props) {
   const router = useRouter();
 
   const lostSeconds = cvSummary ? cvSummary.totalDrowsySeconds + cvSummary.totalDistractionSeconds : 0;
@@ -94,25 +175,7 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
               ))}
             </div>
 
-            <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
-              <p className="mb-3 text-sm font-medium text-gray-600 dark:text-gray-300">집중 타임라인</p>
-              <div className="flex h-3 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700" />
-              <p className="mt-2 text-xs text-gray-400">타임라인 데이터가 없습니다</p>
-              <div className="mt-3 flex gap-4 text-xs text-gray-500">
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" />집중
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-red-400" />졸음
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-amber-400" />딴짓
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-blue-400" />정지
-                </span>
-              </div>
-            </div>
+            <FocusTimeline segments={timeline} />
           </div>
 
           <aside className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">

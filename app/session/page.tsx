@@ -17,6 +17,8 @@ import { useDetector } from '@/hooks/useDetector';
 import { useAlarmSetting } from '@/hooks/useAlarmSetting';
 import { useBlockAgent } from '@/hooks/useBlockAgent';
 import { cvStatusLabel, useCvStream } from '@/hooks/useCvStream';
+import { useFocusTimeline } from '@/hooks/useFocusTimeline';
+import { saveFocusTimeline } from '@/lib/utils/focus-timeline';
 import { endSession, fetchSessions, pauseSession, resumeSession, startSession } from '@/lib/api/sessions';
 import { ApiError } from '@/types/api';
 import { fetchPlansByDate } from '@/lib/api/plans';
@@ -97,6 +99,14 @@ export default function SessionPage() {
     if (isDistracted) playAlarmSound();
   }, [isDistracted]);
 
+  // 요약 화면 "집중 타임라인"용 기록 — 경고음 설정과 상관없이 실제 감지 상태 기준
+  const timeline = useFocusTimeline({
+    running: isPrepared && !isEnding,
+    isPaused,
+    isDrowsy: !!detection.status?.active.includes('drowsy'),
+    isDistracted: !!detection.status?.active.includes('distraction'),
+  });
+
   // ai-service CV 스트림 구독(서버 → 브라우저): 분석된 프레임·상태·PERCLOS. 연결 안 되면 기존 감지 헬퍼 표시만 씀
   const cvStream = useCvStream({ sessionId, enabled: isPrepared && !isPaused && !isEnding });
   const cvStatusText = cvStatusLabel(cvStream.status);
@@ -113,8 +123,9 @@ export default function SessionPage() {
   };
 
   const handleEndSession = async () => {
-    setIsEnding(true);
     const sessionId = sessionIdRef.current;
+    saveFocusTimeline(sessionId, timeline.finish());
+    setIsEnding(true);
     // 감지 헬퍼의 마지막 이벤트까지 백엔드에 저장한 뒤 세션을 끝내야 요약 화면 통계에 들어감
     await detection.finish();
     await blocker.release();
