@@ -67,6 +67,12 @@ export function contentToMessage(content: Record<string, unknown> | null | undef
     .join('\n');
 }
 
+function omitKey(obj: Record<string, unknown>, key: string): Record<string, unknown> {
+  const rest = { ...obj };
+  delete rest[key];
+  return rest;
+}
+
 function toFeedback(item: FeedbackHistoryItem, fallbackType?: FeedbackType): Feedback {
   const type = TYPE_FROM_BACKEND[item.feedback_type] ?? fallbackType ?? '세션';
   const dateSource = item.created_at ?? '';
@@ -76,7 +82,8 @@ function toFeedback(item: FeedbackHistoryItem, fallbackType?: FeedbackType): Fee
     type,
     date: dateSource.slice(0, 10).replace(/-/g, '.'),
     title: summary ?? TITLE_BY_TYPE[type],
-    message: contentToMessage(item.content),
+    // 제목으로 쓴 summary는 본문("자세히 보기")에서 빼서 같은 문장이 두 번 나오지 않게 함
+    message: contentToMessage(summary ? omitKey(item.content, 'summary') : item.content),
   };
 }
 
