@@ -17,6 +17,8 @@ ai_dp(develop-2)의 detection-ai 감지 모듈을 수정 없이 import해서 쓴
 
 from __future__ import annotations
 
+import base64
+import json
 import logging
 import os
 import queue
@@ -51,6 +53,10 @@ WEIGHTS = Path(
 )
 BACKEND_URL = os.environ.get("BACKEND_URL", "http://localhost:8000").rstrip("/")
 SEND_TIMEOUT_SECONDS = 10.0
+# 바운딩박스를 그린 프레임을 ai-service 의 CV 스트림(ingest)으로 보내면 브라우저가 구독해서 보여 준다.
+# 비워 두면(STREAM_WS_BASE="") 스트림 전송을 끈다.
+STREAM_WS_BASE = os.environ.get("STREAM_WS_BASE", "wss://jolgsm.https.gsmsv.site").rstrip("/")
+STREAM_JPEG_QUALITY = 60
 
 log.info("모델 로딩: %s", WEIGHTS)
 detector = PartDetector(str(WEIGHTS))
@@ -75,6 +81,8 @@ class SessionState:
     running: bool = True
     pending: int = 0  # 아직 백엔드로 전송 중인 이벤트 수 (이 세션 것만 기다리려고)
     last_seen: float = field(default_factory=time.monotonic)
+    frame_q: "queue.Queue[dict]" = field(default_factory=lambda: queue.Queue(maxsize=1))  # 최신 1장만
+    stream_thread: threading.Thread | None = None
 
 
 state_lock = threading.Lock()
@@ -141,6 +149,76 @@ def _sender_loop() -> None:
 threading.Thread(target=_sender_loop, daemon=True).start()
 
 
+def _stream_loop(session: SessionState) -> None:
+    """이 세션의 박스 프레임을 ai-service ingest WebSocket 으로 보낸다. 끊기면 다시 연결한다."""
+    try:
+        import websocket  # websocket-client
+    except ImportError:
+        log.warning("websocket-client 가 없어 박스 프레임 전송을 끕니다")
+        return
+    url = f"{STREAM_WS_BASE}/ws/cv/sessions/{session.session_id}/stream/ingest"
+    ws = None
+    while session.running:
+        try:
+            payload = session.frame_q.get(timeout=1.0)
+        except queue.Empty:
+            continue
+        try:
+            if ws is None:
+                ws = websocket.create_connection(
+                    url, header=[f"Authorization: Bearer {session.access_token}"], timeout=5
+                )
+                log.info("박스 프레임 스트림 연결: session=%s", session.session_id)
+            ws.send(json.dumps(payload))
+        except Exception as e:  # noqa: BLE001 — 스트림 실패는 감지 자체에 영향이 없어야 한다
+            log.warning("박스 프레임 전송 실패(재연결 예정): %s", e)
+            try:
+                if ws is not None:
+                    ws.close()
+            except Exception:  # noqa: BLE001
+                pass
+            ws = None
+            time.sleep(2)
+    try:
+        if ws is not None:
+            ws.close()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _ensure_stream(session: SessionState) -> None:
+    # state_lock 을 잡은 채로 부른다
+    if STREAM_WS_BASE and (session.stream_thread is None or not session.stream_thread.is_alive()):
+        session.stream_thread = threading.Thread(target=_stream_loop, args=(session,), daemon=True)
+        session.stream_thread.start()
+
+
+def _queue_annotated(session: SessionState, result, status: dict) -> None:
+    if not STREAM_WS_BASE:
+        return
+    try:
+        annotated = result.plot()  # 바운딩박스가 그려진 BGR 이미지
+        ok, buf = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, STREAM_JPEG_QUALITY])
+        if not ok:
+            return
+        active = status.get("active") or []
+        state = "drowsy" if "drowsy" in active else "distraction" if "distraction" in active else "normal"
+        payload = {
+            "session_id": session.session_id,
+            "frame": base64.b64encode(buf).decode(),
+            "status": state,
+            "perclos": status.get("perclos", 0),
+        }
+        if session.frame_q.full():
+            try:
+                session.frame_q.get_nowait()
+            except queue.Empty:
+                pass
+        session.frame_q.put_nowait(payload)
+    except Exception as e:  # noqa: BLE001
+        log.warning("박스 프레임 생성 실패: %s", e)
+
+
 def _record(session: SessionState, events: list[DetectionEvent]) -> None:
     # state_lock 을 잡은 채로 부른다
     for event in events:
@@ -198,6 +276,7 @@ def start(req: StartRequest) -> dict:
             session.last_seen = time.monotonic()
         else:
             session = states[req.session_id] = SessionState(session_id=req.session_id, access_token=req.access_token)
+        _ensure_stream(session)
         return _status(session)
 
 
@@ -221,11 +300,15 @@ async def frame(request: Request) -> dict:
     with state_lock:
         if not session.running:
             raise HTTPException(status_code=409, detail="감지가 시작되지 않았습니다")
-    obs, _ = detector.detect(image)
+    obs, result = detector.detect(image)
     with state_lock:
         if session.running:
             _record(session, session.events.update(obs))
-        return _status(session)
+        status = _status(session)
+        running = session.running
+    if running:
+        _queue_annotated(session, result, status)
+    return status
 
 
 @app.post("/stop")
