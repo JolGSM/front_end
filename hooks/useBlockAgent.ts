@@ -76,6 +76,12 @@ export function useBlockAgent({ enabled, sessionId = null }: { enabled: boolean;
     return startBlocking(token);
   }, []);
 
+  // 세션 ID는 차단이 시작된 뒤에 생길 수 있다 — 생기는 즉시 확장에 알려, 그 전에 들어온 차단도 서버로 보내게 한다
+  useEffect(() => {
+    if (!sessionId || !blockingRef.current || providerRef.current !== 'extension') return;
+    void begin().catch(() => {});
+  }, [sessionId, begin]);
+
   const end = useCallback(async () => {
     if (providerRef.current === 'extension') {
       await stopExtensionBlocking();
