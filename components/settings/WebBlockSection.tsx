@@ -5,6 +5,7 @@
 import { KeyboardEvent, useEffect, useState } from 'react';
 import { SettingsSection } from './SettingsSection';
 import { ToggleSwitch } from './ToggleSwitch';
+import { BlockExtensionGuide } from './BlockExtensionGuide';
 import { BlockRule, createBlockRule, deleteBlockRule, fetchBlockRules, updateBlockRule } from '@/lib/api/blockRules';
 
 export function WebBlockSection() {
@@ -106,6 +107,7 @@ export function WebBlockSection() {
         </div>
         {error && <p className="text-xs text-red-500">{error}</p>}
       </div>
+      <BlockExtensionGuide />
     </SettingsSection>
   );
 }
