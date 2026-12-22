@@ -1,5 +1,5 @@
 /*설정: 프로필/CV 감지/알림/다크모드*/
-// 프로필(이름/이메일)은 /users/me로 실제 연동됨. CV 감지·알림 on/off는 백엔드에 저장하는 API가 문서에 없어 로컬 상태로만 동작
+// 프로필(이름/이메일)은 /users/me로 실제 연동됨. 프로필 사진은 이 브라우저에만 저장(업로드 API 없음). CV 감지·알림 on/off는 백엔드에 저장하는 API가 문서에 없어 로컬 상태로만 동작
 // 다크 모드만 예외로 실제로 동작함 (app/theme-provider.tsx)
 
 'use client';
@@ -37,11 +37,13 @@ export default function SettingsPage() {
   const [cvSettings, setCvSettings] = useState(INITIAL_CV_SETTINGS);
   const [notificationSettings, setNotificationSettings] = useState(INITIAL_NOTIFICATION_SETTINGS);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [user, setUser] = useState({ name: '', email: '' });
+  const [user, setUser] = useState({ id: '', name: '', email: '', profileImageUrl: null as string | null });
 
   useEffect(() => {
     fetchMyProfile()
-      .then((profile) => setUser({ name: profile.name, email: profile.email }))
+      .then((profile) =>
+        setUser({ id: profile.id, name: profile.name, email: profile.email, profileImageUrl: profile.profileImageUrl })
+      )
       .catch(() => {});
   }, []);
 
@@ -71,7 +73,7 @@ export default function SettingsPage() {
           <h2 className="mb-6 text-xl font-bold text-gray-900 dark:text-gray-100">설정</h2>
 
           <div className="flex flex-col gap-6">
-            <ProfileSection name={user.name} email={user.email} />
+            <ProfileSection userId={user.id} name={user.name} email={user.email} serverImageUrl={user.profileImageUrl} />
 
             <WebBlockSection />
 
