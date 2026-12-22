@@ -29,7 +29,7 @@ function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
     socketError === 'connect_failed'
       ? '실시간 연결에 실패했습니다 (로그인 만료, 종료된 방 또는 정원 초과)'
       : socketError === 'room_deleted'
-        ? '방이 종료되었습니다'
+        ? '방장이 스터디룸을 삭제했습니다. 잠시 후 목록으로 이동합니다'
         : null;
 
   // 카메라 권한을 아직 결정하지 않았으면 사이드바/채팅 없이 안내 화면만 전체 화면으로 보여줌

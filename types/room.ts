@@ -6,6 +6,7 @@ export const MAX_ROOM_PARTICIPANTS = 9;
 // 로비 목록에 뜨는 룸 한 줄
 export interface RoomSummary {
   id: string;
+  ownerId: string; // 방장 user_id — 방장만 삭제 버튼을 봄
   name: string;
   icon: string; // 방 만들 때 고른 이모지 (기본값 "🎙️")
   category: string; // "영어 · 매일 오전"
@@ -27,6 +28,7 @@ export interface RoomInvite {
 // 로비 우측 미리보기 패널에 필요한 상세 정보
 export interface RoomPreview {
   id: string;
+  ownerId: string;
   name: string;
   icon: string;
   description: string;

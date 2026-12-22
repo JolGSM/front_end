@@ -1,4 +1,4 @@
-// 스터디룸 상단 바: 방 제목/참여 인원 + 전체화면·화면 공유·나가기 버튼
+// 스터디룸 상단 바: 방 제목/참여 인원 + 전체화면·화면 공유·방 삭제(방장)·나가기 버튼
 
 interface Props {
   roomTitle: string;
@@ -8,6 +8,8 @@ interface Props {
   isScreenSharing: boolean;
   onToggleScreenShare: () => void;
   onLeave: () => void;
+  onDelete?: () => void; // 방장일 때만 — 있으면 "방 삭제" 버튼 표시
+  isDeleting?: boolean;
 }
 
 export function RoomHeader({
@@ -18,6 +20,8 @@ export function RoomHeader({
   isScreenSharing,
   onToggleScreenShare,
   onLeave,
+  onDelete,
+  isDeleting = false,
 }: Props) {
   return (
     <header className="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3 sm:px-6 sm:py-4 dark:border-gray-800">
@@ -43,6 +47,15 @@ export function RoomHeader({
         >
           {isScreenSharing ? '공유 중지' : '화면 공유'}
         </button>
+        {onDelete && (
+          <button
+            onClick={onDelete}
+            disabled={isDeleting}
+            className="min-h-11 whitespace-nowrap rounded-full border border-red-200 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-50 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-500/10"
+          >
+            {isDeleting ? '삭제 중...' : '방 삭제'}
+          </button>
+        )}
         <button
           onClick={onLeave}
           className="min-h-11 whitespace-nowrap rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"

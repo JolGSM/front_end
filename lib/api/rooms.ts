@@ -36,6 +36,7 @@ function toRoomSummary(res: RoomResponse): RoomSummary {
   const id = String(res.room_id);
   return {
     id,
+    ownerId: String(res.owner_id),
     name: res.name,
     icon: iconOf(id),
     category: res.is_private ? '비공개' : '공개',
@@ -49,6 +50,7 @@ function toRoomSummary(res: RoomResponse): RoomSummary {
 export function summaryToPreview(room: RoomSummary): RoomPreview {
   return {
     id: room.id,
+    ownerId: room.ownerId,
     name: room.name,
     icon: room.icon,
     description: '',
@@ -125,6 +127,30 @@ export async function sendRoomInvite(roomId: string, friendUserId: string): Prom
     method: 'POST',
     body: JSON.stringify({ friend_user_id: Number(friendUserId) }),
   });
+}
+
+// 스터디룸 삭제 — 방장만 가능. 성공 204(본문 없음), 403 방장 아님, 404 이미 없음
+// 백엔드가 방 안의 참여자 모두에게 room:deleted를 보내 자동 퇴장시킴
+// 에러 코드가 서비스마다 다를 수 있어 HTTP 상태로 코드를 맞춰서 던짐
+export async function deleteRoom(roomId: string): Promise<void> {
+  try {
+    await apiClient<void>(`/rooms/${roomId}`, { method: 'DELETE' });
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 403) throw new ApiError('ROOM_FORBIDDEN', err.message, 403);
+    if (err instanceof ApiError && err.status === 404) throw new ApiError('ROOM_NOT_FOUND', err.message, 404);
+    throw err;
+  }
+}
+
+export function deleteRoomErrorMessage(code: string | undefined): string {
+  switch (code) {
+    case 'ROOM_FORBIDDEN':
+      return '방장만 스터디룸을 삭제할 수 있습니다';
+    case 'ROOM_NOT_FOUND':
+      return '이미 삭제된 스터디룸입니다';
+    default:
+      return '스터디룸을 삭제하지 못했습니다. 잠시 후 다시 시도해주세요';
+  }
 }
 
 // 받은 초대 목록 (만료 안 된 pending만)
