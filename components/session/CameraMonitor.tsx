@@ -69,15 +69,16 @@ export function CameraMonitor({ videoRef, isCameraOn, error, aiFrame = null }: P
             autoPlay
             muted
             playsInline
-            className={`h-full w-full object-cover ${isCameraOn ? '' : 'hidden'}`}
+            className={`h-full w-full -scale-x-100 object-cover ${isCameraOn ? '' : 'hidden'}`}
           />
           {!isCameraOn && !showAi && (
             <span className="px-3 text-center text-xs text-gray-400">{error ?? '카메라 연결 중...'}</span>
           )}
           {/* 바운딩박스가 그려진 AI 프레임 — video는 언마운트하지 않고(재연결 버그 방지, 감지 헬퍼 캡처용) 그 위에 덮어서 보여 줌 */}
           {showAi && (
-            // 원본 웹캠(<video>)과 AI 프레임 모두 좌우 반전 없이 표시 — 같은 방향이고 배경·라벨 글씨가 똑바로 보임
-            // (감지 헬퍼도 받은 프레임을 뒤집지 않고 그대로 박스를 그림)
+            // 거울 모드: 원본 웹캠(<video>)은 CSS(-scale-x-100)로 좌우 반전.
+            // AI 프레임은 브라우저가 이미 좌우를 뒤집어 헬퍼로 보낸 화면(useDetector)에 박스를 그린 것이라 그대로 표시
+            // → 두 화면 같은 거울 방향 + 박스 라벨 글씨는 정방향
             // eslint-disable-next-line @next/next/no-img-element -- base64 스트림 프레임이라 next/image 최적화 대상 아님
             <img src={aiFrame!} alt="AI 분석 화면 (바운딩박스)" className="absolute inset-0 h-full w-full object-cover" />
           )}

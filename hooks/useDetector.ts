@@ -46,7 +46,14 @@ export function useDetector({ videoElementRef, sessionId, enabled }: Options) {
       if (!video || video.readyState < 2 || !video.videoWidth) return Promise.resolve(null);
       canvas.width = FRAME_WIDTH;
       canvas.height = Math.round((video.videoHeight / video.videoWidth) * FRAME_WIDTH);
-      canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return Promise.resolve(null);
+      // 거울 모드: 화면(원본 카메라)과 같은 방향이 되도록 좌우를 뒤집어서 헬퍼로 보냄
+      // → 헬퍼가 뒤집힌 화면 위에 박스·라벨을 그리므로 AI 분석 화면도 거울 방향이면서 라벨 글씨는 똑바로 보임
+      // (모델 클래스에 좌우 구분이 없어 판정 결과는 같음, 헬퍼는 받은 프레임을 뒤집지 않음)
+      ctx.setTransform(-1, 0, 0, 1, canvas.width, 0);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.7));
     };
 
