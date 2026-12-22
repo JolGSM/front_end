@@ -15,6 +15,7 @@ import { useSessionTimer } from '@/hooks/useSessionTimer';
 import { useCameraDetection } from '@/hooks/useCameraDetection';
 import { useDetector } from '@/hooks/useDetector';
 import { useBlockAgent } from '@/hooks/useBlockAgent';
+import { cvStatusLabel, useCvStream } from '@/hooks/useCvStream';
 import { endSession, fetchSessions, pauseSession, resumeSession, startSession } from '@/lib/api/sessions';
 import { ApiError } from '@/types/api';
 import { fetchPlansByDate } from '@/lib/api/plans';
@@ -78,6 +79,10 @@ export default function SessionPage() {
     sessionId,
     enabled: isPrepared && !isPaused && !isEnding && isCameraOn,
   });
+
+  // ai-service CV 스트림 구독(서버 → 브라우저): 분석된 프레임·상태·PERCLOS. 연결 안 되면 기존 감지 헬퍼 표시만 씀
+  const cvStream = useCvStream({ sessionId, enabled: isPrepared && !isPaused && !isEnding });
+  const cvStatusText = cvStatusLabel(cvStream.status);
 
   // 웹 차단 에이전트: 세션 진행 중(일시정지 아님)에만 차단. 에이전트가 없으면 차단 없이 진행
   const blocker = useBlockAgent({ enabled: isPrepared && !isPaused && !isEnding });
@@ -144,7 +149,12 @@ export default function SessionPage() {
             }}
           />
 
-          {detection.available && detection.status?.running && (
+          {cvStream.connected && cvStatusText ? (
+            <p className="text-center text-xs text-gray-400">
+              {cvStatusText}
+              {cvStream.perclos !== null && ` · 눈 감김 비율 ${Math.round(cvStream.perclos * 100)}%`}
+            </p>
+          ) : detection.available && detection.status?.running && (
             <p className="text-center text-xs text-gray-400">
               {detection.status.active.includes('drowsy')
                 ? '😴 졸음이 감지되고 있어요'
@@ -156,7 +166,7 @@ export default function SessionPage() {
           {detection.error && <p className="text-center text-xs text-red-500">{detection.error}</p>}
         </div>
 
-        <CameraMonitor videoRef={videoRef} isCameraOn={isCameraOn} error={cameraError} />
+        <CameraMonitor videoRef={videoRef} isCameraOn={isCameraOn} error={cameraError} aiFrame={cvStream.frame} />
       </main>
     </div>
   );
