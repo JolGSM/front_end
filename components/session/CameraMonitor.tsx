@@ -76,8 +76,9 @@ export function CameraMonitor({ videoRef, isCameraOn, error, aiFrame = null }: P
           )}
           {/* 바운딩박스가 그려진 AI 프레임 — video는 언마운트하지 않고(재연결 버그 방지, 감지 헬퍼 캡처용) 그 위에 덮어서 보여 줌 */}
           {showAi && (
+            // 원본 웹캠(<video>)이 거울처럼 좌우 반전(-scale-x-100)돼 있어서, AI 프레임도 같은 방향으로 보이게 똑같이 반전
             // eslint-disable-next-line @next/next/no-img-element -- base64 스트림 프레임이라 next/image 최적화 대상 아님
-            <img src={aiFrame!} alt="AI 분석 화면 (바운딩박스)" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={aiFrame!} alt="AI 분석 화면 (바운딩박스)" className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
           )}
         </div>
         <div className="mt-1 flex items-center justify-center gap-2">
