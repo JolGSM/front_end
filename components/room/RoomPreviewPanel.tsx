@@ -8,6 +8,9 @@ interface Props {
   preview: RoomPreview;
   onBack: () => void;
   onJoin: () => void;
+  // 방장일 때만 넘김 — 있으면 "방 삭제" 버튼을 보여줌
+  onDelete?: () => void;
+  isDeleting?: boolean;
 }
 
 const STATUS_DOT_STYLE: Record<RoomPreview['status'], string> = {
@@ -15,7 +18,7 @@ const STATUS_DOT_STYLE: Record<RoomPreview['status'], string> = {
   '대기 중': 'bg-gray-300 dark:bg-gray-600',
 };
 
-export function RoomPreviewPanel({ preview, onBack, onJoin }: Props) {
+export function RoomPreviewPanel({ preview, onBack, onJoin, onDelete, isDeleting = false }: Props) {
   const isFull = preview.participantCount >= MAX_ROOM_PARTICIPANTS;
 
   return (
@@ -80,6 +83,15 @@ export function RoomPreviewPanel({ preview, onBack, onJoin }: Props) {
               🎤 룸 입장하기
             </button>
           </div>
+          {onDelete && (
+            <button
+              onClick={onDelete}
+              disabled={isDeleting}
+              className="mt-2 min-h-11 w-full rounded-xl border border-red-200 text-sm font-medium text-red-500 hover:bg-red-50 disabled:opacity-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-500/10"
+            >
+              {isDeleting ? '삭제하는 중...' : '스터디룸 삭제'}
+            </button>
+          )}
         </div>
       </div>
     </div>

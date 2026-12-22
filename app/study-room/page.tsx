@@ -3,8 +3,8 @@
 // back_end/room-service: 목록 / 생성 / 입장 토큰 / 받은 초대. 초대 보내기는 방 접속 후 room-context에서
 
 'use client';
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Header } from '@/components/common/Header';
 import { RoomSidebar } from '@/components/room/RoomSidebar';
 import { RoomPreviewPanel } from '@/components/room/RoomPreviewPanel';
@@ -17,6 +17,8 @@ import { Friend } from '@/types/profile';
 import { ApiError } from '@/types/api';
 import {
   createRoom,
+  deleteRoom,
+  deleteRoomErrorMessage,
   fetchRoomInvites,
   fetchRooms,
   joinErrorMessage,
@@ -24,9 +26,17 @@ import {
   summaryToPreview,
 } from '@/lib/api/rooms';
 import { fetchFriends } from '@/lib/api/friends';
+import { fetchMyProfile } from '@/lib/api/users';
 
-export default function StudyRoomLobbyPage() {
+function StudyRoomLobby() {
   const router = useRouter();
+  // 방장이 방을 삭제해서 룸 화면에서 쫓겨나 온 경우 (?notice=room-deleted)
+  const searchParams = useSearchParams();
+  const [notice, setNotice] = useState<string | null>(
+    searchParams.get('notice') === 'room-deleted' ? '방장이 스터디룸을 삭제해서 방에서 나왔습니다.' : null
+  );
+  const [myUserId, setMyUserId] = useState<string | null>(null);
+  const [deletingRoomId, setDeletingRoomId] = useState<string | null>(null);
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
   const [selectedRoomId, setSelectedRoomId] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -46,6 +56,9 @@ export default function StudyRoomLobbyPage() {
       .catch(() => {})
       .finally(() => setIsRoomsLoading(false));
     fetchFriends().then(setFriends).catch(() => {});
+    fetchMyProfile()
+      .then((profile) => setMyUserId(profile.id))
+      .catch(() => {});
     fetchRoomInvites().then(setInvites).catch(() => {});
   }, []);
 
@@ -121,6 +134,30 @@ export default function StudyRoomLobbyPage() {
     </div>
   );
 
+  // 방장만: 확인 후 삭제 → 목록에서 빼고 다음 방을 선택 (방 안에 있던 사람들은 백엔드가 room:deleted로 퇴장시킴)
+  const handleDeleteRoom = async (room: RoomSummary) => {
+    if (!confirm(`"${room.name}" 스터디룸을 삭제할까요?
+방 안에 있는 사람들도 모두 나가게 되고, 되돌릴 수 없습니다.`)) return;
+    setDeletingRoomId(room.id);
+    try {
+      await deleteRoom(room.id);
+      setNotice(`"${room.name}" 스터디룸을 삭제했습니다.`);
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : undefined;
+      if (code !== 'ROOM_NOT_FOUND') {
+        alert(deleteRoomErrorMessage(code));
+        setDeletingRoomId(null);
+        return;
+      }
+      setNotice(deleteRoomErrorMessage(code)); // 이미 없는 방이면 목록에서만 뺌
+    }
+    const remaining = rooms.filter((r) => r.id !== room.id);
+    setRooms(remaining);
+    setSelectedRoomId(remaining[0]?.id ?? '');
+    setIsNarrowDetail(false);
+    setDeletingRoomId(null);
+  };
+
   // lg(1024px) 미만: 목록 → (방 선택) → 상세 한 화면씩 / 이상: 목록과 상세를 나란히
   const handleSelectRoom = (roomId: string) => {
     setSelectedRoomId(roomId);
@@ -151,9 +188,30 @@ export default function StudyRoomLobbyPage() {
           <div className="hidden lg:block">{invitesBlock}</div>
 
           {joinError && <p className="mx-4 mt-4 text-sm text-red-500 lg:mx-8">{joinError}</p>}
+          {notice && (
+            <div
+              role="status"
+              className="mx-4 mt-4 flex items-center justify-between gap-2 rounded-xl bg-gray-50 px-4 text-sm text-gray-600 lg:mx-8 dark:bg-gray-800/60 dark:text-gray-300"
+            >
+              <span className="py-3">{notice}</span>
+              <button
+                onClick={() => setNotice(null)}
+                aria-label="알림 닫기"
+                className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-gray-600"
+              >
+                ✕
+              </button>
+            </div>
+          )}
 
           {preview && selectedRoom ? (
-            <RoomPreviewPanel preview={preview} onBack={handleBack} onJoin={() => handleJoinRoom(selectedRoom)} />
+            <RoomPreviewPanel
+              preview={preview}
+              onBack={handleBack}
+              onJoin={() => handleJoinRoom(selectedRoom)}
+              onDelete={myUserId && selectedRoom.ownerId === myUserId ? () => void handleDeleteRoom(selectedRoom) : undefined}
+              isDeleting={deletingRoomId === selectedRoom.id}
+            />
           ) : (
             !isRoomsLoading && (
               <p className="m-8 text-sm text-gray-400">열려 있는 스터디룸이 없습니다. 새 룸을 만들어보세요.</p>
@@ -178,5 +236,14 @@ export default function StudyRoomLobbyPage() {
         />
       )}
     </>
+  );
+}
+
+// 쿼리(?notice=)를 읽으므로 Suspense로 감쌈
+export default function StudyRoomLobbyPage() {
+  return (
+    <Suspense>
+      <StudyRoomLobby />
+    </Suspense>
   );
 }

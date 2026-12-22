@@ -11,7 +11,17 @@ import { RoomSocketError, useRoomSocket } from '@/hooks/useRoomSocket';
 import { ChatMessage, Participant } from '@/types/room';
 import { getRoomIconOverride } from '@/lib/utils/room-icon';
 import { fetchMyProfile, fetchUserProfile } from '@/lib/api/users';
-import { JoinInfo, fetchRoom, fetchRoomMessages, fetchRooms, joinRoom, sendRoomInvite } from '@/lib/api/rooms';
+import {
+  JoinInfo,
+  deleteRoom,
+  deleteRoomErrorMessage,
+  fetchRoom,
+  fetchRoomMessages,
+  fetchRooms,
+  joinRoom,
+  sendRoomInvite,
+} from '@/lib/api/rooms';
+import { ApiError } from '@/types/api';
 import { takePendingInvites } from '@/lib/utils/pending-invites';
 
 type CameraPermissionState = 'pending' | 'granted' | 'skipped';
@@ -33,6 +43,9 @@ interface RoomContextValue {
   isCameraOn: boolean;
   isFocusMode: boolean;
   toggleFocusMode: () => void;
+  isOwner: boolean; // 방장이면 "방 삭제" 버튼을 보여줌
+  isDeleting: boolean;
+  deleteCurrentRoom: () => void;
   cameraPermission: CameraPermissionState;
   allowCamera: () => void;
   skipCamera: () => void;
@@ -54,6 +67,8 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   // ⚠️ 로그인 연동 전까지는 익명 self로 시작 — /users/me 응답이 오면 실제 id/닉네임으로 교체
   const [self, setSelf] = useState<Participant>({ id: 'self', nickname: '', isSelf: true });
   const [roomTitle, setRoomTitle] = useState('스터디룸');
+  const [ownerId, setOwnerId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   // icon은 백엔드에 저장되는 필드가 아니라서, 방 생성 시 로컬에 남겨둔 override를 최우선으로 씀
   const [roomIcon, setRoomIcon] = useState(getRoomIconOverride(roomId) ?? '🎙️');
   const [joinInfo, setJoinInfo] = useState<JoinInfo | null>(null);
@@ -74,6 +89,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     fetchRoom(roomId)
       .then((preview) => {
         setRoomTitle(preview.name);
+        setOwnerId(preview.ownerId);
         setRoomIcon(getRoomIconOverride(roomId) ?? preview.icon);
       })
       .catch(() => {});
@@ -145,6 +161,32 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
 
   const messages = rawMessages.map((m) => ({ ...m, nickname: nicknameOf(m.userId) || m.nickname || '…' }));
 
+  const isOwner = !!ownerId && ownerId === self.id;
+
+  // 방장: 확인 후 삭제 → 백엔드가 방 안의 모두에게 room:deleted를 보내고, 나는 목록으로 이동
+  const deleteCurrentRoom = async () => {
+    if (!confirm(`"${roomTitle}" 스터디룸을 삭제할까요?\n방 안에 있는 사람들도 모두 나가게 되고, 되돌릴 수 없습니다.`)) return;
+    setIsDeleting(true);
+    try {
+      await deleteRoom(roomId);
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : undefined;
+      if (code !== 'ROOM_NOT_FOUND') {
+        alert(deleteRoomErrorMessage(code));
+        setIsDeleting(false);
+        return;
+      }
+    }
+    router.replace('/study-room');
+  };
+
+  // 방장이 방을 삭제하면(room:deleted) 다른 참여자는 안내를 잠깐 보여 주고 목록으로 자동 퇴장
+  useEffect(() => {
+    if (socketError !== 'room_deleted' || isDeleting) return;
+    const timer = setTimeout(() => router.replace('/study-room?notice=room-deleted'), 2000);
+    return () => clearTimeout(timer);
+  }, [socketError, isDeleting, router]);
+
   const toggleFocusMode = () => {
     router.push(isFocusMode ? pathname : `${pathname}?focus=1`);
   };
@@ -166,6 +208,9 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     isCameraOn,
     isFocusMode,
     toggleFocusMode,
+    isOwner,
+    isDeleting,
+    deleteCurrentRoom: () => void deleteCurrentRoom(),
     cameraPermission,
     allowCamera: () => setCameraPermission('granted'),
     skipCamera: () => setCameraPermission('skipped'),

@@ -32,6 +32,9 @@ export async function apiClient<T>(endpoint: string, options?: RequestInit): Pro
     throw new ApiError('AUTH_REQUIRED', '로그인이 필요합니다', 401);
   }
 
+  // 204 No Content (예: 스터디룸 삭제) — 본문이 없으므로 성공으로 끝냄
+  if (res.status === 204) return undefined as T;
+
   let json: ApiResponse<T>;
   try {
     json = await res.json();
