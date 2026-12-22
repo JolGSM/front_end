@@ -27,5 +27,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // API·정적 파일·아이콘은 검사하지 않음
-  matcher: ['/((?!api|_next/static|_next/image|icon|apple-icon|favicon.ico|.*\.(?:png|jpg|jpeg|svg|ico|webp)$).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|icon|apple-icon|favicon.ico|.*\.(?:png|jpg|jpeg|svg|ico|webp|zip)$).*)'],
 };
