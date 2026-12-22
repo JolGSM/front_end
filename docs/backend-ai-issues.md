@@ -92,3 +92,25 @@ elapsed = int((now - started).total_seconds())
 CORS 미들웨어와 OPTIONS 라우트가 없어 브라우저 preflight가 405로 실패합니다.
 프론트는 Next rewrites(`/backend/*`)로 우회 중이며, gateway에 `CORSMiddleware`를 추가하면 직접 호출도 가능해집니다.
 WebSocket은 gateway가 중계하지 않아 room-service(:8007)에 직접 연결합니다.
+
+
+## 5. 배포 Caddy — CV 스트림 WebSocket(/ws/cv/*) 경로 없음
+
+프론트(`hooks/useCvStream.ts`)는 학습 세션 중 ai-service의 CV 스트림을 구독한다.
+
+- 주소: `NEXT_PUBLIC_CV_WS_URL`이 있으면 `{그 값}/ws/cv/sessions/{session_id}/stream?token=…`
+  (로컬 예: `NEXT_PUBLIC_CV_WS_URL=ws://localhost:8005`)
+- 없으면 같은 사이트: `wss://jolgsm.https.gsmsv.site/ws/cv/sessions/{session_id}/stream?token=…`
+
+배포 Caddyfile에는 `/ws/rooms/*`만 있어서 지금은 배포 서버에서 연결되지 않는다. 아래 경로를 추가해야 한다.
+ai-service의 경로가 `/ws/cv/...` 그대로이므로 `handle_path`가 아니라 `handle`(접두어 유지)로 넘긴다.
+
+```
+handle /ws/cv/* {
+	reverse_proxy ai-service:8005
+}
+```
+
+- 이 블록은 맨 아래 `handle { reverse_proxy frontend:3000 }`보다 **위**에 둬야 한다.
+- 프레임(`frame`)을 base64가 아니라 다른 도메인의 URL로 보내면 CSP `img-src 'self' data: blob:`에 막힌다. base64 권장.
+- `status` 값 목록이 확정되면 `cvStatusLabel()`의 한글 문구를 맞춘다. 지금은 drowsy / distraction / normal / no_face 계열만 한글로 보여 주고, 나머지 값은 그대로 표시한다.

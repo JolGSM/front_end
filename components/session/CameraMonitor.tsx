@@ -10,6 +10,7 @@ interface Props {
   videoRef: VideoRefCallback;
   isCameraOn: boolean;
   error: string | null;
+  aiFrame?: string | null; // ai-service CV 스트림의 최신 프레임 — 있으면 "AI 분석 보기" 버튼 표시
 }
 
 const DEFAULT_WIDTH = '65%';
@@ -17,8 +18,10 @@ const MIN_WIDTH = 240;
 const KEY_STEP = 40;
 const TIMER_MIN_WIDTH = 320; // 오른쪽 타이머가 찌그러지지 않도록 남겨 둘 최소 폭
 
-export function CameraMonitor({ videoRef, isCameraOn, error }: Props) {
+export function CameraMonitor({ videoRef, isCameraOn, error, aiFrame = null }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const [isAiView, setIsAiView] = useState(false);
+  const showAi = isAiView && !!aiFrame;
   const [width, setWidth] = useState<number | null>(null); // null = 기본(65%)
   const currentWidth = () => width ?? panelRef.current?.getBoundingClientRect().width ?? MIN_WIDTH;
 
@@ -66,11 +69,27 @@ export function CameraMonitor({ videoRef, isCameraOn, error }: Props) {
             playsInline
             className={`h-full w-full -scale-x-100 object-cover ${isCameraOn ? '' : 'hidden'}`}
           />
-          {!isCameraOn && (
+          {!isCameraOn && !showAi && (
             <span className="px-3 text-center text-xs text-gray-400">{error ?? '카메라 연결 중...'}</span>
           )}
+          {/* AI 분석 화면 — video는 언마운트하지 않고(재연결 버그 방지) 그 위에 덮어서 보여 줌 */}
+          {showAi && (
+            // eslint-disable-next-line @next/next/no-img-element -- base64/외부 스트림 프레임이라 next/image 최적화 대상 아님
+            <img src={aiFrame!} alt="AI 분석 화면" className="absolute inset-0 h-full w-full object-cover" />
+          )}
         </div>
-        <p className="mt-1 text-center text-xs text-gray-400">카메라 피드</p>
+        <div className="mt-1 flex items-center justify-center gap-2">
+          <p className="text-xs text-gray-400">{showAi ? 'AI 분석 화면' : '카메라 피드'}</p>
+          {aiFrame && (
+            <button
+              onClick={() => setIsAiView((v) => !v)}
+              aria-pressed={isAiView}
+              className="min-h-8 rounded-full border border-gray-200 px-2.5 text-xs text-gray-500 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+            >
+              {isAiView ? '카메라 보기' : 'AI 분석 보기'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 크기 조절 손잡이 — 패널 왼쪽 가장자리(타이머와의 경계) */}
