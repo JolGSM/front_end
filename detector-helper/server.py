@@ -47,6 +47,7 @@ sys.path.insert(0, str(DETECTION_AI_DIR / "src"))
 
 from detection_ai.detector import PartDetector  # noqa: E402  (ai_dp 코드, 수정 없이 사용)
 from detection_ai.temporal import DetectionEvent, EventDetector  # noqa: E402
+from detection_ai.label_convert import EYE_CLOSED, MOUTH_OPEN  # noqa: E402
 
 WEIGHTS = Path(
     os.environ.get("DETECTION_WEIGHTS", DETECTION_AI_DIR / "runs" / "detect" / "train_full" / "weights" / "best.pt")
@@ -193,11 +194,46 @@ def _ensure_stream(session: SessionState) -> None:
         session.stream_thread.start()
 
 
+# 박스 색(BGR): 기본은 초록, 눈 감음·하품(입 벌림)은 빨강
+BOX_GREEN = (80, 200, 60)
+BOX_RED = (40, 40, 230)
+ALERT_CLASSES = {EYE_CLOSED, MOUTH_OPEN}
+LABEL_FONT = cv2.FONT_HERSHEY_SIMPLEX
+LABEL_SCALE = 0.4  # YOLO 기본 plot()보다 작은 글씨
+LABEL_THICKNESS = 1
+BOX_THICKNESS = 2
+
+
+def _draw_boxes(result) -> np.ndarray:
+    """YOLO 기본 plot() 대신 직접 그림 — 색(초록/빨강)과 라벨 글씨 크기를 정하기 위해."""
+    image = result.orig_img.copy()
+    boxes = result.boxes
+    if boxes is None or len(boxes) == 0:
+        return image
+    names = result.names
+    width = image.shape[1]
+    for xyxy, cls, conf in zip(boxes.xyxy.int().tolist(), boxes.cls.int().tolist(), boxes.conf.tolist()):
+        x1, y1, x2, y2 = xyxy
+        color = BOX_RED if cls in ALERT_CLASSES else BOX_GREEN
+        cv2.rectangle(image, (x1, y1), (x2, y2), color, BOX_THICKNESS)
+
+        label = f"{names.get(cls, cls)} {conf:.2f}"
+        (tw, th), baseline = cv2.getTextSize(label, LABEL_FONT, LABEL_SCALE, LABEL_THICKNESS)
+        # 라벨은 박스 위에 붙이고, 화면 위쪽 끝이면 박스 안쪽으로
+        top = y1 - th - baseline - 4 if y1 - th - baseline - 4 >= 0 else y1
+        left = min(max(x1, 0), max(width - tw - 4, 0))
+        cv2.rectangle(image, (left, top), (left + tw + 4, top + th + baseline + 4), color, -1)
+        cv2.putText(
+            image, label, (left + 2, top + th + 2), LABEL_FONT, LABEL_SCALE, (255, 255, 255), LABEL_THICKNESS, cv2.LINE_AA
+        )
+    return image
+
+
 def _queue_annotated(session: SessionState, result, status: dict) -> None:
     if not STREAM_WS_BASE:
         return
     try:
-        annotated = result.plot()  # 바운딩박스가 그려진 BGR 이미지
+        annotated = _draw_boxes(result)  # 바운딩박스가 그려진 BGR 이미지
         ok, buf = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, STREAM_JPEG_QUALITY])
         if not ok:
             return
