@@ -1,23 +1,25 @@
 'use client';
 
 // 프로필 카드 (아바타 + 이름/이메일) — 아바타를 누르면 이미지 파일을 골라 프로필 사진을 바꿈
-// 사진은 이 브라우저에만 저장됨 (hooks/useLocalProfileImage.ts 참고)
+// 사진은 서버에 저장(업로드 API가 없으면 이 브라우저에만) — hooks/useLocalProfileImage.ts 참고
 
 import { ChangeEvent, useRef, useState } from 'react';
 import { useLocalProfileImage } from '@/hooks/useLocalProfileImage';
+import { resolveProfileImageUrl } from '@/lib/api/profileImage';
 
 interface Props {
   userId: string;
   name: string;
   email: string;
   serverImageUrl?: string | null;
+  onServerImageChange?: (url: string | null) => void; // 서버 사진이 바뀌면(업로드·삭제) 화면 상태를 바꿈
 }
 
-export function ProfileSection({ userId, name, email, serverImageUrl }: Props) {
+export function ProfileSection({ userId, name, email, serverImageUrl, onServerImageChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { image, setImage, clearImage } = useLocalProfileImage(userId);
   const [error, setError] = useState('');
-  const shown = image ?? serverImageUrl ?? null;
+  const shown = image ?? resolveProfileImageUrl(serverImageUrl);
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -25,9 +27,20 @@ export function ProfileSection({ userId, name, email, serverImageUrl }: Props) {
     if (!file) return;
     setError('');
     try {
-      await setImage(file);
+      const { serverUrl } = await setImage(file);
+      if (serverUrl) onServerImageChange?.(serverUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : '사진을 바꾸지 못했습니다');
+    }
+  };
+
+  const handleClear = async () => {
+    setError('');
+    try {
+      await clearImage();
+      onServerImageChange?.(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '사진을 삭제하지 못했습니다');
     }
   };
 
@@ -66,8 +79,8 @@ export function ProfileSection({ userId, name, email, serverImageUrl }: Props) {
             >
               사진 변경
             </button>
-            {image && (
-              <button type="button" onClick={clearImage} className="text-gray-400 hover:text-red-500 hover:underline">
+            {(image || serverImageUrl) && (
+              <button type="button" onClick={handleClear} className="text-gray-400 hover:text-red-500 hover:underline">
                 사진 삭제
               </button>
             )}
@@ -75,7 +88,11 @@ export function ProfileSection({ userId, name, email, serverImageUrl }: Props) {
         </div>
       </div>
       {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
-      <p className="mt-3 text-xs text-gray-400">사진은 이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않아요.</p>
+      {image && (
+        <p className="mt-3 text-xs text-gray-400">
+          사진 업로드 기능이 준비되기 전까지는 이 브라우저에만 저장돼요. 친구나 다른 기기에서는 보이지 않아요.
+        </p>
+      )}
     </section>
   );
 }

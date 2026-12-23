@@ -1,14 +1,16 @@
 // "프로필 편집" 모달 — 프로필 사진 / 닉네임 / 한 줄 소개 / 공개 범위 수정
-// 사진은 고르면 미리보기만 바뀌고 "저장"을 눌러야 적용됨(취소하면 그대로). 이 브라우저에만 저장 — hooks/useLocalProfileImage.ts 참고
+// 사진은 고르면 미리보기만 바뀌고 "저장"을 눌러야 적용됨(취소하면 그대로). 서버에 저장(업로드 API가 없으면 이 브라우저에만) — hooks/useLocalProfileImage.ts 참고
 
 'use client';
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { ProfileEditInput, ProfileVisibility } from '@/types/profile';
 import { MAX_PROFILE_IMAGE_BYTES, useLocalProfileImage } from '@/hooks/useLocalProfileImage';
+import { resolveProfileImageUrl } from '@/lib/api/profileImage';
 
 interface Props {
   userId: string;
   serverImageUrl?: string | null;
+  onPhotoChange?: (serverUrl: string | null) => void; // 서버 사진이 바뀌면(업로드·삭제) 프로필 화면 상태를 바꿈
   initialNickname: string;
   initialBio: string;
   initialVisibility: ProfileVisibility;
@@ -21,6 +23,7 @@ const VISIBILITIES: ProfileVisibility[] = ['전체 공개', '친구만', '비공
 export function ProfileEditModal({
   userId,
   serverImageUrl,
+  onPhotoChange,
   initialNickname,
   initialBio,
   initialVisibility,
@@ -45,8 +48,8 @@ export function ProfileEditModal({
     return () => URL.revokeObjectURL(pending.url);
   }, [pending]);
 
-  const shownImage = pending ? pending.url : removePhoto ? null : (savedImage ?? serverImageUrl ?? null);
-  const canRemove = !!pending || (!removePhoto && !!savedImage);
+  const shownImage = pending ? pending.url : removePhoto ? null : (savedImage ?? resolveProfileImageUrl(serverImageUrl));
+  const canRemove = !!pending || (!removePhoto && !!(savedImage || serverImageUrl));
 
   const canSubmit = !!nickname.trim() && !isSaving;
 
@@ -72,8 +75,13 @@ export function ProfileEditModal({
     if (!canSubmit) return;
     setIsSaving(true);
     try {
-      if (pending) await setImage(pending.file);
-      else if (removePhoto) clearImage();
+      if (pending) {
+        const { serverUrl } = await setImage(pending.file);
+        if (serverUrl) onPhotoChange?.(serverUrl);
+      } else if (removePhoto) {
+        await clearImage();
+        onPhotoChange?.(null);
+      }
     } catch (err) {
       setPhotoError(err instanceof Error ? err.message : '사진을 바꾸지 못했습니다');
       setIsSaving(false);
@@ -146,7 +154,9 @@ export function ProfileEditModal({
               )}
             </div>
             {photoError && <p className="text-sm text-red-500">{photoError}</p>}
-            <p className="text-xs text-gray-400">사진은 이 브라우저에만 저장돼요</p>
+            {savedImage && !pending && !removePhoto && (
+              <p className="text-xs text-gray-400">업로드 기능이 준비되기 전까지는 이 브라우저에만 저장돼요</p>
+            )}
           </div>
 
           <div>

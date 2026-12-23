@@ -94,6 +94,7 @@ export default function ProfilePage() {
         <ProfileEditModal
           userId={user.id}
           serverImageUrl={user.profileImageUrl}
+          onPhotoChange={(url) => setUser((prev) => ({ ...prev, profileImageUrl: url }))}
           initialNickname={user.name}
           initialBio={user.bio}
           initialVisibility={user.visibility}

@@ -1,5 +1,5 @@
 /*설정: 프로필/CV 감지/알림/다크모드*/
-// 프로필(이름/이메일)은 /users/me로 실제 연동됨. 프로필 사진은 이 브라우저에만 저장(업로드 API 없음). CV 감지 on/off는 저장 API가 없어 이 브라우저(localStorage)에 저장
+// 프로필(이름/이메일)은 /users/me로 실제 연동됨. 프로필 사진은 서버에 업로드(업로드 API가 없으면 이 브라우저에만 저장). CV 감지 on/off는 저장 API가 없어 이 브라우저(localStorage)에 저장
 // 알림은 이 브라우저에 저장되고 실제로 동작함 (components/settings/AlarmSection.tsx)
 // 다크 모드만 예외로 실제로 동작함 (app/theme-provider.tsx)
 
@@ -73,7 +73,13 @@ export default function SettingsPage() {
           <h2 className="mb-6 text-xl font-bold text-gray-900 dark:text-gray-100">설정</h2>
 
           <div className="flex flex-col gap-6">
-            <ProfileSection userId={user.id} name={user.name} email={user.email} serverImageUrl={user.profileImageUrl} />
+            <ProfileSection
+              userId={user.id}
+              name={user.name}
+              email={user.email}
+              serverImageUrl={user.profileImageUrl}
+              onServerImageChange={(url) => setUser((prev) => ({ ...prev, profileImageUrl: url }))}
+            />
 
             <WebBlockSection />
 

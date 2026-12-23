@@ -1,9 +1,13 @@
-// 내 프로필 사진 — 이 브라우저(localStorage)에만 저장
-// ⚠️ 백엔드에 이미지 업로드 API가 없고 PATCH /users/me의 profile_image_url은 http(s) 주소만 받아서,
-//    파일로 고른 사진은 서버에 못 보냄 → 다른 기기·친구 화면에는 안 보임. 업로드 API가 생기면 서버 저장으로 교체할 것
+// 내 프로필 사진 저장 — 서버 우선, 업로드 API가 아직 없으면 이 브라우저(localStorage)에 저장
+// 1) 고른 사진을 256px 정사각형 JPEG로 줄임
+// 2) POST /users/me/profile-image로 업로드 → 성공하면 서버 주소(profile_image_url)를 돌려주고 브라우저 저장본은 지움
+//    → 친구·다른 기기에서도 보임
+// 3) API가 없으면(404/405) 브라우저에만 저장 → 나한테만 보임 (image 값으로 표시)
 // 같은 탭의 다른 화면(설정 ↔ 프로필)과 다른 탭에도 바로 반영되도록 useSyncExternalStore로 구독
 
 import { useCallback, useSyncExternalStore } from 'react';
+import { deleteProfileImage, ProfileImageUnsupportedError, uploadProfileImage } from '@/lib/api/profileImage';
+import { forgetProfileImage } from './useProfileImages';
 
 const KEY_PREFIX = 'jolgsm_profile_image:';
 const CHANGE_EVENT = 'jolgsm-profile-image-change';
@@ -50,9 +54,23 @@ export function useLocalProfileImage(userId: string) {
     () => null
   );
 
+  const writeLocal = useCallback(
+    (dataUrl: string | null) => {
+      try {
+        if (dataUrl) localStorage.setItem(KEY_PREFIX + userId, dataUrl);
+        else localStorage.removeItem(KEY_PREFIX + userId);
+      } catch {
+        if (dataUrl) throw new Error('브라우저 저장 공간이 부족해 사진을 저장하지 못했습니다');
+      }
+      window.dispatchEvent(new Event(CHANGE_EVENT));
+    },
+    [userId]
+  );
+
+  // 사진 저장. 서버에 저장되면 { serverUrl }을 돌려줌(호출한 화면이 표시 주소를 바꿈), 브라우저에만 저장되면 serverUrl = null
   // 실패 시 사용자에게 보여줄 문구를 던짐
   const setImage = useCallback(
-    async (file: File) => {
+    async (file: File): Promise<{ serverUrl: string | null }> => {
       if (!userId) throw new Error('프로필 정보를 불러온 뒤 다시 시도해주세요');
       if (!file.type.startsWith('image/')) throw new Error('이미지 파일만 선택할 수 있습니다');
       if (file.size > MAX_PROFILE_IMAGE_BYTES) throw new Error('10MB 이하의 이미지를 선택해주세요');
@@ -63,21 +81,30 @@ export function useLocalProfileImage(userId: string) {
         throw new Error('이미지를 읽지 못했습니다. 다른 파일을 선택해주세요');
       }
       try {
-        localStorage.setItem(KEY_PREFIX + userId, dataUrl);
-      } catch {
-        throw new Error('브라우저 저장 공간이 부족해 사진을 저장하지 못했습니다');
+        const blob = await (await fetch(dataUrl)).blob();
+        const serverUrl = await uploadProfileImage(blob);
+        writeLocal(null); // 서버에 올라갔으면 브라우저 저장본은 필요 없음
+        forgetProfileImage(userId); // 다른 화면이 예전 사진 주소를 기억하지 않게
+        return { serverUrl };
+      } catch (err) {
+        if (!(err instanceof ProfileImageUnsupportedError)) throw new Error('사진을 서버에 저장하지 못했습니다. 잠시 후 다시 시도해주세요');
       }
-      window.dispatchEvent(new Event(CHANGE_EVENT));
+      writeLocal(dataUrl);
+      return { serverUrl: null };
     },
-    [userId]
+    [userId, writeLocal]
   );
 
-  const clearImage = useCallback(() => {
+  // 사진 삭제 — 서버 사진과 브라우저 저장본 모두 지움
+  const clearImage = useCallback(async () => {
     try {
-      localStorage.removeItem(KEY_PREFIX + userId);
-    } catch {}
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-  }, [userId]);
+      await deleteProfileImage();
+    } catch (err) {
+      if (!(err instanceof ProfileImageUnsupportedError)) throw new Error('사진을 삭제하지 못했습니다. 잠시 후 다시 시도해주세요');
+    }
+    writeLocal(null);
+    forgetProfileImage(userId);
+  }, [userId, writeLocal]);
 
   return { image, setImage, clearImage };
 }

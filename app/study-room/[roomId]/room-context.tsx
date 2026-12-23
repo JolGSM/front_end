@@ -8,6 +8,8 @@ import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigat
 import { useCameraDetection, VideoRefCallback } from '@/hooks/useCameraDetection';
 import { CallDisconnectReason, ScreenShare, useVideoCall } from '@/hooks/useVideoCall';
 import { RoomSocketError, useRoomSocket } from '@/hooks/useRoomSocket';
+import { useProfileImages } from '@/hooks/useProfileImages';
+import { useLocalProfileImage } from '@/hooks/useLocalProfileImage';
 import { ChatMessage, Participant } from '@/types/room';
 import { getRoomIconOverride } from '@/lib/utils/room-icon';
 import { fetchMyProfile, fetchUserProfile } from '@/lib/api/users';
@@ -82,7 +84,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     fetchMyProfile()
-      .then((profile) => setSelf({ id: profile.id, nickname: profile.name, isSelf: true }))
+      .then((profile) => setSelf({ id: profile.id, nickname: profile.name, isSelf: true, profileImageUrl: profile.profileImageUrl }))
       .catch(() => {});
   }, []);
 
@@ -148,7 +150,13 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
       if (failed > 0) alert(`친구 ${failed}명에게 초대를 보내지 못했습니다`);
     });
   }, [isConnected, roomId]);
-  const participants = [self, ...livePeers.filter((p) => p.id !== self.id)];
+  // 참가자 프로필 사진 — 다른 사람은 GET /users/{id}, 나는 브라우저 저장본(업로드 API 없을 때) → 서버 사진 순
+  const peerImages = useProfileImages(livePeers.map((p) => p.id));
+  const { image: selfLocalImage } = useLocalProfileImage(self.id === 'self' ? '' : self.id);
+  const participants = [
+    { ...self, profileImageUrl: selfLocalImage ?? self.profileImageUrl ?? null },
+    ...livePeers.filter((p) => p.id !== self.id).map((p) => ({ ...p, profileImageUrl: peerImages[p.id] ?? null })),
+  ];
 
   // 채팅 보낸 사람 이름: 채팅 내역·실시간 채팅 모두 백엔드가 user_id만 주므로
   // ① 지금 방에 있는 참가자 → ② 없으면(이미 나간 사람 등) GET /users/{id}로 조회해서 기억

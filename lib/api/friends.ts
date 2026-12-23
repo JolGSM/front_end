@@ -66,6 +66,7 @@ export async function fetchFriends(): Promise<Friend[]> {
   return res.map((f) => ({
     id: String(f.user_id),
     nickname: f.nickname,
+    profileImageUrl: f.profile_image_url,
     status: f.current_room_id != null ? 'online' : 'offline',
     statusMessage: f.status_message ?? '',
     currentRoomId: f.current_room_id != null ? String(f.current_room_id) : null,

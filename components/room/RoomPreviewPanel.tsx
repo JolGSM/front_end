@@ -1,6 +1,8 @@
 // 스터디룸 로비 우측 미리보기 패널 — 선택한 룸 정보 + 입장하기
 // 실제 카메라/채팅은 여기서 안 띄우고, "룸 입장하기"를 눌러야 실제 룸 화면(/study-room/[roomId])으로 이동
 
+import { Avatar } from '@/components/common/Avatar';
+import { useProfileImages } from '@/hooks/useProfileImages';
 import { MAX_ROOM_PARTICIPANTS, RoomPreview } from '@/types/room';
 import { RoomIconDisplay } from './RoomIconDisplay';
 
@@ -20,6 +22,7 @@ const STATUS_DOT_STYLE: Record<RoomPreview['status'], string> = {
 
 export function RoomPreviewPanel({ preview, onBack, onJoin, onDelete, isDeleting = false }: Props) {
   const isFull = preview.participantCount >= MAX_ROOM_PARTICIPANTS;
+  const images = useProfileImages(preview.previewParticipants.map((p) => p.id));
 
   return (
     <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-6 lg:p-8">
@@ -48,9 +51,7 @@ export function RoomPreviewPanel({ preview, onBack, onJoin, onDelete, isDeleting
                 p.id === 'self' ? 'ring-2 ring-emerald-400' : ''
               }`}
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-300 font-medium text-gray-600 dark:bg-gray-600 dark:text-gray-200">
-                {p.nickname.slice(0, 1)}
-              </span>
+              <Avatar name={p.nickname} imageUrl={images[p.id]} />
               <span className="text-sm text-gray-700 dark:text-gray-300">{p.nickname}</span>
             </div>
           ))}
