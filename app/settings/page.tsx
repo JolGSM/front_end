@@ -1,10 +1,10 @@
 /*설정: 프로필/CV 감지/알림/다크모드*/
-// 프로필(이름/이메일)은 /users/me로 실제 연동됨. 프로필 사진은 이 브라우저에만 저장(업로드 API 없음). CV 감지 on/off는 백엔드에 저장하는 API가 문서에 없어 로컬 상태로만 동작
+// 프로필(이름/이메일)은 /users/me로 실제 연동됨. 프로필 사진은 이 브라우저에만 저장(업로드 API 없음). CV 감지 on/off는 저장 API가 없어 이 브라우저(localStorage)에 저장
 // 알림은 이 브라우저에 저장되고 실제로 동작함 (components/settings/AlarmSection.tsx)
 // 다크 모드만 예외로 실제로 동작함 (app/theme-provider.tsx)
 
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/common/Header';
 import { AlarmSection } from '@/components/settings/AlarmSection';
@@ -15,9 +15,17 @@ import { ThemeSection } from '@/components/settings/ThemeSection';
 import { WebBlockSection } from '@/components/settings/WebBlockSection';
 import { logout } from '@/lib/api/auth';
 import { fetchMyProfile } from '@/lib/api/users';
+import {
+  CvSettingId,
+  getCvSettingsServerSnapshot,
+  getCvSettingsSnapshot,
+  parseCvSettings,
+  setCvSetting,
+  subscribeCvSettings,
+} from '@/lib/utils/cv-settings';
 
 interface ToggleItem {
-  id: string;
+  id: CvSettingId;
   label: string;
   description: string;
   enabled: boolean;
@@ -31,7 +39,11 @@ const INITIAL_CV_SETTINGS: ToggleItem[] = [
 
 export default function SettingsPage() {
   const router = useRouter();
-  const [cvSettings, setCvSettings] = useState(INITIAL_CV_SETTINGS);
+  // CV 감지 토글은 이 브라우저에 저장 — 새로고침해도 유지
+  const cvSaved = parseCvSettings(
+    useSyncExternalStore(subscribeCvSettings, getCvSettingsSnapshot, getCvSettingsServerSnapshot)
+  );
+  const cvSettings = INITIAL_CV_SETTINGS.map((item) => ({ ...item, enabled: cvSaved[item.id] ?? item.enabled }));
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [user, setUser] = useState({ id: '', name: '', email: '', profileImageUrl: null as string | null });
 
@@ -50,14 +62,6 @@ export default function SettingsPage() {
     } finally {
       router.replace('/login');
     }
-  };
-
-  const toggleItem = (
-    setter: React.Dispatch<React.SetStateAction<ToggleItem[]>>,
-    id: string,
-    enabled: boolean
-  ) => {
-    setter((prev) => prev.map((item) => (item.id === id ? { ...item, enabled } : item)));
   };
 
   return (
@@ -81,7 +85,7 @@ export default function SettingsPage() {
                     label={item.label}
                     description={item.description}
                     checked={item.enabled}
-                    onChange={(enabled) => toggleItem(setCvSettings, item.id, enabled)}
+                    onChange={(enabled) => setCvSetting(item.id, enabled)}
                   />
                 ))}
               </div>

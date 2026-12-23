@@ -23,6 +23,7 @@ import { Plan } from '@/types/plan';
 import { useNow } from '@/hooks/useNow';
 import { getPlanStatus } from '@/lib/utils/plan-status';
 import { Skeleton } from '@/components/common/Skeleton';
+import { useIsClient } from '@/hooks/useIsClient';
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -40,7 +41,21 @@ function toWeeklyPoints(report: WeeklyReport | null): WeeklyExecutionPoint[] {
   });
 }
 
+// 오늘 날짜·현재 시각으로 그리는 화면이라 브라우저에서만 그림 — 빌드 날짜로 미리 그리면 hydration 오류(#418)
 export default function DashboardPage() {
+  const isClient = useIsClient();
+  if (!isClient) {
+    return (
+      <div className="flex flex-col md:flex-row">
+        <Header />
+        <main className="min-h-screen flex-1" aria-busy="true" />
+      </div>
+    );
+  }
+  return <DashboardContent />;
+}
+
+function DashboardContent() {
   const router = useRouter();
   const today = getTodayDateString();
   const [userName, setUserName] = useState('');

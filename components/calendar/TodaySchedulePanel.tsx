@@ -11,6 +11,7 @@ import { ReactNode } from 'react';
 
 interface Props {
   dateLabel: string;
+  isToday?: boolean; // 오늘이 아닌 날을 고르면 제목을 "선택한 날의 일정"으로
   plans: Plan[];
   isLoading: boolean;
   isError: boolean;
@@ -35,6 +36,7 @@ const statusStyle: Record<PlanStatus, string> = {
 
 export function TodaySchedulePanel({
   dateLabel,
+  isToday = true,
   plans,
   isLoading,
   isError,
@@ -48,7 +50,7 @@ export function TodaySchedulePanel({
   return (
     <aside className="flex w-full flex-col border-t border-gray-100 bg-[#FCFCFC] p-4 pb-24 sm:p-6 sm:pb-24 lg:sticky lg:top-0 lg:h-screen lg:w-80 lg:shrink-0 lg:border-t-0 lg:border-l dark:border-gray-800 dark:bg-gray-900">
       <div className="mb-4">
-        <h3 className="text-lg font-bold dark:text-gray-100">오늘의 일정</h3>
+        <h3 className="text-lg font-bold dark:text-gray-100">{isToday ? '오늘의 일정' : '선택한 날의 일정'}</h3>
         <p className="text-sm text-gray-400">{dateLabel}</p>
       </div>
 
@@ -72,7 +74,7 @@ export function TodaySchedulePanel({
                   {status}
                 </span>
               </div>
-              <p className="font-semibold mb-1 dark:text-gray-100">{plan.title}</p>
+              <p className="font-semibold mb-1 break-words [overflow-wrap:anywhere] dark:text-gray-100">{plan.title}</p>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm text-gray-400">
                   <span>목표 {plan.targetDuration}</span>

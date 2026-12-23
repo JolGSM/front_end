@@ -26,7 +26,7 @@ export function FeedbackCard({ feedback }: Props) {
         </span>
         <span className="text-sm text-gray-400">{feedback.date}</span>
       </div>
-      <p className="font-semibold dark:text-gray-100">{feedback.title}</p>
+      <p className="break-words font-semibold [overflow-wrap:anywhere] dark:text-gray-100">{feedback.title}</p>
       {feedback.message && (
         <>
           {open && (

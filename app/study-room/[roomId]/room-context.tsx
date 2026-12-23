@@ -6,7 +6,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCameraDetection, VideoRefCallback } from '@/hooks/useCameraDetection';
-import { ScreenShare, useVideoCall } from '@/hooks/useVideoCall';
+import { CallDisconnectReason, ScreenShare, useVideoCall } from '@/hooks/useVideoCall';
 import { RoomSocketError, useRoomSocket } from '@/hooks/useRoomSocket';
 import { ChatMessage, Participant } from '@/types/room';
 import { getRoomIconOverride } from '@/lib/utils/room-icon';
@@ -18,6 +18,7 @@ import {
   fetchRoom,
   fetchRoomMessages,
   fetchRooms,
+  isRoomGoneError,
   joinRoom,
   sendRoomInvite,
 } from '@/lib/api/rooms';
@@ -41,6 +42,9 @@ interface RoomContextValue {
   screenShares: ScreenShare[];
   isScreenSharing: boolean;
   toggleScreenShare: () => void;
+  isMicOn: boolean;
+  toggleMic: () => void;
+  callDisconnectReason: CallDisconnectReason; // 'duplicate' = 다른 탭에서 같은 방에 들어가 이 탭 연결이 끊김
   isCameraOn: boolean;
   isFocusMode: boolean;
   toggleFocusMode: () => void;
@@ -85,10 +89,14 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // WebSocket 연결 전 입장 토큰 발급 — 로비에서 이미 받았을 수 있지만 URL로 바로 들어온 경우를 위해 한 번 더 요청
     // (비공개 방은 로비에서 비밀번호로 받으므로 여기서의 실패는 무시). 받은 토큰/방 URL로 화상 통화(LiveKit)에 접속함
+    // 없는 방·삭제/종료된 방 주소로 들어오면(404 / 입장 시 ROOM_NOT_FOUND) 안내와 함께 목록으로 돌려보냄
+    const leaveGoneRoom = (err: unknown) => {
+      if (isRoomGoneError(err)) router.replace('/study-room?notice=room-not-found');
+    };
     if (!getJoinInfo(roomId)) {
       joinRoom(roomId)
         .then(setJoinInfo)
-        .catch(() => {});
+        .catch(leaveGoneRoom);
     }
     fetchRoom(roomId)
       .then((preview) => {
@@ -96,14 +104,14 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
         setOwnerId(preview.ownerId);
         setRoomIcon(getRoomIconOverride(roomId) ?? preview.icon);
       })
-      .catch(() => {});
+      .catch(leaveGoneRoom);
     fetchRoomMessages(roomId)
       .then(setHistory)
       .catch(() => {});
-  }, [roomId]);
+  }, [roomId, router]);
 
   // 카메라 허용/건너뛰기를 고른 뒤에 접속 — 그 전에 들어가면 내 영상 없이 입장해버림
-  const { remoteStreams, screenShares, isScreenSharing, toggleScreenShare } = useVideoCall({
+  const { remoteStreams, screenShares, isScreenSharing, toggleScreenShare, isMicOn, toggleMic, disconnectReason } = useVideoCall({
     roomUrl: joinInfo?.roomUrl ?? null,
     token: joinInfo?.token ?? null,
     enabled: cameraPermission !== 'pending',
@@ -209,6 +217,9 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     screenShares,
     isScreenSharing,
     toggleScreenShare,
+    isMicOn,
+    toggleMic: () => void toggleMic(),
+    callDisconnectReason: disconnectReason,
     isCameraOn,
     isFocusMode,
     toggleFocusMode,

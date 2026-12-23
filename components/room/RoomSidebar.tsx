@@ -1,4 +1,4 @@
-// 스터디룸 로비 좌측 패널 — 룸 검색 + 참여 중인 룸 / 공개 룸 목록
+// 스터디룸 로비 좌측 패널 — 룸 검색 + 참여 중인 룸 / 열려 있는 룸 목록 (공개·비공개 모두, 비공개는 🔒)
 
 'use client';
 import { useState } from 'react';
@@ -65,7 +65,7 @@ export function RoomSidebar({ rooms, isLoading = false, selectedRoomId, onSelect
 
         {publicRooms.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-medium text-gray-400">공개 룸</p>
+            <p className="mb-2 text-xs font-medium text-gray-400">열려 있는 룸</p>
             <div className="flex flex-col gap-1">
               {publicRooms.map((room) => (
                 <RoomRow
@@ -104,7 +104,7 @@ function RoomRow({ room, isSelected, onClick }: RoomRowProps) {
           <RoomIconDisplay icon={room.icon} />
         </span>
         <span>
-          <span className="block font-medium">{room.name}</span>
+          <span className="block break-words font-medium [overflow-wrap:anywhere]">{room.name}</span>
           <span className="block text-xs text-gray-400">{room.category}</span>
         </span>
       </span>

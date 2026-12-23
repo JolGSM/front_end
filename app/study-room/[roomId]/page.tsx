@@ -19,6 +19,8 @@ export default function StudyRoomPage() {
     screenShares,
     isScreenSharing,
     toggleScreenShare,
+    isMicOn,
+    toggleMic,
     isCameraOn,
     isFocusMode,
     toggleFocusMode,
@@ -36,6 +38,8 @@ export default function StudyRoomPage() {
         onToggleFullscreen={toggleFocusMode}
         isScreenSharing={isScreenSharing}
         onToggleScreenShare={toggleScreenShare}
+        isMicOn={isMicOn}
+        onToggleMic={toggleMic}
         onLeave={() => router.push('/study-room')}
         onDelete={isOwner ? deleteCurrentRoom : undefined}
         isDeleting={isDeleting}

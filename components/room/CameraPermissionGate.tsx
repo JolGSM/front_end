@@ -28,8 +28,8 @@ export function CameraPermissionGate({ onAllow, onSkip }: Props) {
 
       <h2 className="mt-6 text-xl font-bold text-gray-900 dark:text-gray-100">카메라 접근을 허용해주세요</h2>
       <p className="mt-3 max-w-sm text-center text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-        JolGSM은 학습 중 졸음과 딴짓을 감지하기 위해 카메라가 필요합니다. 영상은 저장되지 않으며 실시간 분석 후
-        즉시 폐기됩니다.
+        카메라 영상은 이 스터디룸 참가자들에게 화상으로 실시간 전송됩니다. 허용하지 않아도 다른 사람의 화면을 보고
+        채팅할 수 있어요.
       </p>
 
       <div className="mt-6 w-full max-w-sm rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">

@@ -21,6 +21,7 @@ import { useFocusTimeline } from '@/hooks/useFocusTimeline';
 import { saveFocusTimeline } from '@/lib/utils/focus-timeline';
 import { endSession, fetchSessions, pauseSession, resumeSession, startSession } from '@/lib/api/sessions';
 import { ApiError } from '@/types/api';
+import { parseServerTime } from '@/lib/utils/date';
 import { fetchPlansByDate } from '@/lib/api/plans';
 import { playAlarmSound } from '@/lib/utils/alarm';
 import { getTodayDateString } from '@/lib/utils/date';
@@ -30,12 +31,14 @@ const FREE_STUDY: ActivityOption = { id: 'free', title: '자유 학습', timeRan
 
 export default function SessionPage() {
   const router = useRouter();
-  const { formattedTime, totalSeconds, isPaused, togglePause } = useSessionTimer();
+  const [isPrepared, setIsPrepared] = useState(false);
+  const { formattedTime, totalSeconds, isPaused, togglePause, startFrom } = useSessionTimer(isPrepared);
   const { videoRef, videoElementRef, isCameraOn, error: cameraError } = useCameraDetection();
   const sessionIdRef = useRef<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isEnding, setIsEnding] = useState(false);
-  const [isPrepared, setIsPrepared] = useState(false);
+  const [pauseCount, setPauseCount] = useState(0);
+  const [resumeNotice, setResumeNotice] = useState<string | null>(null);
   const [activities, setActivities] = useState<ActivityOption[]>([]);
   const [selectedActivityId, setSelectedActivityId] = useState('');
 
@@ -75,6 +78,13 @@ export default function SessionPage() {
         sessionIdRef.current = unfinished.id;
         setSessionId(unfinished.id);
         if (unfinished.status === '일시정지') await resumeSession(unfinished.id).catch(() => {});
+        // 타이머를 기존 세션의 공부 시간에 맞추고, 이어서 진행한다는 걸 알려 줌
+        // (한 번도 정지하지 않은 진행 중 세션은 total_study_seconds가 0이라 시작 시각부터 계산)
+        const startedAt = parseServerTime(unfinished.startedAt);
+        const sinceStart = Math.floor((Date.now() - startedAt.getTime()) / 1000);
+        startFrom(unfinished.totalStudySeconds > 0 ? unfinished.totalStudySeconds : sinceStart);
+        const startedLabel = startedAt.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        setResumeNotice(`끝나지 않은 세션(${startedLabel} 시작)을 이어서 진행합니다. 새로 시작하려면 이 세션을 종료한 뒤 다시 시작하세요.`);
       });
   };
 
@@ -119,8 +129,36 @@ export default function SessionPage() {
     if (sessionId) {
       (isPaused ? resumeSession(sessionId) : pauseSession(sessionId)).catch(() => {});
     }
+    if (!isPaused) setPauseCount((n) => n + 1);
     togglePause();
   };
+
+  // 세션 진행 중 새로고침·탭 닫기 시 브라우저 이탈 경고 (타이머가 사라지므로)
+  useEffect(() => {
+    if (!isPrepared || isEnding) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isPrepared, isEnding]);
+
+  // 세션 진행 중 브라우저 뒤로가기: 확인을 받고, 취소하면 그대로 세션 화면에 머묾
+  useEffect(() => {
+    if (!isPrepared || isEnding) return;
+    history.pushState({ jolgsmSession: true }, '');
+    const onPop = () => {
+      if (confirm('세션이 진행 중입니다. 나가면 타이머가 사라집니다. 정말 나갈까요?\n(기록을 남기려면 "세션 종료"를 눌러 주세요)')) {
+        window.removeEventListener('popstate', onPop);
+        history.back();
+      } else {
+        history.pushState({ jolgsmSession: true }, '');
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [isPrepared, isEnding]);
 
   const handleEndSession = async () => {
     const sessionId = sessionIdRef.current;
@@ -164,6 +202,14 @@ export default function SessionPage() {
       />
 
       {/* 왼쪽: 타이머 / 오른쪽: 카메라(크기 조절 가능) — md 미만에서는 카메라 위, 타이머 아래 */}
+      {resumeNotice && (
+        <div role="status" className="mx-4 mt-3 flex items-start gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700 sm:mx-6 dark:bg-amber-500/10 dark:text-amber-300">
+          <span className="flex-1">{resumeNotice}</span>
+          <button type="button" onClick={() => setResumeNotice(null)} aria-label="안내 닫기" className="-m-1 p-1 opacity-70 hover:opacity-100">
+            ✕
+          </button>
+        </div>
+      )}
       <main className="flex flex-1 flex-col gap-6 px-4 pb-6 sm:px-6 md:flex-row md:items-center md:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-3 py-6">
           <ActivityTimer
@@ -173,7 +219,7 @@ export default function SessionPage() {
             stats={{
               drowsyCount: detection.status?.drowsyCount ?? 0,
               distractedCount: (detection.status?.distractionCount ?? 0) + blocker.blockedCount,
-              awayCount: 0,
+              awayCount: pauseCount,
             }}
           />
 
