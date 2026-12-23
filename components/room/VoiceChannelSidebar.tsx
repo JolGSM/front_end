@@ -57,7 +57,7 @@ export function VoiceChannelSidebar({ roomId, roomTitle, roomIcon, participants,
   };
 
   return (
-    <aside className="flex h-screen w-60 shrink-0 flex-col justify-between border-r border-gray-100 bg-[#FCFCFC] px-4 py-6 dark:border-gray-800 dark:bg-gray-900">
+    <aside className="flex h-screen w-60 shrink-0 flex-col justify-between border-r border-gray-200 bg-gray-50 px-4 py-6 dark:border-gray-800 dark:bg-gray-900">
       <div>
         <h1 className="mb-8 flex items-center gap-1.5 px-2">
           <Logo />
@@ -93,8 +93,8 @@ export function VoiceChannelSidebar({ roomId, roomTitle, roomIcon, participants,
                     onClick={() => handleChannelClick(room)}
                     className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm ${
                       isFull
-                        ? 'text-gray-400 hover:bg-gray-50 dark:text-gray-500 dark:hover:bg-gray-800/60'
-                        : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800'
+                        ? 'text-gray-400 hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-gray-800/60'
+                        : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
                     }`}
                   >
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md" aria-hidden>

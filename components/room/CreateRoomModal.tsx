@@ -99,7 +99,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
                 placeholder="예: 수능 D-150 스터디"
                 autoFocus
                 required
-                className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
               />
             </div>
           </div>
@@ -111,7 +111,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="함께 집중하는 수능 대비 스터디"
-              className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
           </div>
 
@@ -127,7 +127,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
                     className={`flex-1 rounded-xl border px-3 py-2 text-sm ${
                       visibility === v
                         ? 'border-emerald-400 bg-emerald-50 font-medium text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
-                        : 'border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400'
+                        : 'border-gray-300 text-gray-500 dark:border-gray-700 dark:text-gray-400'
                     }`}
                   >
                     {v}
@@ -145,7 +145,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
                 className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none dark:bg-gray-800 dark:text-gray-100 ${
                   isOverCapacity
                     ? 'border-red-300 focus:border-red-400 dark:border-red-800'
-                    : 'border-gray-200 focus:border-emerald-400 dark:border-gray-700'
+                    : 'border-gray-300 focus:border-emerald-400 dark:border-gray-700'
                 }`}
               />
               {isOverCapacity && (
@@ -166,7 +166,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
                   placeholder="비밀번호 입력"
                   aria-label="방 입장 비밀번호"
                   required={isPrivate}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 pr-10 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 pr-10 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
                 <button
                   type="button"
@@ -186,7 +186,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
           <div>
             <label className="mb-1 block text-sm text-gray-500">친구 초대</label>
             <div className="relative">
-              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 dark:border-gray-700">
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-300 px-3 py-2 dark:border-gray-700">
                 {invitedFriends.map((friend) => (
                   <span
                     key={friend}
@@ -214,13 +214,13 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
                 />
               </div>
               {friendSuggestions.length > 0 && (
-                <div className="absolute z-10 mt-1 w-full rounded-xl border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                <div className="absolute z-10 mt-1 w-full rounded-xl border border-gray-300 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
                   {friendSuggestions.map((friend) => (
                     <button
                       key={friend}
                       type="button"
                       onClick={() => handleAddFriend(friend)}
-                      className="w-full rounded-lg px-3 py-1.5 text-left text-sm text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700"
+                      className="w-full rounded-lg px-3 py-1.5 text-left text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                     >
                       {friend}
                     </button>
@@ -230,7 +230,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
             </div>
           </div>
 
-          <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-800">
+          <div className="flex flex-col divide-y divide-gray-200 dark:divide-gray-800">
             <SettingToggleRow
               label="카메라 필수"
               description="입장 시 카메라를 반드시 켜야 합니다"
@@ -249,7 +249,7 @@ export function CreateRoomModal({ friendPool, onClose, onCreate }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-gray-200 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="flex-1 rounded-xl border border-gray-300 py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               취소
             </button>

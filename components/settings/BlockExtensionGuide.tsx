@@ -27,7 +27,7 @@ export function BlockExtensionGuide() {
   }, []);
 
   return (
-    <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4 text-sm dark:border-gray-700 dark:bg-gray-800">
+    <div className="mt-4 rounded-xl border border-gray-300 bg-white p-4 text-sm dark:border-gray-700 dark:bg-gray-800">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-medium text-gray-900 dark:text-gray-100">
@@ -64,11 +64,11 @@ export function BlockExtensionGuide() {
             </li>
             <li>
               주소창에{" "}
-              <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">
+              <code className="rounded bg-gray-200 px-1 dark:bg-gray-700">
                 chrome://extensions
               </code>{" "}
               (Edge는{" "}
-              <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">
+              <code className="rounded bg-gray-200 px-1 dark:bg-gray-700">
                 edge://extensions
               </code>
               )를 입력해 엽니다.
@@ -84,7 +84,7 @@ export function BlockExtensionGuide() {
             <li>
               이 페이지로 돌아와 아래 &lsquo;다시 확인&rsquo;을 누릅니다. 확장
               ID가{" "}
-              <code className="rounded bg-gray-100 px-1 dark:bg-gray-700">
+              <code className="rounded bg-gray-200 px-1 dark:bg-gray-700">
                 {BLOCK_EXTENSION_ID}
               </code>{" "}
               로 보이면 정상입니다.
@@ -97,7 +97,7 @@ export function BlockExtensionGuide() {
         <button
           type="button"
           onClick={check}
-          className="min-h-11 rounded-xl border border-gray-200 px-3 text-xs text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+          className="min-h-11 rounded-xl border border-gray-300 px-3 text-xs text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
         >
           다시 확인
         </button>

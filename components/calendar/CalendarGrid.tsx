@@ -48,8 +48,8 @@ export function CalendarGrid({
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold dark:text-gray-100">{year}년 {month}월</h2>
         <div className="flex gap-1">
-          <button onClick={onPrevMonth} aria-label="이전 달" className="h-11 w-11 rounded-full hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">‹</button>
-          <button onClick={onNextMonth} aria-label="다음 달" className="h-11 w-11 rounded-full hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">›</button>
+          <button onClick={onPrevMonth} aria-label="이전 달" className="h-11 w-11 rounded-full hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800">‹</button>
+          <button onClick={onNextMonth} aria-label="다음 달" className="h-11 w-11 rounded-full hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800">›</button>
         </div>
       </div>
 

@@ -110,7 +110,7 @@ export default function FriendsPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="친구이름으로 검색"
             aria-label="친구 이름으로 검색"
-            className="mb-6 min-h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            className="mb-6 min-h-11 w-full rounded-xl border border-gray-300 bg-gray-100 px-4 py-2.5 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
 
           <div className="mb-6">

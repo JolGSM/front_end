@@ -39,7 +39,7 @@ export function AlarmSection() {
   const permission = useAlarmPermission();
   return (
     <SettingsSection title="알림">
-      <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-700">
+      <div className="flex flex-col divide-y divide-gray-200 dark:divide-gray-700">
         {ITEMS.map((item) => (
           <AlarmToggle key={item.id} {...item} />
         ))}

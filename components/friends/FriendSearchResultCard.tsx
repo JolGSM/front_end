@@ -11,7 +11,7 @@ interface Props {
 
 export function FriendSearchResultCard({ result, isRequested, onRequest }: Props) {
   return (
-    <div className="flex items-center justify-between rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+    <div className="flex items-center justify-between rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
       <div className="flex items-center gap-3">
         <Avatar name={result.nickname} imageUrl={result.profileImageUrl} />
         <div>

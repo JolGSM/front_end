@@ -64,7 +64,7 @@ export function ActivityStatsView() {
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+        <div key={card.label} className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
           <p className="mb-2 text-sm text-gray-500">{card.label}</p>
           <p className="text-2xl font-bold text-emerald-500">{card.value}</p>
           {card.caption && <p className="mt-1 text-xs text-gray-400">{card.caption}</p>}

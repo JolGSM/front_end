@@ -45,7 +45,7 @@ export function ProfileSection({ userId, name, email, serverImageUrl, onServerIm
   };
 
   return (
-    <section className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+    <section className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
       <div className="flex items-center gap-4">
         <button
           type="button"

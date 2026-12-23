@@ -93,7 +93,7 @@ export function SessionPrepare({
           <p className="mt-2 text-sm text-gray-400">활동을 선택하고 카메라 상태를 확인하세요</p>
         </div>
 
-        <div className="mb-4 rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+        <div className="mb-4 rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
           <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">캘린더 일정에서 활동 선택</p>
           <div className="flex flex-col gap-2">
             {activities.length === 0 && (
@@ -108,7 +108,7 @@ export function SessionPrepare({
                   className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left ${
                     isSelected
                       ? 'border-emerald-300 bg-emerald-50/60 dark:border-emerald-700 dark:bg-emerald-500/10'
-                      : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800/40'
+                      : 'border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800/40'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
@@ -124,7 +124,7 @@ export function SessionPrepare({
           </div>
         </div>
 
-        <div className="mb-6 rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+        <div className="mb-6 rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
           <p className="mb-1 text-sm text-gray-500 dark:text-gray-400">기기 상태 확인</p>
           <p className="mb-3 text-xs text-gray-400">
             졸음·딴짓 감지를 위해 세션 중 카메라 화면이 분석 서버로 전송되고, 감지 결과(횟수·시간)가 기록돼요.
@@ -135,7 +135,7 @@ export function SessionPrepare({
                 className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-medium ${
                   isCameraOn
                     ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
-                    : 'bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500'
+                    : 'bg-gray-200 text-gray-400 dark:bg-gray-800 dark:text-gray-500'
                 }`}
               >
                 {isCameraOn ? '정상' : '확인 중'}
@@ -164,7 +164,7 @@ export function SessionPrepare({
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] ${
                       item.ok
                         ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400'
-                        : 'bg-gray-200 text-gray-400 dark:bg-gray-700 dark:text-gray-500'
+                        : 'bg-gray-300 text-gray-400 dark:bg-gray-700 dark:text-gray-500'
                     }`}
                   >
                     {item.ok ? '✓' : '–'}

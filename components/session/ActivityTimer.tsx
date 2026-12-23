@@ -20,7 +20,7 @@ export function ActivityTimer({ formattedTime, isPaused, onTogglePause, stats }:
       <button
         onClick={onTogglePause}
         aria-label={isPaused ? '재개' : '정지'}
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-200 text-gray-500 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
       >
         {isPaused ? '▶' : '❚❚'}
       </button>
@@ -30,12 +30,12 @@ export function ActivityTimer({ formattedTime, isPaused, onTogglePause, stats }:
           <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{stats.drowsyCount}</p>
           <p className="text-xs text-gray-400">졸음</p>
         </div>
-        <div className="h-8 w-px bg-gray-200 dark:bg-gray-700" />
+        <div className="h-8 w-px bg-gray-300 dark:bg-gray-700" />
         <div className="text-center">
           <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{stats.distractedCount}</p>
           <p className="text-xs text-gray-400">딴짓</p>
         </div>
-        <div className="h-8 w-px bg-gray-200 dark:bg-gray-700" />
+        <div className="h-8 w-px bg-gray-300 dark:bg-gray-700" />
         <div className="text-center">
           <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{stats.awayCount}</p>
           <p className="text-xs text-gray-400">정지</p>

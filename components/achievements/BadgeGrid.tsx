@@ -12,7 +12,7 @@ export function BadgeGrid({ badges }: Props) {
       {badges.map((badge) => (
         <div
           key={badge.id}
-          className={`flex flex-col items-center gap-2 rounded-2xl bg-gray-100 py-6 text-center dark:bg-gray-800/60 ${
+          className={`flex flex-col items-center gap-2 rounded-2xl bg-gray-200 py-6 text-center dark:bg-gray-800/60 ${
             badge.earned ? '' : 'grayscale opacity-40'
           }`}
         >

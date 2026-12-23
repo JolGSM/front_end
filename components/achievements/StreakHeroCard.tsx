@@ -28,7 +28,7 @@ export function StreakHeroCard({ streakDays, longestStreak, weeklyStreak }: Prop
             className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium ${
               d.completed
                 ? 'bg-emerald-500 text-white'
-                : 'border border-gray-200 bg-white text-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500'
+                : 'border border-gray-300 bg-white text-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500'
             }`}
           >
             {d.day}

@@ -25,14 +25,14 @@ interface Props {
 const priorityStyle: Record<Priority, string> = {
   높음: 'bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400',
   보통: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400',
-  낮음: 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
+  낮음: 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
 };
 
 const statusStyle: Record<PlanStatus, string> = {
   완료: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400',
   진행중: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400',
-  예정: 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
-  종료: 'bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500',
+  예정: 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
+  종료: 'bg-gray-200 text-gray-400 dark:bg-gray-800 dark:text-gray-500',
 };
 
 export function TodaySchedulePanel({
@@ -50,7 +50,7 @@ export function TodaySchedulePanel({
   const now = useNow();
 
   return (
-    <aside className="flex w-full flex-col border-t border-gray-100 bg-[#FCFCFC] p-4 pb-24 sm:p-6 sm:pb-24 lg:sticky lg:top-0 lg:h-screen lg:w-80 lg:shrink-0 lg:border-t-0 lg:border-l dark:border-gray-800 dark:bg-gray-900">
+    <aside className="flex w-full flex-col border-t border-gray-200 bg-gray-50 p-4 pb-24 sm:p-6 sm:pb-24 lg:sticky lg:top-0 lg:h-screen lg:w-80 lg:shrink-0 lg:border-t-0 lg:border-l dark:border-gray-800 dark:bg-gray-900">
       <div className="mb-4">
         <h3 className="text-lg font-bold dark:text-gray-100">{isToday ? '오늘의 일정' : '선택한 날의 일정'}</h3>
         <p className="text-sm text-gray-400">{dateLabel}</p>
@@ -67,7 +67,7 @@ export function TodaySchedulePanel({
           plans.map((plan) => {
             const status: PlanStatus = plan.completed ? '완료' : getPlanStatus(plan, now);
             return (
-            <div key={plan.id} className="border border-gray-100 rounded-xl p-4 dark:border-gray-800">
+            <div key={plan.id} className="border border-gray-200 rounded-xl p-4 dark:border-gray-800">
               <div className="flex justify-between items-start mb-1">
                 <span className="text-sm text-gray-400">
                   {plan.startTime} - {plan.endTime}

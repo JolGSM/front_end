@@ -42,7 +42,7 @@ export function RoomSidebar({ rooms, isLoading = false, selectedRoomId, onSelect
         onChange={(e) => setQuery(e.target.value)}
         placeholder="룸 검색..."
         aria-label="룸 검색"
-        className="mb-4 min-h-11 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+        className="mb-4 min-h-11 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
       />
 
       <div className="lg:flex-1 lg:overflow-y-auto">
@@ -96,7 +96,7 @@ function RoomRow({ room, isSelected, onClick }: RoomRowProps) {
       className={`flex items-center justify-between rounded-xl px-3 py-2 text-left text-sm ${
         isSelected
           ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
-          : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800'
+          : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
       }`}
     >
       <span className="flex items-center gap-2">

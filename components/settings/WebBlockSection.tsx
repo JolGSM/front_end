@@ -78,7 +78,7 @@ export function WebBlockSection() {
         {rules.map((rule) => (
           <div
             key={rule.id}
-            className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
+            className="flex items-center justify-between gap-2 rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
           >
             <span
               className={`min-w-0 break-words [overflow-wrap:anywhere] ${rule.isActive ? 'text-gray-700 dark:text-gray-300' : 'text-gray-400 line-through'}`}
@@ -104,7 +104,7 @@ export function WebBlockSection() {
             onKeyDown={handleKeyDown}
             placeholder="차단할 URL 입력 (예: youtube.com)"
             aria-label="차단할 사이트 주소"
-            className="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           />
           <button
             type="button"
