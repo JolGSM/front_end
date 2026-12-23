@@ -53,8 +53,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 // 여러 사용자가 같은 감지 서버를 쓸 수 있도록, 어느 세션의 요청인지 헤더로 알려줌
 const SESSION_HEADER = 'X-Detector-Session';
+// /start 때 서버가 발급하는 세션 키 — 이후 요청마다 보내야 하며, 세션 ID만으로는 남이 조작할 수 없음
+const KEY_HEADER = 'X-Detector-Key';
 let currentSessionId: string | null = null;
-const sessionHeader = (): Record<string, string> => (currentSessionId ? { [SESSION_HEADER]: currentSessionId } : {});
+let currentKey: string | null = null;
+const sessionHeader = (): Record<string, string> => ({
+  ...(currentSessionId ? { [SESSION_HEADER]: currentSessionId } : {}),
+  ...(currentKey ? { [KEY_HEADER]: currentKey } : {}),
+});
 
 const json = (body: unknown): RequestInit => ({
   method: 'POST',
@@ -74,7 +80,13 @@ export async function isDetectorAvailable(): Promise<boolean> {
 
 export async function startDetector(sessionId: string, accessToken: string): Promise<DetectorStatus> {
   currentSessionId = sessionId;
-  return toStatus(await request('/start', json({ session_id: sessionId, access_token: accessToken })));
+  currentKey = null;
+  const res = await request<DetectorStatusResponse & { key?: string }>(
+    '/start',
+    json({ session_id: sessionId, access_token: accessToken })
+  );
+  currentKey = res.key ?? null;
+  return toStatus(res);
 }
 
 export async function updateDetectorToken(accessToken: string): Promise<void> {
