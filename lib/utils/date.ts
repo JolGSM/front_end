@@ -26,6 +26,25 @@ export function formatDuration(startTime: string, endTime: string): string {
   return `${mins}분`;
 }
 
+// "1시간 30분" / "90분" / "2시간" → 분 (해석할 수 없으면 null)
+export function parseDurationMinutes(text: string): number | null {
+  const t = text.trim();
+  if (!t) return null;
+  const hm = t.match(/^(?:(\d+)\s*시간)?\s*(?:(\d+)\s*분?)?$/);
+  if (!hm || (hm[1] === undefined && hm[2] === undefined)) return null;
+  const minutes = Number(hm[1] ?? 0) * 60 + Number(hm[2] ?? 0);
+  return minutes > 0 && minutes <= 24 * 60 ? minutes : null;
+}
+
+// 90 → "1시간 30분"
+export function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hours && mins) return `${hours}시간 ${mins}분`;
+  if (hours) return `${hours}시간`;
+  return `${mins}분`;
+}
+
 // "2026-07-07" + "09:00" → "2026-07-07T09:00:00" (백엔드가 받는 형식: YYYY-MM-DDTHH:MM:SS, 타임존 오프셋 없음)
 export function toIsoDateTime(date: string, time: string): string {
   return `${date}T${time}:00`;

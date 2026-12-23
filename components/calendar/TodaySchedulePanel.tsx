@@ -18,6 +18,7 @@ interface Props {
   onAddClick: () => void;
   onEditClick: (plan: Plan) => void;
   onDeleteClick: (plan: Plan) => void;
+  onToggleComplete: (plan: Plan) => void;
   footer?: ReactNode; // 일정 목록 아래, 추가 버튼 위에 넣을 내용 (AI 일정 피드백 카드)
 }
 
@@ -43,6 +44,7 @@ export function TodaySchedulePanel({
   onAddClick,
   onEditClick,
   onDeleteClick,
+  onToggleComplete,
   footer,
 }: Props) {
   const now = useNow();
@@ -63,7 +65,7 @@ export function TodaySchedulePanel({
           <Empty message="등록된 일정이 없습니다." />
         ) : (
           plans.map((plan) => {
-            const status = getPlanStatus(plan, now);
+            const status: PlanStatus = plan.completed ? '완료' : getPlanStatus(plan, now);
             return (
             <div key={plan.id} className="border border-gray-100 rounded-xl p-4 dark:border-gray-800">
               <div className="flex justify-between items-start mb-1">
@@ -83,6 +85,13 @@ export function TodaySchedulePanel({
                   </span>
                 </div>
                 <div className="flex gap-2 text-xs text-gray-400">
+                  <button
+                    onClick={() => onToggleComplete(plan)}
+                    aria-label={`${plan.title} ${plan.completed ? '완료 취소' : '완료'}`}
+                    className="min-h-11 px-2 hover:text-emerald-600"
+                  >
+                    {plan.completed ? '완료 취소' : '완료'}
+                  </button>
                   <button onClick={() => onEditClick(plan)} aria-label={`${plan.title} 수정`} className="min-h-11 px-2 hover:text-emerald-600">
                     수정
                   </button>
