@@ -3,6 +3,7 @@
 // 참가자 옆 점은 상태(집중/자리비움) 데이터가 없어서 "룸에 연결되어 있음"만 나타내는 단색 점임
 
 'use client';
+import { Avatar } from '@/components/common/Avatar';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/common/Logo';
@@ -73,7 +74,7 @@ export function VoiceChannelSidebar({ roomId, roomTitle, roomIcon, participants,
         <div className="mb-4 flex flex-col gap-0.5 pl-6">
           {participants.map((p) => (
             <div key={p.id} className="flex items-center gap-2 px-2 py-1 text-sm text-gray-600 dark:text-gray-300">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+              <Avatar name={p.nickname || selfNickname || '나'} imageUrl={p.profileImageUrl} className="h-5 w-5 text-[10px]" />
               {p.isSelf ? `${p.nickname || selfNickname || '나'} (나)` : p.nickname}
             </div>
           ))}
@@ -111,9 +112,7 @@ export function VoiceChannelSidebar({ roomId, roomTitle, roomIcon, participants,
       </div>
 
       <div className="flex items-center gap-2 rounded-lg px-2 py-2">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-300 text-sm font-medium text-gray-600 dark:bg-gray-600 dark:text-gray-200">
-          {(selfNickname || '나').slice(0, 1)}
-        </span>
+        <Avatar name={selfNickname || '나'} imageUrl={participants.find((p) => p.isSelf)?.profileImageUrl} className="h-8 w-8 text-sm" />
         <div className="flex-1">
           <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{selfNickname || '나'}</p>
           <p className="text-xs text-emerald-500">음성 연결됨</p>

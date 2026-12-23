@@ -5,6 +5,7 @@
 import { Participant } from '@/types/room';
 import { useEffect, useRef } from 'react';
 import { VideoRefCallback } from '@/hooks/useCameraDetection';
+import { Avatar } from '@/components/common/Avatar';
 
 interface Props {
   participant: Participant;
@@ -46,9 +47,7 @@ export function ParticipantTile({ participant, videoRef, isCameraOn, remoteStrea
       )}
 
       {!isSelfCameraOn && !hasRemoteVideo && (
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-300 text-gray-500 dark:bg-gray-600 dark:text-gray-300">
-          {participant.nickname ? participant.nickname.slice(0, 1) : '?'}
-        </div>
+        <Avatar name={participant.nickname} imageUrl={participant.profileImageUrl} className="h-16 w-16 text-xl" />
       )}
 
       <span className="absolute bottom-2 left-2 rounded-full bg-black/50 px-2 py-0.5 text-xs text-white">

@@ -19,7 +19,8 @@ export async function apiClient<T>(endpoint: string, options?: RequestInit): Pro
     res = await fetch(`${BASE_URL}${endpoint}`, {
       ...options,
       headers: {
-        ...(options?.body !== undefined && { 'Content-Type': 'application/json' }),
+        // FormData(파일 업로드)는 브라우저가 boundary가 들어간 multipart 헤더를 직접 붙여야 하므로 건드리지 않음
+        ...(options?.body !== undefined && !(options.body instanceof FormData) && { 'Content-Type': 'application/json' }),
         ...options?.headers,
       },
     });

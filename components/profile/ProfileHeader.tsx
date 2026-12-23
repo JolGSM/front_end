@@ -1,9 +1,10 @@
 'use client';
 
 // 프로필 상단: 아바타 + 이름/이메일/연속 학습일 + 편집 버튼
-// 아바타 사진은 설정에서 바꾼 사진(이 브라우저에만 저장) → 서버 주소 → 이름 첫 글자 순으로 보여줌
+// 아바타 사진은 브라우저에만 저장된 사진(업로드 API가 없을 때) → 서버 사진 → 이름 첫 글자 순으로 보여줌
 
 import { useLocalProfileImage } from '@/hooks/useLocalProfileImage';
+import { resolveProfileImageUrl } from '@/lib/api/profileImage';
 
 interface Props {
   userId: string;
@@ -17,7 +18,7 @@ interface Props {
 
 export function ProfileHeader({ userId, profileImageUrl, name, email, bio, streakDays, onEditClick }: Props) {
   const { image } = useLocalProfileImage(userId);
-  const shown = image ?? profileImageUrl ?? null;
+  const shown = image ?? resolveProfileImageUrl(profileImageUrl);
   return (
     <div className="mb-6 flex items-start justify-between">
       <div className="flex items-center gap-4">

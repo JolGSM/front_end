@@ -57,6 +57,7 @@ export interface Participant {
   id: string;
   nickname: string;
   isSelf: boolean;
+  profileImageUrl?: string | null; // 서버 프로필 사진 (내 사진은 브라우저 저장본이 우선)
 }
 
 export interface ChatMessage {
