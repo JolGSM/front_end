@@ -36,7 +36,7 @@ export function TermsModal({ onClose }: Props) {
         aria-labelledby={titleId}
         className="relative flex max-h-[min(640px,100%)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-900"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-gray-100 px-5 py-4 dark:border-gray-800">
+        <header className="flex items-start justify-between gap-3 border-b border-gray-200 px-5 py-4 dark:border-gray-800">
           <div>
             <h2 id={titleId} className="text-lg font-bold text-gray-900 dark:text-gray-100">
               JolGSM 이용약관
@@ -48,7 +48,7 @@ export function TermsModal({ onClose }: Props) {
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+            className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-200"
           >
             ✕
           </button>
@@ -65,12 +65,12 @@ export function TermsModal({ onClose }: Props) {
               ))}
             </article>
           ))}
-          <p className="mt-6 border-t border-gray-100 pt-3 text-xs text-gray-400 dark:border-gray-800">
+          <p className="mt-6 border-t border-gray-200 pt-3 text-xs text-gray-400 dark:border-gray-800">
             부칙: 이 약관은 {TERMS_EFFECTIVE_DATE}부터 시행합니다.
           </p>
         </div>
 
-        <footer className="border-t border-gray-100 px-5 py-3 dark:border-gray-800">
+        <footer className="border-t border-gray-200 px-5 py-3 dark:border-gray-800">
           <button
             type="button"
             onClick={onClose}

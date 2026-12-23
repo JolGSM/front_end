@@ -11,7 +11,7 @@ interface Props {
 
 export function FriendRequestCard({ request, onAccept, onReject }: Props) {
   return (
-    <div className="flex items-center justify-between rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+    <div className="flex items-center justify-between rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
       <div className="flex items-center gap-3">
         <Avatar name={request.nickname} imageUrl={request.profileImageUrl} />
         <div>
@@ -23,7 +23,7 @@ export function FriendRequestCard({ request, onAccept, onReject }: Props) {
       <div className="flex gap-2">
         <button
           onClick={onReject}
-          className="min-h-11 rounded-full bg-gray-100 px-4 py-1.5 text-sm font-medium text-gray-500 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+          className="min-h-11 rounded-full bg-gray-200 px-4 py-1.5 text-sm font-medium text-gray-500 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
         >
           거절
         </button>

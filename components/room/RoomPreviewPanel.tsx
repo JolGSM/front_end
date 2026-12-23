@@ -47,7 +47,7 @@ export function RoomPreviewPanel({ preview, onBack, onJoin, onDelete, isDeleting
           {preview.previewParticipants.map((p) => (
             <div
               key={p.id}
-              className={`flex flex-col items-center gap-2 rounded-2xl bg-gray-50 py-6 dark:bg-gray-800/60 ${
+              className={`flex flex-col items-center gap-2 rounded-2xl bg-gray-100 py-6 dark:bg-gray-800/60 ${
                 p.id === 'self' ? 'ring-2 ring-emerald-400' : ''
               }`}
             >
@@ -72,7 +72,7 @@ export function RoomPreviewPanel({ preview, onBack, onJoin, onDelete, isDeleting
           <div className="flex gap-2">
             <button
               onClick={onBack}
-              className="flex-1 rounded-xl bg-gray-100 py-3 text-sm font-medium text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+              className="flex-1 rounded-xl bg-gray-200 py-3 text-sm font-medium text-gray-600 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             >
               뒤로
             </button>
@@ -101,7 +101,7 @@ export function RoomPreviewPanel({ preview, onBack, onJoin, onDelete, isDeleting
 
 function InfoCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+    <div className="rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
       <p className="mb-1 text-xs text-gray-400">{label}</p>
       <p className="font-medium text-emerald-600 dark:text-emerald-400">{value}</p>
     </div>

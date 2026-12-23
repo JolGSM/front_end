@@ -51,7 +51,7 @@ function FocusTimeline({ segments }: { segments: FocusSegment[] }) {
   for (const s of segments) totals[s.state] += s.end - s.start;
 
   return (
-    <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+    <div className="rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
       <p className="mb-3 text-sm font-medium text-gray-600 dark:text-gray-300">집중 타임라인</p>
       {hasData ? (
         <>
@@ -61,7 +61,7 @@ function FocusTimeline({ segments }: { segments: FocusSegment[] }) {
               .filter((k) => totals[k] > 0)
               .map((k) => `${TIMELINE_STYLE[k].label} ${formatDuration(totals[k])}`)
               .join(', ')}`}
-            className="flex h-3 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+            className="flex h-3 overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700"
           >
             {segments.map((s, i) => {
               const width = ((s.end - s.start) / total) * 100;
@@ -83,7 +83,7 @@ function FocusTimeline({ segments }: { segments: FocusSegment[] }) {
         </>
       ) : (
         <>
-          <div className="flex h-3 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700" />
+          <div className="flex h-3 overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700" />
           <p className="mt-2 text-xs text-gray-400">타임라인 데이터가 없습니다</p>
         </>
       )}
@@ -150,17 +150,17 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
             <h2 className="mb-4 text-lg font-bold dark:text-gray-100">{/세션$/.test(title) ? `${title} 요약` : `${title} 세션 요약`}</h2>
 
             <div className="mb-4 grid grid-cols-3 gap-4">
-              <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+              <div className="rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
                 <p className="mb-1 text-sm text-gray-500">총 세션 시간</p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{totalTimeLabel}</p>
               </div>
-              <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+              <div className="rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
                 <p className="mb-1 text-sm text-gray-500">실제 공부 시간</p>
                 <p className="text-2xl font-bold text-emerald-500">
                   {studySeconds !== null ? formatElapsedTime(studySeconds) : '-'}
                 </p>
               </div>
-              <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+              <div className="rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
                 <p className="mb-1 text-sm text-gray-500">집중률</p>
                 <p className="text-2xl font-bold text-emerald-500">{focusRate !== null ? `${focusRate}%` : '-'}</p>
               </div>
@@ -179,7 +179,7 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
             <FocusTimeline segments={timeline} />
           </div>
 
-          <aside className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+          <aside className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
             <div className="mb-3 flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
               <h3 className="font-bold dark:text-gray-100">AI 세션 피드백</h3>
@@ -199,7 +199,7 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
                 {isSessionOpen ? '아직 진행 중인 세션이에요. 세션을 종료하면 AI 피드백이 만들어져요.' : '아직 AI 피드백이 없습니다.'}
               </p>
             )}
-            <p className="mb-4 border-t border-gray-200 pt-3 text-xs text-gray-400 dark:border-gray-700">
+            <p className="mb-4 border-t border-gray-300 pt-3 text-xs text-gray-400 dark:border-gray-700">
               {/* 백엔드가 세션 피드백을 만들 때(GET /ai/llm/feedback/session/{id}) DB에 바로 저장함 — 따로 저장 API 없음 */}
               {feedback ? '✓ 이 피드백은 자동으로 저장되어 피드백 기록에서 다시 볼 수 있어요' : '피드백이 만들어지면 자동으로 저장돼요'}
             </p>
@@ -207,7 +207,7 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
             <div className="flex gap-2">
               <Link
                 href="/feedback?type=session"
-                className="flex flex-1 items-center justify-center rounded-xl border border-gray-200 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+                className="flex flex-1 items-center justify-center rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-200 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
               >
                 피드백 기록 보기
               </Link>

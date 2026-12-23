@@ -55,7 +55,7 @@ function NavLink({
       className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm ${
         active
           ? 'bg-emerald-50 font-medium text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
-          : `${muted ? 'text-gray-500 dark:text-gray-400' : 'text-gray-600 dark:text-gray-300'} hover:bg-gray-50 dark:hover:bg-gray-800`
+          : `${muted ? 'text-gray-500 dark:text-gray-400' : 'text-gray-600 dark:text-gray-300'} hover:bg-gray-100 dark:hover:bg-gray-800`
       }`}
     >
       {label}
@@ -108,7 +108,7 @@ export function Header() {
   return (
     <>
       {/* 넓은 화면: 왼쪽 사이드바 */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-gray-100 bg-[#FCFCFC] px-4 py-6 md:flex dark:border-gray-800 dark:bg-gray-900">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-gray-200 bg-gray-50 px-4 py-6 md:flex dark:border-gray-800 dark:bg-gray-900">
         <div>
           <div className="mb-8 px-2">
             <Logo />
@@ -119,13 +119,13 @@ export function Header() {
       </aside>
 
       {/* 좁은 화면: 위쪽 바 */}
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-gray-100 bg-white/90 px-2 py-1.5 backdrop-blur md:hidden dark:border-gray-800 dark:bg-gray-950/90">
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-gray-200 bg-white/90 px-2 py-1.5 backdrop-blur md:hidden dark:border-gray-800 dark:bg-gray-950/90">
         <button
           type="button"
           onClick={() => setIsMenuOpen(true)}
           aria-label={inviteCount > 0 ? `메뉴 열기 (받은 초대 ${inviteCount}개)` : '메뉴 열기'}
           aria-expanded={isMenuOpen}
-          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+          className="relative flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800"
         >
           {inviteCount > 0 && (
             <span aria-hidden className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-950" />
@@ -150,7 +150,7 @@ export function Header() {
                   type="button"
                   onClick={close}
                   aria-label="메뉴 닫기"
-                  className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-800"
                 >
                   ✕
                 </button>

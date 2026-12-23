@@ -67,12 +67,12 @@ export function PatternAnalysisView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+      <div className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
         <p className="mb-2 text-sm font-medium text-gray-600 dark:text-gray-300">학습 패턴 요약</p>
         <p className="text-sm text-gray-700 dark:text-gray-200">{patternSummary || '아직 분석할 기록이 없습니다'}</p>
       </div>
 
-      <div className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+      <div className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
         <p className="mb-4 text-sm font-medium text-gray-600 dark:text-gray-300">이번 주 요일별 실행률</p>
         <div className="flex justify-between">
           {weekdayRates.map((w) => (
@@ -84,7 +84,7 @@ export function PatternAnalysisView() {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+      <div className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
         <p className="text-sm font-medium text-gray-600 dark:text-gray-300">실행률 추이</p>
         <p className="mb-3 text-xs text-gray-400">최근 {TREND_WEEKS}주</p>
         {points.length < 2 ? (

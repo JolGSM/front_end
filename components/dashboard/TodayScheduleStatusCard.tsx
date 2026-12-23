@@ -18,12 +18,12 @@ const dotStyle: Record<PlanStatus, string> = {
   완료: 'bg-emerald-400',
   진행중: 'bg-blue-400',
   예정: 'bg-gray-300',
-  종료: 'bg-gray-200 dark:bg-gray-700',
+  종료: 'bg-gray-300 dark:bg-gray-700',
 };
 
 export function TodayScheduleStatusCard({ items }: Props) {
   return (
-    <div className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+    <div className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
       <h3 className="mb-4 font-bold dark:text-gray-100">오늘 일정 현황</h3>
 
       {items.length === 0 && <p className="text-sm text-gray-400">오늘 일정이 없습니다</p>}

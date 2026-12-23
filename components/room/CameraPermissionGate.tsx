@@ -16,8 +16,8 @@ export function CameraPermissionGate({ onAllow, onSkip }: Props) {
   return (
     <div className="flex min-h-screen flex-1 flex-col items-center justify-center bg-white px-4 dark:bg-gray-950">
       <div className="flex items-center gap-2">
-        <span className="h-1.5 w-6 rounded-full bg-gray-200 dark:bg-gray-700" />
-        <span className="h-1.5 w-6 rounded-full bg-gray-200 dark:bg-gray-700" />
+        <span className="h-1.5 w-6 rounded-full bg-gray-300 dark:bg-gray-700" />
+        <span className="h-1.5 w-6 rounded-full bg-gray-300 dark:bg-gray-700" />
         <span className="h-1.5 w-6 rounded-full bg-emerald-400" />
       </div>
 
@@ -32,7 +32,7 @@ export function CameraPermissionGate({ onAllow, onSkip }: Props) {
         채팅할 수 있어요.
       </p>
 
-      <div className="mt-6 w-full max-w-sm rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+      <div className="mt-6 w-full max-w-sm rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
         <ul className="flex flex-col gap-2.5">
           {CHECKLIST.map((item) => (
             <li key={item} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">

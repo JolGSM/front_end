@@ -17,7 +17,7 @@ export function ProfileStatsRow({ stats }: Props) {
   return (
     <div className="mb-4 grid grid-cols-2 gap-4 xl:grid-cols-4">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+        <div key={card.label} className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
           <p className="mb-2 text-sm text-gray-500">{card.label}</p>
           <p
             className={`text-2xl font-bold ${

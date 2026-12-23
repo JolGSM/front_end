@@ -114,7 +114,7 @@ export function ProfileEditModal({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={!userId}
                 aria-label="프로필 사진 변경"
-                className="group relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-gray-200 text-2xl font-bold text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:cursor-default dark:bg-gray-700 dark:text-gray-300"
+                className="group relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-gray-300 text-2xl font-bold text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:cursor-default dark:bg-gray-700 dark:text-gray-300"
               >
                 {shownImage ? (
                   // eslint-disable-next-line @next/next/no-img-element -- object/data URL이라 next/image 최적화 대상이 아님
@@ -168,7 +168,7 @@ export function ProfileEditModal({
               placeholder="닉네임을 입력하세요"
               autoFocus
               required
-              className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
           </div>
 
@@ -179,7 +179,7 @@ export function ProfileEditModal({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="예: 2026 수능 목표 D-150"
-              className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
           </div>
 
@@ -194,7 +194,7 @@ export function ProfileEditModal({
                   className={`flex-1 rounded-xl border px-3 py-2 text-sm ${
                     visibility === v
                       ? 'border-emerald-400 bg-emerald-50 font-medium text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
-                      : 'border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400'
+                      : 'border-gray-300 text-gray-500 dark:border-gray-700 dark:text-gray-400'
                   }`}
                 >
                   {v}
@@ -207,7 +207,7 @@ export function ProfileEditModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-gray-200 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="flex-1 rounded-xl border border-gray-300 py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               취소
             </button>

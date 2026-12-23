@@ -41,7 +41,7 @@ export function SessionStatsCard({ stats }: Props) {
   return (
     <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+        <div key={card.label} className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
           <p className="mb-2 text-sm text-gray-500">{card.label}</p>
           <p className="mb-1 text-2xl font-bold text-emerald-500">{card.value}</p>
           <p className="text-xs text-gray-400">{card.caption}</p>

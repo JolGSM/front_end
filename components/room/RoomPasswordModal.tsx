@@ -67,7 +67,7 @@ export function RoomPasswordModal({ roomName, onClose, onSubmit }: Props) {
                 className={`w-full rounded-xl border px-3 py-2 pr-10 text-sm focus:outline-none dark:bg-gray-800 dark:text-gray-100 ${
                   error
                     ? 'border-red-300 focus:border-red-400 dark:border-red-500/60'
-                    : 'border-gray-200 focus:border-emerald-400 dark:border-gray-700'
+                    : 'border-gray-300 focus:border-emerald-400 dark:border-gray-700'
                 }`}
               />
               <button
@@ -86,7 +86,7 @@ export function RoomPasswordModal({ roomName, onClose, onSubmit }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-gray-200 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="flex-1 rounded-xl border border-gray-300 py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               취소
             </button>

@@ -10,7 +10,7 @@ interface Props {
 
 export function ExecutionRateChart({ points }: Props) {
   return (
-    <div className="rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
+    <div className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
       <h3 className="mb-4 font-bold dark:text-gray-100">주간 실행률 추이</h3>
 
       <div className="flex gap-3">
@@ -20,7 +20,7 @@ export function ExecutionRateChart({ points }: Props) {
           <span>0%</span>
         </div>
 
-        <div className="flex flex-1 items-end justify-between gap-3 border-l border-gray-200 pl-4 dark:border-gray-700">
+        <div className="flex flex-1 items-end justify-between gap-3 border-l border-gray-300 pl-4 dark:border-gray-700">
           {points.map((point) => (
             <div key={point.day} className="flex flex-1 flex-col items-center gap-2">
               <div className="flex h-40 w-full items-end">

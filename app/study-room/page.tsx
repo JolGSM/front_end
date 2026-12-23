@@ -228,7 +228,7 @@ function StudyRoomLobby() {
           {notice && (
             <div
               role="status"
-              className="mx-4 mt-4 flex items-center justify-between gap-2 rounded-xl bg-gray-50 px-4 text-sm text-gray-600 lg:mx-8 dark:bg-gray-800/60 dark:text-gray-300"
+              className="mx-4 mt-4 flex items-center justify-between gap-2 rounded-xl bg-gray-100 px-4 text-sm text-gray-600 lg:mx-8 dark:bg-gray-800/60 dark:text-gray-300"
             >
               <span className="py-3">{notice}</span>
               <button

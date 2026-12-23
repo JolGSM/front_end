@@ -11,7 +11,7 @@ interface Props {
 
 export function FriendCard({ friend, isRemoving, onRemove }: Props) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
+    <div className="flex items-center justify-between gap-3 rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
       <div className="flex min-w-0 items-center gap-3">
         <Avatar name={friend.nickname} imageUrl={friend.profileImageUrl} />
         <div className="min-w-0">
@@ -23,7 +23,7 @@ export function FriendCard({ friend, isRemoving, onRemove }: Props) {
       <button
         onClick={onRemove}
         disabled={isRemoving}
-        className="min-h-11 shrink-0 rounded-full bg-gray-100 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-50 disabled:opacity-50 dark:bg-gray-700 dark:text-red-400 dark:hover:bg-red-500/10"
+        className="min-h-11 shrink-0 rounded-full bg-gray-200 px-4 py-1.5 text-sm font-medium text-red-500 hover:bg-red-50 disabled:opacity-50 dark:bg-gray-700 dark:text-red-400 dark:hover:bg-red-500/10"
       >
         {isRemoving ? '삭제 중…' : '삭제'}
       </button>

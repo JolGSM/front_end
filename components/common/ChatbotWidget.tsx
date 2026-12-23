@@ -94,9 +94,9 @@ export function ChatbotWidget() {
       role="dialog"
       aria-labelledby={titleId}
       onKeyDown={(e) => e.key === 'Escape' && close()}
-      className="fixed inset-x-3 bottom-3 z-40 flex h-[min(520px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[360px] dark:border-gray-700 dark:bg-gray-900"
+      className="fixed inset-x-3 bottom-3 z-40 flex h-[min(520px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-gray-300 bg-white shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[360px] dark:border-gray-700 dark:bg-gray-900"
     >
-      <header className="flex items-center gap-2 border-b border-gray-100 py-1 pl-4 pr-1 dark:border-gray-800">
+      <header className="flex items-center gap-2 border-b border-gray-200 py-1 pl-4 pr-1 dark:border-gray-800">
         <ChatIcon className="h-8 w-8 shrink-0" />
         <h2 id={titleId} className="flex-1 text-sm font-semibold text-gray-800 dark:text-gray-100">
           JolGSM 챗봇
@@ -104,7 +104,7 @@ export function ChatbotWidget() {
         <button
           onClick={close}
           aria-label="챗봇 닫기"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-lg text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-200"
         >
           ✕
         </button>
@@ -117,20 +117,20 @@ export function ChatbotWidget() {
             className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${
               m.role === 'user'
                 ? 'self-end rounded-br-md bg-emerald-500 text-white'
-                : 'self-start rounded-bl-md bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
+                : 'self-start rounded-bl-md bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
             }`}
           >
             {m.text}
           </p>
         ))}
         {isSending && (
-          <p className="self-start rounded-2xl rounded-bl-md bg-gray-100 px-3 py-2 text-sm text-gray-400 dark:bg-gray-800">
+          <p className="self-start rounded-2xl rounded-bl-md bg-gray-200 px-3 py-2 text-sm text-gray-400 dark:bg-gray-800">
             답변을 작성하는 중...
           </p>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex gap-2 border-t border-gray-100 p-3 dark:border-gray-800">
+      <form onSubmit={handleSubmit} className="flex gap-2 border-t border-gray-200 p-3 dark:border-gray-800">
         <input
           ref={inputRef}
           value={input}
@@ -138,7 +138,7 @@ export function ChatbotWidget() {
           placeholder="메시지를 입력하세요"
           aria-label="챗봇에게 보낼 메시지"
           maxLength={1000}
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-emerald-400 dark:border-gray-700 dark:bg-gray-800"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-300 px-3 text-sm outline-none focus:border-emerald-400 dark:border-gray-700 dark:bg-gray-800"
         />
         <button
           type="submit"

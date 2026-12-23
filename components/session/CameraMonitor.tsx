@@ -62,8 +62,8 @@ export function CameraMonitor({ videoRef, isCameraOn, error, aiFrame = null }: P
       style={{ '--cam-w': width === null ? DEFAULT_WIDTH : `${width}px` } as CSSProperties}
       className="relative order-first w-full shrink-0 md:order-none md:w-[var(--cam-w)] md:max-w-[calc(100%-320px)]"
     >
-      <div className="rounded-2xl bg-gray-50 p-2 dark:bg-gray-800">
-        <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-700">
+      <div className="rounded-2xl bg-gray-100 p-2 dark:bg-gray-800">
+        <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gray-300 dark:bg-gray-700">
           <video
             ref={videoRef}
             autoPlay
@@ -89,7 +89,7 @@ export function CameraMonitor({ videoRef, isCameraOn, error, aiFrame = null }: P
             <button
               onClick={() => setIsRawView((v) => !v)}
               aria-pressed={isRawView}
-              className="min-h-8 rounded-full border border-gray-200 px-2.5 text-xs text-gray-500 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+              className="min-h-8 rounded-full border border-gray-300 px-2.5 text-xs text-gray-500 hover:bg-gray-200 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
             >
               {isRawView ? 'AI 분석 화면 보기' : '원본 카메라 보기'}
             </button>

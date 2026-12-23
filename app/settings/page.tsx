@@ -84,7 +84,7 @@ export default function SettingsPage() {
             <WebBlockSection />
 
             <SettingsSection title="CV 감지 설정">
-              <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-700">
+              <div className="flex flex-col divide-y divide-gray-200 dark:divide-gray-700">
                 {cvSettings.map((item) => (
                   <SettingToggleRow
                     key={item.id}

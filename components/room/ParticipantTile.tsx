@@ -23,7 +23,7 @@ export function ParticipantTile({ participant, videoRef, isCameraOn, remoteStrea
   const isSelfCameraOn = participant.isSelf && isCameraOn;
 
   return (
-    <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800">
+    <div className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-gray-200 dark:bg-gray-800">
       {/* isCameraOn이 false일 때도 video를 언마운트하지 않음 — 언마운트하면 videoRef가 새 엘리먼트로 바뀌면서
           getUserMedia 스트림의 srcObject 연결이 끊겨 카메라가 켜져도 화면에 안 나오는 버그가 생김 */}
       {participant.isSelf && videoRef && (

@@ -21,7 +21,7 @@ export function ChatPanel({ messages, selfUserId, onSendMessage }: Props) {
   };
 
   return (
-    <aside className="flex h-[40dvh] w-full shrink-0 flex-col border-t border-gray-100 p-4 lg:h-auto lg:w-80 lg:border-t-0 lg:border-l dark:border-gray-800">
+    <aside className="flex h-[40dvh] w-full shrink-0 flex-col border-t border-gray-200 p-4 lg:h-auto lg:w-80 lg:border-t-0 lg:border-l dark:border-gray-800">
       <h3 className="mb-3 text-sm font-bold text-gray-700 dark:text-gray-200">채팅</h3>
 
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto">
@@ -32,7 +32,7 @@ export function ChatPanel({ messages, selfUserId, onSendMessage }: Props) {
               {!isSelf && <span className="mb-0.5 text-xs text-gray-400">{msg.nickname}</span>}
               <span
                 className={`max-w-[85%] rounded-xl px-3 py-1.5 text-sm ${
-                  isSelf ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200'
+                  isSelf ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-200'
                 }`}
               >
                 {msg.message}
@@ -49,7 +49,7 @@ export function ChatPanel({ messages, selfUserId, onSendMessage }: Props) {
           onChange={(e) => setDraft(e.target.value)}
           placeholder="메시지 입력..."
           aria-label="채팅 메시지 입력"
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         />
         <button
           type="submit"

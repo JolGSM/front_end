@@ -86,7 +86,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
               autoFocus
               required
               maxLength={TITLE_MAX}
-              className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
             {title.length >= TITLE_MAX - 20 && (
               <p className="mt-1 text-right text-xs text-gray-400">
@@ -110,7 +110,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
                   className={`w-full min-w-0 rounded-xl border px-3 py-2 text-sm focus:outline-none dark:bg-gray-800 dark:text-gray-100 ${
                     startHM && !isStartValid
                       ? 'border-red-300 focus:border-red-400 dark:border-red-500/50'
-                      : 'border-gray-200 focus:border-emerald-400 dark:border-gray-700'
+                      : 'border-gray-300 focus:border-emerald-400 dark:border-gray-700'
                   }`}
                 />
                 {PERIODS.map((p) => (
@@ -121,7 +121,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
                     className={`shrink-0 rounded-xl border px-2 py-2 text-xs ${
                       startPeriod === p
                         ? 'border-emerald-400 bg-emerald-50 text-emerald-600 font-medium dark:bg-emerald-500/10 dark:text-emerald-400'
-                        : 'border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400'
+                        : 'border-gray-300 text-gray-500 dark:border-gray-700 dark:text-gray-400'
                     }`}
                   >
                     {p}
@@ -143,7 +143,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
                   className={`w-full min-w-0 rounded-xl border px-3 py-2 text-sm focus:outline-none dark:bg-gray-800 dark:text-gray-100 ${
                     endHM && !isEndValid
                       ? 'border-red-300 focus:border-red-400 dark:border-red-500/50'
-                      : 'border-gray-200 focus:border-emerald-400 dark:border-gray-700'
+                      : 'border-gray-300 focus:border-emerald-400 dark:border-gray-700'
                   }`}
                 />
                 {PERIODS.map((p) => (
@@ -154,7 +154,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
                     className={`shrink-0 rounded-xl border px-2 py-2 text-xs ${
                       endPeriod === p
                         ? 'border-emerald-400 bg-emerald-50 text-emerald-600 font-medium dark:bg-emerald-500/10 dark:text-emerald-400'
-                        : 'border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400'
+                        : 'border-gray-300 text-gray-500 dark:border-gray-700 dark:text-gray-400'
                     }`}
                   >
                     {p}
@@ -181,7 +181,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
               onChange={(e) => setTargetDuration(e.target.value)}
               placeholder="예: 1시간 30분"
               required
-              className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
           </div>
 
@@ -196,7 +196,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
                   className={`flex-1 rounded-xl border px-3 py-2 text-sm ${
                     priority === p
                       ? 'border-emerald-400 bg-emerald-50 text-emerald-600 font-medium dark:bg-emerald-500/10 dark:text-emerald-400'
-                      : 'border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-400'
+                      : 'border-gray-300 text-gray-500 dark:border-gray-700 dark:text-gray-400'
                   }`}
                 >
                   {p}
@@ -217,7 +217,7 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-gray-200 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="flex-1 rounded-xl border border-gray-300 py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               취소
             </button>

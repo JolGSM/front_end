@@ -45,7 +45,7 @@ export function RoomIconPicker({ icon, onChange }: Props) {
         type="button"
         onClick={() => fileInputRef.current?.click()}
         aria-label="룸 아이콘 이미지 업로드"
-        className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 text-2xl hover:border-emerald-300 hover:bg-emerald-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-emerald-700 dark:hover:bg-emerald-500/10"
+        className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-100 text-2xl hover:border-emerald-300 hover:bg-emerald-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-emerald-700 dark:hover:bg-emerald-500/10"
       >
         <RoomIconDisplay icon={icon} />
       </button>
