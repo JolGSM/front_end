@@ -1,16 +1,20 @@
 /*로그인 — DataGSM OAuth로 리다이렉트*/
 // ?next= : 로그인 후 돌아갈 화면 (proxy.ts가 붙여 줌) / ?expired=1 : 로그인이 풀려서 온 경우 / ?error= : 로그인 시작 실패
+// 로그인 버튼 아래 "이용약관"을 누르면 약관 창(TermsModal)이 열림
 
 'use client';
-import { Suspense, useState } from 'react';
+import { Suspense, useCallback, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { startOAuthLogin } from '@/lib/api/auth';
 import { Logo } from '@/components/common/Logo';
+import { TermsModal } from '@/components/auth/TermsModal';
 
 function LoginContent() {
   const searchParams = useSearchParams();
   const next = searchParams.get('next');
   const [isLoading, setIsLoading] = useState(false);
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const closeTerms = useCallback(() => setIsTermsOpen(false), []);
 
   const notice = searchParams.get('error')
     ? '로그인 서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.'
@@ -40,7 +44,20 @@ function LoginContent() {
             {notice}
           </p>
         )}
+        <p className="text-center text-xs text-gray-400">
+          로그인하면 JolGSM{' '}
+          <button
+            type="button"
+            onClick={() => setIsTermsOpen(true)}
+            className="font-medium text-gray-600 underline underline-offset-2 hover:text-emerald-600 dark:text-gray-300 dark:hover:text-emerald-400"
+          >
+            이용약관
+          </button>
+          에 동의하는 것으로 봅니다.
+        </p>
       </div>
+
+      {isTermsOpen && <TermsModal onClose={closeTerms} />}
     </div>
   );
 }
