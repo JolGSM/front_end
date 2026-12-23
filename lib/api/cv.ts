@@ -50,6 +50,11 @@ export async function fetchSessionCvSummary(sessionId: string): Promise<CvSummar
 }
 
 // 4.3 사용자 전체 CV 통계
-export async function fetchUserCvSummary(userId: string): Promise<CvSummary> {
-  return toCvSummary(await apiClient<CvSummaryResponse>(`/ai/cv/users/${userId}/summary`));
+// range를 주면 그 기간(KST 날짜, 양끝 포함)만 집계 — 이번 주 공부 시간과 기간을 맞출 때 사용
+export async function fetchUserCvSummary(
+  userId: string,
+  range?: { startDate: string; endDate: string }
+): Promise<CvSummary> {
+  const query = range ? `?start_date=${range.startDate}&end_date=${range.endDate}` : '';
+  return toCvSummary(await apiClient<CvSummaryResponse>(`/ai/cv/users/${userId}/summary${query}`));
 }

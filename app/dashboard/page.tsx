@@ -42,6 +42,15 @@ function toWeeklyPoints(report: WeeklyReport | null): WeeklyExecutionPoint[] {
 }
 
 // 오늘 날짜·현재 시각으로 그리는 화면이라 브라우저에서만 그림 — 빌드 날짜로 미리 그리면 hydration 오류(#418)
+// "2026-12-23" → 그 주 월~일 (집계 기간을 주간 리포트와 맞춘다)
+function weekRange(day: string): { startDate: string; endDate: string } {
+  const [y, m, d] = day.split('-').map(Number);
+  const base = new Date(Date.UTC(y, m - 1, d));
+  const monday = new Date(base.getTime() - ((base.getUTCDay() + 6) % 7) * 86_400_000);
+  const sunday = new Date(monday.getTime() + 6 * 86_400_000);
+  return { startDate: monday.toISOString().slice(0, 10), endDate: sunday.toISOString().slice(0, 10) };
+}
+
 export default function DashboardPage() {
   const isClient = useIsClient();
   if (!isClient) {
@@ -90,7 +99,7 @@ function DashboardContent() {
     void Promise.allSettled([
       fetchMyProfile().then((profile) => {
         setUserName(profile.name);
-        return fetchUserCvSummary(profile.id).then(setCvSummary);
+        return fetchUserCvSummary(profile.id, weekRange(today)).then(setCvSummary);
       }),
       fetchPlansByDate(today).then(setTodayPlans),
       fetchExecution(today).then(setExecution),
@@ -103,7 +112,7 @@ function DashboardContent() {
 
   const todayStudySeconds = weeklyReport?.dailySummary.find((d) => d.date === today)?.studySeconds ?? 0;
   const lostSeconds = cvSummary ? cvSummary.totalDrowsySeconds + cvSummary.totalDistractionSeconds : 0;
-  // ⚠️ 집중률은 백엔드가 직접 주는 값이 없어 이번 주 공부 시간 대비 CV 누적 졸음/딴짓 시간으로 근사
+  // ⚠️ 집중률은 백엔드가 직접 주는 값이 없어 이번 주 공부 시간 대비 이번 주 졸음/딴짓 시간으로 근사 (기간을 맞춰 집계)
   const focusRate =
     weeklyReport && weeklyReport.totalStudySeconds > 0
       ? Math.max(0, Math.round(((weeklyReport.totalStudySeconds - lostSeconds) / weeklyReport.totalStudySeconds) * 100))
