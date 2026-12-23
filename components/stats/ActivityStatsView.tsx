@@ -11,9 +11,12 @@ import { Skeleton } from '@/components/common/Skeleton';
 function formatDuration(seconds: number): string {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
   if (h && m) return `${h}시간 ${m}분`;
   if (h) return `${h}시간`;
-  return `${m}분`;
+  // 1분이 안 되는 시간이 "0분"으로 보이지 않게 초까지 보여줌
+  if (m) return s ? `${m}분 ${s}초` : `${m}분`;
+  return `${s}초`;
 }
 
 export function ActivityStatsView() {
