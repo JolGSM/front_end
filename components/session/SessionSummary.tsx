@@ -129,9 +129,9 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
   ];
 
   return (
-    <div className="min-h-screen bg-white p-4 sm:p-8 dark:bg-gray-950">
+    <div className="min-h-screen bg-white p-8 dark:bg-gray-950">
       <div className="mx-auto max-w-5xl">
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
+        <header className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Logo />
             <span className="text-gray-300 dark:text-gray-700">|</span>
@@ -139,7 +139,7 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
           </div>
           <Link
             href="/dashboard"
-            className="min-h-11 whitespace-nowrap rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-600"
+            className="rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-600"
           >
             대시보드로 이동
           </Link>
@@ -147,9 +147,9 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
           <div>
-            <h2 className="mb-4 break-words text-lg font-bold dark:text-gray-100 [overflow-wrap:anywhere]">{/세션$/.test(title) ? `${title} 요약` : `${title} 세션 요약`}</h2>
+            <h2 className="mb-4 text-lg font-bold dark:text-gray-100">{/세션$/.test(title) ? `${title} 요약` : `${title} 세션 요약`}</h2>
 
-            <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="mb-4 grid grid-cols-3 gap-4">
               <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
                 <p className="mb-1 text-sm text-gray-500">총 세션 시간</p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{totalTimeLabel}</p>
@@ -207,13 +207,13 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
             <div className="flex gap-2">
               <Link
                 href="/feedback?type=session"
-                className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-gray-200 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+                className="flex flex-1 items-center justify-center rounded-xl border border-gray-200 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
               >
                 피드백 기록 보기
               </Link>
               <button
                 onClick={() => router.push('/session')}
-                className="min-h-11 flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-medium text-white hover:bg-emerald-600"
+                className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-medium text-white hover:bg-emerald-600"
               >
                 새 세션 시작
               </button>
