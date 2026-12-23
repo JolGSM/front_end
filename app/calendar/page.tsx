@@ -10,7 +10,7 @@ import { CalendarGrid } from '@/components/calendar/CalendarGrid';
 import { TodaySchedulePanel } from '@/components/calendar/TodaySchedulePanel';
 import { PlanForm } from '@/components/calendar/PlanForm';
 import { PlanFeedbackCard } from '@/components/calendar/PlanFeedbackCard';
-import { usePlansByDate, usePlanDates, useCreatePlan, useUpdatePlan, useDeletePlan } from '@/hooks/usePlans';
+import { usePlansByDate, usePlanDates, useCreatePlan, useUpdatePlan, useDeletePlan, useSetPlanCompleted } from '@/hooks/usePlans';
 import { useIsClient } from '@/hooks/useIsClient';
 import { isAlarmOn, requestAlarmPermission } from '@/lib/utils/alarm';
 import { formatDateLabel, toDateString } from '@/lib/utils/date';
@@ -58,6 +58,7 @@ function CalendarContent() {
   const { data: todayPlans, isLoading, isError } = usePlansByDate(selectedDate);
   const createPlan = useCreatePlan();
   const updatePlan = useUpdatePlan();
+  const setCompleted = useSetPlanCompleted();
   const deletePlan = useDeletePlan();
 
   const plans = todayPlans ?? [];
@@ -135,6 +136,7 @@ function CalendarContent() {
             onAddClick={openCreateForm}
             onEditClick={openEditForm}
             onDeleteClick={handleDelete}
+            onToggleComplete={(plan) => setCompleted.mutate({ id: plan.id, completed: !plan.completed })}
             footer={<PlanFeedbackCard date={selectedDate} hasPlans={plans.length > 0} />}
           />
         </div>

@@ -13,6 +13,7 @@ export interface Plan {
   targetDuration: string;  // "1시간 30분" (실제 시간과 별개로 사용자가 직접 입력하는 목표 시간)
   priority: Priority;
   status: PlanStatus;
+  completed: boolean;      // 사용자가 "완료"로 표시했는지 (실행률 계산에 쓰임)
   date: string;            // "2026-07-07" (연-월-일)
 }
 

@@ -3,7 +3,7 @@
 // 일정을 바꾸면 ['plans'] 전체를 무효화 — 선택한 날 목록과 달력의 "일정 있는 날" 점이 함께 갱신됨
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createPlan, deletePlan, fetchPlansByDate, updatePlan } from '@/lib/api/plans';
+import { createPlan, deletePlan, fetchPlansByDate, setPlanCompleted, updatePlan } from '@/lib/api/plans';
 import { PlanCreateInput } from '@/types/plan';
 
 // 오늘(선택한 날짜) 일정 조회
@@ -58,6 +58,18 @@ export function useDeletePlan() {
 
   return useMutation({
     mutationFn: deletePlan,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['plans'] });
+    },
+  });
+}
+
+// 일정 완료 표시 / 해제 (대시보드 실행률은 화면에 들어올 때 다시 불러옴)
+export function useSetPlanCompleted() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, completed }: { id: string; completed: boolean }) => setPlanCompleted(id, completed),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['plans'] });
     },
