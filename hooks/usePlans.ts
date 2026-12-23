@@ -1,6 +1,6 @@
 // 일정 데이터를 가져오고 변경하는 훅
 // React Query가 로딩/에러/캐싱을 대신 관리 → 컴포넌트는 결과만 받아서 씀
-// 달력 격자는 이 훅을 쓰지 않음 (fetch 없이 그려짐) — 오늘의 일정 패널에서만 사용
+// 일정을 바꾸면 ['plans'] 전체를 무효화 — 선택한 날 목록과 달력의 "일정 있는 날" 점이 함께 갱신됨
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createPlan, deletePlan, fetchPlansByDate, updatePlan } from '@/lib/api/plans';
@@ -18,14 +18,24 @@ export function usePlansByDate(
   });
 }
 
+// 일정이 있는 날짜 목록 (달력 점 표시용) — 날짜 없이 조회하면 내 일정 전체가 옴
+export function usePlanDates(): string[] {
+  const { data } = useQuery({
+    queryKey: ['plans', 'all'],
+    queryFn: () => fetchPlansByDate(),
+    staleTime: 60_000,
+  });
+  return [...new Set((data ?? []).map((p) => p.date))];
+}
+
 // 일정 생성
 export function useCreatePlan() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: createPlan,
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['plans', variables.date] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['plans'] });
     },
   });
 }
@@ -36,20 +46,20 @@ export function useUpdatePlan() {
 
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: PlanCreateInput }) => updatePlan(id, input),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['plans', variables.input.date] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['plans'] }); // 날짜를 바꿔 옮긴 경우 이전 날짜 목록도 갱신
     },
   });
 }
 
-// 일정 삭제 (현재 보고 있는 날짜 기준으로 캐시 무효화)
-export function useDeletePlan(date: string) {
+// 일정 삭제
+export function useDeletePlan() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: deletePlan,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['plans', date] });
+      queryClient.invalidateQueries({ queryKey: ['plans'] });
     },
   });
 }

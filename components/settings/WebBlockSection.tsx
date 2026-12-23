@@ -19,9 +19,14 @@ export function WebBlockSection() {
       .catch(() => setError('차단 목록을 불러오지 못했습니다'));
   }, []);
 
-  const enabled = rules.length === 0 || rules.some((r) => r.isActive);
+  // 차단 목록이 비어 있으면 켤 대상이 없으므로 꺼짐으로 표시
+  const enabled = rules.some((r) => r.isActive);
 
   const handleToggleAll = async (next: boolean) => {
+    if (rules.length === 0) {
+      setError(next ? '먼저 아래에 차단할 사이트를 추가해 주세요' : null);
+      return;
+    }
     const targets = rules.filter((r) => r.isActive !== next);
     const results = await Promise.allSettled(targets.map((r) => updateBlockRule(r.id, { isActive: next })));
     const updated = new Map(
@@ -67,19 +72,24 @@ export function WebBlockSection() {
       headerAction={<ToggleSwitch checked={enabled} onChange={handleToggleAll} label="웹 차단 사용" />}
     >
       <div className="flex flex-col gap-2">
+        {rules.length === 0 && (
+          <p className="text-sm text-gray-400">차단할 사이트가 없어요. 사이트를 추가하면 세션 중에 차단돼요.</p>
+        )}
         {rules.map((rule) => (
           <div
             key={rule.id}
-            className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
+            className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800"
           >
-            <span className={rule.isActive ? 'text-gray-700 dark:text-gray-300' : 'text-gray-400 line-through'}>
+            <span
+              className={`min-w-0 break-words [overflow-wrap:anywhere] ${rule.isActive ? 'text-gray-700 dark:text-gray-300' : 'text-gray-400 line-through'}`}
+            >
               {rule.urlPattern}
             </span>
             <button
               type="button"
               onClick={() => void handleRemove(rule)}
               aria-label={`${rule.urlPattern} 차단 해제`}
-              className="min-h-11 px-2 text-xs text-gray-400 hover:text-red-500"
+              className="min-h-11 shrink-0 px-2 text-xs text-gray-400 hover:text-red-500"
             >
               삭제
             </button>

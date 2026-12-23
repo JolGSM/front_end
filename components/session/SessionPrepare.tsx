@@ -125,7 +125,10 @@ export function SessionPrepare({
         </div>
 
         <div className="mb-6 rounded-2xl bg-gray-50 p-5 dark:bg-gray-800/60">
-          <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">기기 상태 확인</p>
+          <p className="mb-1 text-sm text-gray-500 dark:text-gray-400">기기 상태 확인</p>
+          <p className="mb-3 text-xs text-gray-400">
+            졸음·딴짓 감지를 위해 세션 중 카메라 화면이 분석 서버로 전송되고, 감지 결과(횟수·시간)가 기록돼요.
+          </p>
           <div className="flex gap-4">
             <div className="relative flex h-28 w-40 shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl border border-emerald-200 bg-white dark:border-emerald-800 dark:bg-gray-900">
               <span

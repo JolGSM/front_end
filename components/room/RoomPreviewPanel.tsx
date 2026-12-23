@@ -30,7 +30,7 @@ export function RoomPreviewPanel({ preview, onBack, onJoin, onDelete, isDeleting
               <RoomIconDisplay icon={preview.icon} />
             </span>
             <div className="min-w-[14rem]">
-              <h1 className="text-2xl font-bold dark:text-gray-100">{preview.name}</h1>
+              <h1 className="break-words text-2xl font-bold [overflow-wrap:anywhere] dark:text-gray-100">{preview.name}</h1>
               {preview.description && <p className="mt-1 text-sm text-gray-400">{preview.description}</p>}
             </div>
           </div>

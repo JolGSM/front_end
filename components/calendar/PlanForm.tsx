@@ -26,6 +26,9 @@ const PERIODS: Array<'오전' | '오후'> = ['오전', '오후'];
 // "1:00" ~ "12:59" 같은 12시간 HH:MM 형식만 허용 (오전/오후는 별도 토글로 선택)
 const HOUR_MINUTE_PATTERN = /^(0?[1-9]|1[0-2]):([0-5]\d)$/;
 
+// 활동명 최대 길이 — 백엔드 EventCreate.title(max_length=200)과 같게
+const TITLE_MAX = 200;
+
 export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClose }: Props) {
   const isEditMode = !!initialPlan;
   const initialStart = initialPlan ? to12HourTime(initialPlan.startTime) : null;
@@ -82,8 +85,14 @@ export function PlanForm({ dateLabel, initialPlan, isSubmitting, onSubmit, onClo
               placeholder="예: 영어 리스닝"
               autoFocus
               required
+              maxLength={TITLE_MAX}
               className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
+            {title.length >= TITLE_MAX - 20 && (
+              <p className="mt-1 text-right text-xs text-gray-400">
+                {title.length}/{TITLE_MAX}자
+              </p>
+            )}
           </div>
 
           <div className="flex gap-3">

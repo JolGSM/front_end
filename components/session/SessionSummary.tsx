@@ -19,6 +19,7 @@ interface Props {
   cvSummary: CvSummary | null;
   feedback: SessionFeedbackContent | null;
   timeline: FocusSegment[];
+  isSessionOpen?: boolean; // 아직 끝나지 않은 세션 — AI 피드백 대신 안내
 }
 
 const TIMELINE_STYLE: Record<FocusState, { label: string; bar: string; dot: string }> = {
@@ -105,7 +106,7 @@ function formatSeconds(seconds: number): string {
   return m > 0 ? `총 ${m}분 ${s}초` : `총 ${s}초`;
 }
 
-export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary, feedback, timeline }: Props) {
+export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary, feedback, timeline, isSessionOpen = false }: Props) {
   const router = useRouter();
 
   const lostSeconds = cvSummary ? cvSummary.totalDrowsySeconds + cvSummary.totalDistractionSeconds : 0;
@@ -146,7 +147,7 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
           <div>
-            <h2 className="mb-4 text-lg font-bold dark:text-gray-100">{title} 세션 요약</h2>
+            <h2 className="mb-4 text-lg font-bold dark:text-gray-100">{/세션$/.test(title) ? `${title} 요약` : `${title} 세션 요약`}</h2>
 
             <div className="mb-4 grid grid-cols-3 gap-4">
               <div className="rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60">
@@ -194,7 +195,9 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
                 </p>
               </>
             ) : (
-              <p className="mb-4 text-sm text-gray-400">아직 AI 피드백이 없습니다.</p>
+              <p className="mb-4 text-sm text-gray-400">
+                {isSessionOpen ? '아직 진행 중인 세션이에요. 세션을 종료하면 AI 피드백이 만들어져요.' : '아직 AI 피드백이 없습니다.'}
+              </p>
             )}
             <p className="mb-4 border-t border-gray-200 pt-3 text-xs text-gray-400 dark:border-gray-700">
               {/* 백엔드가 세션 피드백을 만들 때(GET /ai/llm/feedback/session/{id}) DB에 바로 저장함 — 따로 저장 API 없음 */}

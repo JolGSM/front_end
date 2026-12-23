@@ -59,13 +59,35 @@ const TITLE_BY_TYPE: Record<FeedbackType, string> = {
   일일: '하루 종합 피드백',
 };
 
+// AI 답변에 섞여 오는 마크다운 강조 기호(**굵게**, _기울임_, `코드`)를 글자만 남기고 지움
+// (paused_at처럼 단어 안의 밑줄은 그대로 둠)
+export function stripMarkdown(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/(^|[^\w])_(.+?)_(?=[^\w]|$)/g, '$1$2')
+    .replace(/`([^`]+)`/g, '$1');
+}
+
 // content 객체의 문자열/문자열 배열 값을 읽기 좋은 한 덩어리 문장으로 합침
 export function contentToMessage(content: Record<string, unknown> | null | undefined): string {
   if (!content) return '';
   return Object.values(content)
     .flatMap((value) => (Array.isArray(value) ? value : [value]))
     .filter((value): value is string => typeof value === 'string' && value.trim() !== '')
+    .map(stripMarkdown)
     .join('\n');
+}
+
+const TITLE_MAX = 60;
+
+// 요약 문단에서 카드 제목으로 쓸 첫 문장을 뽑음 — 문단 전체가 제목이 되지 않게. 길면 말줄임
+// rest = 제목에 못 들어간 나머지 요약 (본문 맨 앞에 붙임)
+function splitTitle(summary: string): { title: string; rest: string } {
+  const text = stripMarkdown(summary).trim();
+  const match = text.match(/^(.+?[.!?。])(\s|$)/);
+  const first = (match ? match[1] : text.split('\n')[0]).trim();
+  if (first.length <= TITLE_MAX) return { title: first, rest: text.slice(first.length).trim() };
+  return { title: `${first.slice(0, TITLE_MAX).trimEnd()}…`, rest: text };
 }
 
 function omitKey(obj: Record<string, unknown>, key: string): Record<string, unknown> {
@@ -76,14 +98,16 @@ function omitKey(obj: Record<string, unknown>, key: string): Record<string, unkn
 
 function toFeedback(item: FeedbackHistoryItem, fallbackType?: FeedbackType): Feedback {
   const type = TYPE_FROM_BACKEND[item.feedback_type] ?? fallbackType ?? '세션';
-  const summary = typeof item.content?.summary === 'string' ? item.content.summary : undefined;
+  const summary = typeof item.content?.summary === 'string' && item.content.summary.trim() ? item.content.summary : undefined;
+  // 제목 = 요약의 첫 문장(짧게). 나머지 요약은 본문("자세히 보기") 맨 앞에 — 같은 문장이 두 번 나오지 않게 함
+  const { title, rest } = summary ? splitTitle(summary) : { title: TITLE_BY_TYPE[type], rest: '' };
+  const others = contentToMessage(summary ? omitKey(item.content, 'summary') : item.content);
   return {
     id: String(item.feedback_id),
     type,
     date: item.created_at ? toLocalDateString(parseServerTime(item.created_at)).replace(/-/g, '.') : '',
-    title: summary ?? TITLE_BY_TYPE[type],
-    // 제목으로 쓴 summary는 본문("자세히 보기")에서 빼서 같은 문장이 두 번 나오지 않게 함
-    message: contentToMessage(summary ? omitKey(item.content, 'summary') : item.content),
+    title,
+    message: [rest, others].filter(Boolean).join('\n'),
   };
 }
 

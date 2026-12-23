@@ -1,4 +1,4 @@
-/*스터디룸 로비: 참여 중인 룸 / 공개 룸 목록 + 선택한 룸 미리보기*/
+/*스터디룸 로비: 참여 중인 룸 / 열려 있는 룸 목록 + 선택한 룸 미리보기*/
 // "룸 입장하기"를 눌러야 실제 카메라+채팅 화면(/study-room/[roomId])으로 이동함
 // back_end/room-service: 목록 / 생성 / 입장 토큰 / 받은 초대. 초대 보내기는 방 접속 후 room-context에서
 
@@ -37,7 +37,11 @@ function StudyRoomLobby() {
   // 방장이 방을 삭제해서 룸 화면에서 쫓겨나 온 경우 (?notice=room-deleted)
   const searchParams = useSearchParams();
   const [notice, setNotice] = useState<string | null>(
-    searchParams.get('notice') === 'room-deleted' ? '방장이 스터디룸을 삭제해서 방에서 나왔습니다.' : null
+    searchParams.get('notice') === 'room-deleted'
+      ? '방장이 스터디룸을 삭제해서 방에서 나왔습니다.'
+      : searchParams.get('notice') === 'room-not-found'
+        ? '없거나 이미 종료된 스터디룸이에요.'
+        : null
   );
   const [myUserId, setMyUserId] = useState<string | null>(null);
   const [deletingRoomId, setDeletingRoomId] = useState<string | null>(null);

@@ -1,6 +1,7 @@
 /*캘린더*/
 // 캘린더 페이지: 컴포넌트 조립만 담당
-// 달력 격자는 fetch 없이 항상 렌더링되고, 오늘의 일정 패널만 선택한 날짜 데이터를 불러옴
+// 달력 격자는 이번 달 일정 있는 날에 점을 찍고(전체 일정 1회 조회), 일정 패널은 선택한 날짜 데이터를 불러옴
+// 오늘 날짜로 그리는 화면이라 브라우저에서만 그림(useIsClient) — 빌드 날짜로 미리 그리면 hydration 오류(#418)
 
 'use client';
 import { useState } from 'react';
@@ -9,7 +10,8 @@ import { CalendarGrid } from '@/components/calendar/CalendarGrid';
 import { TodaySchedulePanel } from '@/components/calendar/TodaySchedulePanel';
 import { PlanForm } from '@/components/calendar/PlanForm';
 import { PlanFeedbackCard } from '@/components/calendar/PlanFeedbackCard';
-import { usePlansByDate, useCreatePlan, useUpdatePlan, useDeletePlan } from '@/hooks/usePlans';
+import { usePlansByDate, usePlanDates, useCreatePlan, useUpdatePlan, useDeletePlan } from '@/hooks/usePlans';
+import { useIsClient } from '@/hooks/useIsClient';
 import { isAlarmOn, requestAlarmPermission } from '@/lib/utils/alarm';
 import { formatDateLabel, toDateString } from '@/lib/utils/date';
 import { Plan, Priority } from '@/types/plan';
@@ -20,7 +22,8 @@ function planErrorMessage(err: unknown, action: string): string {
   if (err instanceof ApiError) {
     if (err.status === 401) return '로그인이 필요합니다. 다시 로그인해주세요.';
     if (err.code === 'NETWORK_ERROR' || err.status >= 500) return `서버에 연결할 수 없어 일정을 ${action}하지 못했습니다.`;
-    if (err.code === 'VALIDATION_ERROR') return '입력한 시간이 올바르지 않습니다. 종료 시간이 시작 시간보다 늦어야 합니다.';
+    if (err.code === 'VALIDATION_ERROR')
+      return '입력값이 올바르지 않습니다. 제목은 1~200자, 종료 시간은 시작 시간보다 늦어야 합니다.';
   }
   return `일정을 ${action}하지 못했습니다.`;
 }
@@ -32,6 +35,19 @@ function getToday() {
 }
 
 export default function CalendarPage() {
+  const isClient = useIsClient();
+  if (!isClient) {
+    return (
+      <div className="flex flex-col md:flex-row">
+        <Header />
+        <main className="min-h-screen flex-1" aria-busy="true" />
+      </div>
+    );
+  }
+  return <CalendarContent />;
+}
+
+function CalendarContent() {
   const today = getToday();
   const [year, setYear] = useState(today.year);
   const [month, setMonth] = useState(today.month);
@@ -42,10 +58,10 @@ export default function CalendarPage() {
   const { data: todayPlans, isLoading, isError } = usePlansByDate(selectedDate);
   const createPlan = useCreatePlan();
   const updatePlan = useUpdatePlan();
-  const deletePlan = useDeletePlan(selectedDate);
+  const deletePlan = useDeletePlan();
 
   const plans = todayPlans ?? [];
-  const eventDates = plans.length > 0 ? [selectedDate] : [];
+  const eventDates = usePlanDates();
 
   const handlePrevMonth = () => {
     if (month === 1) { setYear(year - 1); setMonth(12); }
@@ -112,6 +128,7 @@ export default function CalendarPage() {
           />
           <TodaySchedulePanel
             dateLabel={formatDateLabel(selectedDate)}
+            isToday={selectedDate === today.dateStr}
             plans={plans}
             isLoading={isLoading}
             isError={isError}

@@ -23,6 +23,7 @@ function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
     allowCamera,
     skipCamera,
     socketError,
+    callDisconnectReason,
   } = useRoom();
 
   const socketErrorMessage =
@@ -30,7 +31,9 @@ function StudyRoomLayoutContent({ children }: { children: React.ReactNode }) {
       ? '실시간 연결에 실패했습니다 (로그인 만료, 종료된 방 또는 정원 초과)'
       : socketError === 'room_deleted'
         ? '방장이 스터디룸을 삭제했습니다. 잠시 후 목록으로 이동합니다'
-        : null;
+        : callDisconnectReason === 'duplicate'
+          ? '다른 탭(또는 기기)에서 이 방에 들어가서 여기 화상 연결이 끊겼습니다'
+          : null;
 
   // 카메라 권한을 아직 결정하지 않았으면 사이드바/채팅 없이 안내 화면만 전체 화면으로 보여줌
   if (cameraPermission === 'pending') {

@@ -2,10 +2,12 @@
 // 백엔드 join 응답의 room_url(LiveKit 서버 wss 주소) + join_token(identity = user_id)으로 접속.
 // 둘 중 하나라도 없으면 아무것도 안 함(기존 아바타 화면 유지)
 // 내 영상은 useCameraDetection의 카메라 트랙을 그대로 퍼블리시해서 카메라를 두 번 열지 않음
+// 마이크는 자동으로 켜지 않음 — 사용자가 "마이크 켜기"를 눌러야 권한을 묻고 송출(입장하자마자 소리가 새는 것 방지)
+// 같은 계정으로 다른 탭에서 같은 방에 들어오면 LiveKit이 이 탭을 끊음(DUPLICATE_IDENTITY) → disconnectReason으로 알려 줌
 
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LocalVideoTrack, Room, RoomEvent, Track } from 'livekit-client';
+import { DisconnectReason, LocalVideoTrack, Room, RoomEvent, Track } from 'livekit-client';
 
 interface Options {
   roomUrl: string | null;
@@ -15,6 +17,8 @@ interface Options {
 }
 
 // 화면 공유 한 건 — userId는 공유 중인 참가자, isSelf면 내 화면(미리보기라 소리는 재생하지 않음)
+export type CallDisconnectReason = 'duplicate' | null;
+
 export interface ScreenShare {
   userId: string;
   stream: MediaStream;
@@ -25,6 +29,8 @@ export function useVideoCall({ roomUrl, token, enabled, videoTrack }: Options) {
   const [remoteStreams, setRemoteStreams] = useState<Record<string, MediaStream>>({});
   const [screenShares, setScreenShares] = useState<ScreenShare[]>([]);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [isMicOn, setIsMicOn] = useState(false);
+  const [disconnectReason, setDisconnectReason] = useState<CallDisconnectReason>(null);
   const roomRef = useRef<Room | null>(null);
   const lastErrorRef = useRef('');
   // 카메라 트랙이 늦게 와도 재접속하지 않도록 접속은 enabled가 켜질 때 한 번만 하고, 트랙은 id만 키로 삼음
@@ -66,6 +72,7 @@ export function useVideoCall({ roomUrl, token, enabled, videoTrack }: Options) {
       const mine = local.getTrackPublication(Track.Source.ScreenShare)?.track;
       if (mine) shares.push({ userId: local.identity, stream: new MediaStream([mine.mediaStreamTrack]), isSelf: true });
       setIsScreenSharing(!!mine);
+      setIsMicOn(local.isMicrophoneEnabled);
       setRemoteStreams(next);
       setScreenShares(shares);
     };
@@ -79,16 +86,19 @@ export function useVideoCall({ roomUrl, token, enabled, videoTrack }: Options) {
       .on(RoomEvent.TrackUnmuted, sync)
       .on(RoomEvent.LocalTrackPublished, sync)
       .on(RoomEvent.LocalTrackUnpublished, sync)
-      .on(RoomEvent.Disconnected, sync);
+      .on(RoomEvent.Disconnected, (reason?: DisconnectReason) => {
+        if (reason === DisconnectReason.DUPLICATE_IDENTITY && !cancelled) setDisconnectReason('duplicate');
+        sync();
+      });
 
     (async () => {
       try {
         await room.connect(roomUrl, token);
         if (cancelled) return;
-        // 내 카메라(이미 열린 트랙)와 마이크 퍼블리시 — 실패해도(권한 거부 등) 다른 사람 영상은 계속 봄
+        setDisconnectReason(null);
+        // 내 카메라(이미 열린 트랙)만 퍼블리시 — 마이크는 사용자가 켤 때까지 송출하지 않음
         const cam = videoTrackRef.current;
         if (cam) await room.localParticipant.publishTrack(new LocalVideoTrack(cam, undefined, false), { source: Track.Source.Camera }).catch(() => {});
-        await room.localParticipant.setMicrophoneEnabled(true).catch(() => {});
         sync();
       } catch (e) {
         lastErrorRef.current = e instanceof Error ? e.message : String(e);
@@ -101,6 +111,7 @@ export function useVideoCall({ roomUrl, token, enabled, videoTrack }: Options) {
       setRemoteStreams({});
       setScreenShares([]);
       setIsScreenSharing(false);
+      setIsMicOn(false);
       roomRef.current = null;
       void room.disconnect();
     };
@@ -127,5 +138,26 @@ export function useVideoCall({ roomUrl, token, enabled, videoTrack }: Options) {
     }
   }, []);
 
-  return { remoteStreams, screenShares, isScreenSharing, toggleScreenShare };
+  // 마이크 켜기/끄기 — 처음 켤 때 브라우저가 마이크 권한을 물음
+  const toggleMic = useCallback(async () => {
+    const room = roomRef.current;
+    if (!room || room.state !== 'connected') {
+      alert('화상 통화에 아직 연결되지 않았어요. 잠시 뒤 다시 시도해 주세요.');
+      return;
+    }
+    const next = !room.localParticipant.isMicrophoneEnabled;
+    try {
+      await room.localParticipant.setMicrophoneEnabled(next);
+      setIsMicOn(next);
+    } catch (e) {
+      const name = e instanceof Error ? e.name : '';
+      if (name === 'NotAllowedError') {
+        alert('마이크 권한이 거부되어 있어요. 브라우저 주소창의 자물쇠 아이콘에서 마이크를 허용해 주세요.');
+        return;
+      }
+      alert(`마이크를 ${next ? '켜지' : '끄지'} 못했어요: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }, []);
+
+  return { remoteStreams, screenShares, isScreenSharing, toggleScreenShare, isMicOn, toggleMic, disconnectReason };
 }

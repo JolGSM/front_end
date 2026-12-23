@@ -12,13 +12,15 @@ interface Props {
 
 export function SessionControls({ title, targetDuration, isCameraOn, onEndSession, isEnding }: Props) {
   return (
-    <header className="flex items-center justify-between px-6 py-4">
-      <div className="flex items-center gap-3">
+    <header className="flex items-center justify-between gap-3 px-6 py-4">
+      <div className="flex min-w-0 items-center gap-3">
         <Logo />
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-200">{title}</span>
-        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-600 dark:border-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400">
-          목표 {targetDuration}
-        </span>
+        <span className="min-w-0 truncate text-sm font-medium text-gray-700 dark:text-gray-200" title={title}>{title}</span>
+        {targetDuration && (
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs text-emerald-600 dark:border-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400">
+            목표 {targetDuration}
+          </span>
+        )}
       </div>
 
       <div className="flex items-center gap-3">
