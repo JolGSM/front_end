@@ -45,13 +45,13 @@ function FeedbackContent() {
           <h2 className="text-xl font-bold dark:text-gray-100">AI 피드백</h2>
           <p className="mb-4 text-sm text-gray-400">학습 패턴 분석과 개선 제안을 확인하세요</p>
 
-          <div className="mb-6 flex gap-2">
+          <div className="mb-6 flex flex-wrap gap-2">
             {FILTERS.map((f) => (
               <button
                 key={f.label}
                 onClick={() => setActiveFilter(f.type)}
                 aria-pressed={activeFilter === f.type}
-                className={`min-h-11 rounded-full px-4 py-1.5 text-sm font-medium ${
+                className={`min-h-11 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium ${
                   activeFilter === f.type
                     ? 'border border-emerald-400 bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
                     : 'bg-gray-200 text-gray-500 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'

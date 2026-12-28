@@ -62,11 +62,12 @@ export function ActivityStatsView() {
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-2xl bg-gray-100 p-5 dark:bg-gray-800/60">
+        <div key={card.label} className="min-w-0 rounded-2xl bg-gray-100 p-4 sm:p-5 dark:bg-gray-800/60">
           <p className="mb-2 text-sm text-gray-500">{card.label}</p>
-          <p className="text-2xl font-bold text-emerald-500">{card.value}</p>
+          {/* 세로 모바일 2칸에서 "12시간 33분"이 두 줄로 꺾이지 않게 글자를 조금 줄이고 줄바꿈 금지 */}
+          <p className="whitespace-nowrap text-xl font-bold text-emerald-500 sm:text-2xl">{card.value}</p>
           {card.caption && <p className="mt-1 text-xs text-gray-400">{card.caption}</p>}
         </div>
       ))}

@@ -1,4 +1,5 @@
 // 스터디룸 상단 바: 방 제목/참여 인원 + 마이크·전체화면·화면 공유·방 삭제(방장)·나가기 버튼
+// 세로 모바일에서는 버튼 줄이 화면 폭을 다 쓰고 넘치면 다음 줄로 넘어감 (방장은 버튼 4개라 "나가기"가 잘리던 문제)
 
 interface Props {
   roomTitle: string;
@@ -34,7 +35,7 @@ export function RoomHeader({
         <p className="text-sm text-gray-400">{participantCount}명 참여 중</p>
       </div>
 
-      <div className="flex shrink-0 flex-wrap gap-2">
+      <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0">
         <button
           onClick={onToggleMic}
           aria-pressed={isMicOn}

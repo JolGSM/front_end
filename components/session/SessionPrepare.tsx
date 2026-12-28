@@ -105,17 +105,17 @@ export function SessionPrepare({
                 <button
                   key={activity.id}
                   onClick={() => onSelectActivity(activity.id)}
-                  className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left ${
+                  className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border px-4 py-3 text-left ${
                     isSelected
                       ? 'border-emerald-300 bg-emerald-50/60 dark:border-emerald-700 dark:bg-emerald-500/10'
                       : 'border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800/40'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <span className={`h-2 w-2 rounded-full ${isSelected ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'}`} />
-                    <span className="text-sm font-medium text-gray-800 dark:text-gray-100">{activity.title}</span>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${isSelected ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'}`} />
+                    <span className="break-words text-sm font-medium text-gray-800 [overflow-wrap:anywhere] dark:text-gray-100">{activity.title}</span>
                   </span>
-                  <span className="text-xs text-gray-400">
+                  <span className="whitespace-nowrap text-xs text-gray-400">
                     {activity.timeRangeLabel} · {activity.targetDurationLabel}
                   </span>
                 </button>
