@@ -11,16 +11,16 @@ interface Props {
 export function AiFeedbackCard({ message, onGenerate, isGenerating = false, error }: Props) {
   return (
     <div className="rounded-2xl bg-emerald-50 p-5 dark:bg-emerald-500/10">
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
-          <h3 className="font-bold text-emerald-700 dark:text-emerald-400">AI 일일 인사이트</h3>
+          <h3 className="whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-400">AI 일일 인사이트</h3>
         </div>
         {onGenerate && (
           <button
             onClick={onGenerate}
             disabled={isGenerating}
-            className="min-h-11 rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-60"
+            className="min-h-11 whitespace-nowrap rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600 disabled:opacity-60"
           >
             {isGenerating ? 'AI가 분석 중...' : '오늘 종합 피드백 받기'}
           </button>

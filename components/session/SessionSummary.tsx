@@ -129,9 +129,9 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
   ];
 
   return (
-    <div className="min-h-screen bg-white p-8 dark:bg-gray-950">
+    <div className="min-h-screen bg-white p-4 sm:p-8 dark:bg-gray-950">
       <div className="mx-auto max-w-5xl">
-        <header className="mb-8 flex items-center justify-between">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-8">
           <div className="flex items-center gap-2">
             <Logo />
             <span className="text-gray-300 dark:text-gray-700">|</span>
@@ -139,7 +139,7 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
           </div>
           <Link
             href="/dashboard"
-            className="rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-600"
+            className="flex min-h-11 items-center whitespace-nowrap rounded-full bg-emerald-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-600"
           >
             대시보드로 이동
           </Link>
@@ -147,26 +147,27 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
           <div>
-            <h2 className="mb-4 text-lg font-bold dark:text-gray-100">{/세션$/.test(title) ? `${title} 요약` : `${title} 세션 요약`}</h2>
+            <h2 className="mb-4 break-words text-lg font-bold [overflow-wrap:anywhere] dark:text-gray-100">{/세션$/.test(title) ? `${title} 요약` : `${title} 세션 요약`}</h2>
 
-            <div className="mb-4 grid grid-cols-3 gap-4">
-              <div className="rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
-                <p className="mb-1 text-sm text-gray-500">총 세션 시간</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{totalTimeLabel}</p>
+            {/* 세로 모바일(640px 미만)은 카드마다 한 줄(제목 왼쪽·숫자 오른쪽)로 쌓고, 넓은 화면은 3칸 */}
+            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-gray-100 px-4 py-3 sm:block sm:p-4 dark:bg-gray-800/60">
+                <p className="text-sm text-gray-500 sm:mb-1">총 세션 시간</p>
+                <p className="whitespace-nowrap text-xl font-bold tabular-nums text-gray-900 sm:text-2xl dark:text-gray-100">{totalTimeLabel}</p>
               </div>
-              <div className="rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
-                <p className="mb-1 text-sm text-gray-500">실제 공부 시간</p>
-                <p className="text-2xl font-bold text-emerald-500">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-gray-100 px-4 py-3 sm:block sm:p-4 dark:bg-gray-800/60">
+                <p className="text-sm text-gray-500 sm:mb-1">실제 공부 시간</p>
+                <p className="whitespace-nowrap text-xl font-bold tabular-nums text-emerald-500 sm:text-2xl">
                   {studySeconds !== null ? formatElapsedTime(studySeconds) : '-'}
                 </p>
               </div>
-              <div className="rounded-2xl bg-gray-100 p-4 dark:bg-gray-800/60">
-                <p className="mb-1 text-sm text-gray-500">집중률</p>
-                <p className="text-2xl font-bold text-emerald-500">{focusRate !== null ? `${focusRate}%` : '-'}</p>
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-gray-100 px-4 py-3 sm:block sm:p-4 dark:bg-gray-800/60">
+                <p className="text-sm text-gray-500 sm:mb-1">집중률</p>
+                <p className="whitespace-nowrap text-xl font-bold tabular-nums text-emerald-500 sm:text-2xl">{focusRate !== null ? `${focusRate}%` : '-'}</p>
               </div>
             </div>
 
-            <div className="mb-4 grid grid-cols-2 gap-4">
+            <div className="mb-4 grid grid-cols-2 gap-3 sm:gap-4">
               {detections.map((d) => (
                 <div key={d.label} className={`rounded-2xl p-4 ${d.tone}`}>
                   <p className="mb-1 text-sm">{d.label}</p>
@@ -207,13 +208,13 @@ export function SessionSummary({ title, totalTimeLabel, studySeconds, cvSummary,
             <div className="flex gap-2">
               <Link
                 href="/feedback?type=session"
-                className="flex flex-1 items-center justify-center rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-200 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+                className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-200 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
               >
                 피드백 기록 보기
               </Link>
               <button
                 onClick={() => router.push('/session')}
-                className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-medium text-white hover:bg-emerald-600"
+                className="min-h-11 flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-medium text-white hover:bg-emerald-600"
               >
                 새 세션 시작
               </button>

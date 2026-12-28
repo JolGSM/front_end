@@ -97,7 +97,7 @@ export function BlockExtensionGuide() {
         <button
           type="button"
           onClick={check}
-          className="min-h-11 rounded-xl border border-gray-300 px-3 text-xs text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+          className="min-h-11 shrink-0 whitespace-nowrap rounded-xl border border-gray-300 px-3 text-xs text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
         >
           다시 확인
         </button>
